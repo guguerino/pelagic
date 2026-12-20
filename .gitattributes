@@ -13,3 +13,5 @@
 
 # OCCT BRep fixtures, kept byte for byte as OCCT wrote them.
 *.brep -text
+*.dylib binary
+third_party/flashforge/**/*.dylib binary -diff

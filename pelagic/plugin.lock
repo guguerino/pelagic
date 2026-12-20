@@ -1,0 +1,7 @@
+# Plugin oficial Flashforge exigido por TODA build e release do Pelagic.
+# O binario NAO e criado nem modificado aqui; este arquivo so fixa qual versao e aceita.
+name=libFlashNetwork.dylib
+source=third_party/flashforge/macos-x86_64/libFlashNetwork.dylib (copiado do Flash Studio 1.7.25)
+reported_version=3.6.0
+arch=x86_64
+sha256=167487d7e1b503c536556ed0c24bebaf612b643cd1fefa4bbaf58c62e8e9f527

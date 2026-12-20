@@ -1,0 +1,16 @@
+#!/bin/bash
+# Bloqueia push de qualquer commit/tag que nao contenha o plugin oficial valido (regra do projeto).
+# Ativar: git config core.hooksPath pelagic/hooks
+ZERO=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$ZERO" ] && continue                      # delecao de ref
+  case "$rref" in refs/heads/main|refs/heads/master) continue;; esac  # espelho do upstream
+  LOCK=$(git show "$lsha:pelagic/plugin.lock" 2>/dev/null) || { echo "BLOQUEADO: $lref sem pelagic/plugin.lock" >&2; exit 1; }
+  FOUND=0
+  for f in $(git ls-tree -r --name-only "$lsha" -- third_party/flashforge | grep 'libFlashNetwork\.\(dylib\|dll\|so\)$'); do
+    h=$(git cat-file blob "$lsha:$f" | shasum -a 256 | awk '{print $1}')
+    echo "$LOCK" | grep -qE "^(sha256|accepted_sha256)=$h$" && FOUND=1
+  done
+  [ "$FOUND" = 1 ] || { echo "BLOQUEADO: $lref nao contem o plugin oficial com hash listado em plugin.lock." >&2; exit 1; }
+done
+exit 0
