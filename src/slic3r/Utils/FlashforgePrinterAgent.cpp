@@ -1089,7 +1089,8 @@ int FlashforgePrinterAgent::cloud_send(fnet_conn_write_data_type_t type, const v
     std::lock_guard<std::mutex> l(m_mqtt_mutex);
     if (!api || !m_mqtt)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
-    fnet_conn_write_data_t w{type, data, m_wan_topic.c_str(), 1};
+    fnet_conn_write_data_t w{};
+    w.type = type; w.data = data; w.topic = m_wan_topic.c_str(); w.qos = 1;
     return api->connectionSend(m_mqtt, &w) == 0 ? BAMBU_NETWORK_SUCCESS : BAMBU_NETWORK_ERR_CONNECT_FAILED;
 }
 
@@ -1200,7 +1201,8 @@ void FlashforgePrinterAgent::cloud_loop(int generation)
         std::lock_guard<std::mutex> l(m_mqtt_mutex);
         if (!m_mqtt)
             return false;
-        fnet_conn_write_data_t w{type, data, tp.c_str(), 1};
+        fnet_conn_write_data_t w{};
+        w.type = type; w.data = data; w.topic = tp.c_str(); w.qos = 1;
         return api->connectionSend(m_mqtt, &w) == 0;
     };
     if (!topics.empty())

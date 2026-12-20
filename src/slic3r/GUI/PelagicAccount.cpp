@@ -225,6 +225,8 @@ public:
         auto* v = new wxBoxSizer(wxVERTICAL);
         const wxString url = wxString::FromUTF8("https://desktop.voxelshare.com/en/home-desktop");
 #ifdef __WXOSX__
+        // The VoxelShare page picks its OAuth client from the user agent: "Orca-Flashforge" means "desktop software",
+        // which uses the same client as the official plugin, so the tokens it hands back can be refreshed by the plugin.
         // A private (non-persistent) web view: it never keeps a previous session, so the page always shows the
         // signed-out state and the sign-in modal can be opened straight away, without any "log out".
         {
@@ -233,7 +235,7 @@ public:
             m_browser = wxWebView::New(cfg);
             if (m_browser) {
                 m_browser->SetUserAgent(wxString::Format("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) "
-                                                         "BBL-Slicer/v%s (%s) BBL-Language/en",
+                                                         "Pelagic/%s (Orca-Flashforge compatible; %s) BBL-Language/en",
                                                          wxGetApp().get_bbl_client_version(), wxGetApp().dark_mode() ? "dark" : "light"));
                 m_browser->Create(this, wxID_ANY, url, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
                 m_browser->AddScriptMessageHandler("wx");

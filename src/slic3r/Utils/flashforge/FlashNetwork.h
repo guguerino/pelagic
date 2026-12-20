@@ -230,8 +230,10 @@ typedef struct fnet_conn_write_data {
     fnet_conn_write_data_type_t type;
     const void *data;
     const char *topic;
+    long long reserved;             // Pelagic: not in the public 3.0.0 header; plugin 3.6.0 reads qos at offset 0x20 (found by disassembling MqttConn::send)
     int qos;
 } fnet_conn_write_data_t;
+static_assert(sizeof(fnet_conn_write_data_t) == 40, "plugin 3.6.0 layout");
 
 typedef struct fnet_conn_write_multi_data {
     fnet_conn_write_data_type_t type;
