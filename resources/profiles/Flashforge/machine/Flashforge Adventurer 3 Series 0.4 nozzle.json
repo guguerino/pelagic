@@ -1,5 +1,6 @@
 {
 	"type": "machine",
+	"printer_agent": "flashforge",
 	"name": "Flashforge Adventurer 3 Series 0.4 Nozzle",
 	"inherits": "fdm_adventurer3_common",
 	"from": "system",

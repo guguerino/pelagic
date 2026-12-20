@@ -1,5 +1,6 @@
 {
 	"type": "machine",
+	"printer_agent": "flashforge",
 	"name": "fdm_adventurer4_common",
 	"inherits": "fdm_flashforge_common",
 	"from": "system",

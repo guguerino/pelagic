@@ -1,5 +1,6 @@
 {
 	"type": "machine",
+	"printer_agent": "flashforge",
 	"name": "Flashforge Creator 5 0.4 nozzle",
 	"inherits": "Flashforge Adventurer 5M Pro 0.4 Nozzle",
 	"from": "system",

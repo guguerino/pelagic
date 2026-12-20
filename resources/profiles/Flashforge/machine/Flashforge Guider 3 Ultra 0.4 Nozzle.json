@@ -1,5 +1,6 @@
 {
 	"type": "machine",
+	"printer_agent": "flashforge",
 	"name": "Flashforge Guider 3 Ultra 0.4 Nozzle",
 	"inherits": "fdm_guider3_common",
 	"from": "system",

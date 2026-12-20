@@ -377,6 +377,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/LinuxDisplayBackend.cpp
     GUI/LinuxDisplayBackend.hpp
     GUI/MainFrame.cpp
+    GUI/PelagicMachineFrame.cpp
+    GUI/PelagicMachineFrame.hpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp
     GUI/MarkdownTip.hpp
@@ -805,6 +807,12 @@ set(SLIC3R_GUI_SOURCES
     Utils/QidiPrinterAgent.hpp
     Utils/SnapmakerPrinterAgent.cpp
     Utils/SnapmakerPrinterAgent.hpp
+    Utils/FlashforgePrinterAgent.cpp
+    Utils/FlashforgePrinterAgent.hpp
+    Utils/flashforge/FlashNetwork.h
+    Utils/flashforge/FlashNetworkIntfc.cpp
+    Utils/flashforge/FlashNetworkIntfc.h
+    Utils/flashforge/FreeInDestructor.h
     Utils/MoonrakerPrinterAgent.cpp
     Utils/MoonrakerPrinterAgent.hpp
     Utils/Moonraker.cpp

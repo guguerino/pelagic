@@ -1,5 +1,6 @@
 {
 	"type": "machine",
+	"printer_agent": "flashforge",
 	"name": "Flashforge Guider 2s 0.4 nozzle",
 	"inherits": "fdm_flashforge_common",
 	"from": "system",

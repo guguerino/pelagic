@@ -723,8 +723,8 @@ void AppConfig::set_defaults()
 
     if (get("use_printer_agents").empty())
     {
-        // false = legacy behavior using print hosts
-        set_bool("use_printer_agents", false);
+        // Pelagic: printer agents are on by default (needed by the Flashforge plugin agent and the Device tab)
+        set_bool("use_printer_agents", true);
     }
 
     // Remove legacy window positions/sizes

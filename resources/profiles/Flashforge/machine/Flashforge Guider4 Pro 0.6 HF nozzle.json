@@ -1,5 +1,6 @@
 {
 	"type": "machine",
+	"printer_agent": "flashforge",
 	"name": "Flashforge Guider4 Pro 0.6 HF nozzle",
 	"inherits": "Flashforge Guider 3 Ultra 0.6 Nozzle",
 	"from": "system",
