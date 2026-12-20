@@ -881,6 +881,16 @@ int FlashforgePrinterAgent::home_all()
     FF_CTRL(FNET_CONN_WRITE_HOMING_CTRL, nullptr, api->ctrlLanDevHoming(ip, c.port, sn, code, kTimeoutShort));
 }
 
+int FlashforgePrinterAgent::camera_stream(bool open)
+{
+    FF_PREP();
+    if (c.cloud) {
+        fnet_camera_stream_ctrl_t cs{open ? "open" : "close"};
+        return cloud_send(FNET_CONN_WRITE_CAMERA_STREAM_CTRL, &cs);
+    }
+    return BAMBU_NETWORK_SUCCESS; // LAN: the address in the detail is enough
+}
+
 int FlashforgePrinterAgent::station_load(int slot, bool unload)
 {
     FF_PREP();
@@ -1057,6 +1067,14 @@ void FlashforgePrinterAgent::on_cloud_read(fnet_conn_read_data_t* rd)
     FlashforgeStatus st = convert_detail(*detail);
     api->freeDevDetail(detail);
     m_wan_last_detail = steady_ms();
+    {
+        static std::string last_cam;
+        if (st.camera_url != last_cam) {
+            last_cam = st.camera_url;
+            const auto p = st.camera_url.find('?');
+            BOOST_LOG_TRIVIAL(info) << "FlashforgePrinterAgent: camera address now " << (st.camera_url.empty() ? "(none)" : st.camera_url.substr(0, p));
+        }
+    }
     {
         std::lock_guard<std::mutex> l(m_mutex);
         st.cap_chamber_temp = m_status.cap_chamber_temp;

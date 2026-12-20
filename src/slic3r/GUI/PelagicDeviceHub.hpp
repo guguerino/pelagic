@@ -65,6 +65,7 @@ private:
     };
     std::vector<Entry> m_entries;
 
+    bool        m_auto_tried{false};
     std::string m_last_brand;
     bool        m_forced_list{false};
     bool        m_stock{false};

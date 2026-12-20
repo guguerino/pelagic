@@ -1,4 +1,5 @@
 #include "PelagicMachineFrame.hpp"
+#include "PelagicCamera.hpp"
 
 #include "GUI_App.hpp"
 #include "MainFrame.hpp"
@@ -220,6 +221,8 @@ void PelagicMachineView::build_ui()
 
     auto* nb = new wxNotebook(this, wxID_ANY);
     nb->SetBackgroundColour(kAbyss);
+    m_camera = new PelagicCameraPanel(nb);
+    nb->AddPage(m_camera, PT("Câmera"));
     nb->AddPage(build_status_page(nb), PT("Status"));
     nb->AddPage(build_temps_page(nb), PT("Temperaturas e ajustes"));
     nb->AddPage(build_motion_page(nb), PT("Movimento"));
@@ -537,9 +540,14 @@ void PelagicMachineView::on_timer(wxTimerEvent&)
     auto ag = agent();
     if (!ag) {
         refresh_from(FlashforgeStatus{}, false);
+        if (m_camera)
+            m_camera->update(FlashforgeStatus{}, nullptr, false);
         return;
     }
-    refresh_from(ag->status(), ag->is_connected());
+    const FlashforgeStatus st = ag->status();
+    refresh_from(st, ag->is_connected());
+    if (m_camera)
+        m_camera->update(st, ag, ag->is_connected());
 }
 
 void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)

@@ -379,6 +379,9 @@ set(SLIC3R_GUI_SOURCES
     GUI/MainFrame.cpp
     GUI/PelagicMachineFrame.cpp
     GUI/PelagicAccount.cpp
+    GUI/PelagicCamera.cpp
+    GUI/PelagicHlsPlayer.hpp
+    GUI/PelagicCamera.hpp
     GUI/PelagicDeviceHub.cpp
     GUI/PelagicDeviceHub.hpp
     GUI/PelagicMachineFrame.hpp
@@ -908,6 +911,7 @@ if (APPLE)
             Utils/RetinaHelperImpl.mm
             Utils/MacDarkMode.mm
             GUI/RemovableDriveManagerMM.mm
+            GUI/PelagicHlsPlayer.mm
             GUI/RemovableDriveManagerMM.h
             GUI/Mouse3DHandlerMac.mm
             GUI/InstanceCheckMac.mm
@@ -1006,9 +1010,9 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     )
 elseif (APPLE)
     if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.0")
-        target_link_libraries(libslic3r_gui ${DISKARBITRATION_LIBRARY} "-framework Security" "-framework OpenGL")
+        target_link_libraries(libslic3r_gui ${DISKARBITRATION_LIBRARY} "-framework Security" "-framework OpenGL" "-framework AVFoundation" "-framework CoreMedia" "-framework QuartzCore")
     else()
-        target_link_libraries(libslic3r_gui ${DISKARBITRATION_LIBRARY} "-framework Security")
+        target_link_libraries(libslic3r_gui ${DISKARBITRATION_LIBRARY} "-framework Security" "-framework AVFoundation" "-framework CoreMedia" "-framework QuartzCore")
     endif()
 endif()
 

@@ -153,6 +153,7 @@ public:
     int move_axis(const std::string& axis /*x,y,z*/, double delta_mm);
     int extrude(double delta_mm);
     int home_all();
+    int camera_stream(bool open); // asks the printer to start/stop publishing its camera stream (cloud mode)
     int station_load(int slot, bool unload);
     int station_configure(int slot, const std::string& material, const std::string& color);
     int indep_load(bool unload);

@@ -56,6 +56,7 @@ private:
     void edit_independent(const wxString& material, const wxString& color);
 
     wxTimer m_timer;
+    class PelagicCameraPanel* m_camera{};
     wxNotebook* m_nb{};
 
     // header / status

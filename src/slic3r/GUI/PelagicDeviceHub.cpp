@@ -263,6 +263,8 @@ void PelagicDeviceHub::connect_selected()
                          PT("Flashforge"), wxOK | wxICON_INFORMATION, this);
             return;
         }
+        if (auto* c = wxGetApp().app_config)
+            c->set("pelagic_last_flashforge_dev", e.id); // reconnect to it next time
         m_connect->Enable(false);
         m_found_hint->SetLabel(PT("Conectando pela conta Flashforge…"));
         FlashforgePrinterAgent::CloudTarget t{e.id, e.serial, e.topic, e.name};
@@ -364,6 +366,17 @@ void PelagicDeviceHub::refresh()
                 m_found->SetSelection(0);
         }
         m_connect->Enable(!entries.empty());
+        // Reconnect to the printer used last time, once, as soon as the account lists it.
+        if (!m_auto_tried && in && !entries.empty() && current_is_flashforge()) {
+            const std::string last = wxGetApp().app_config ? wxGetApp().app_config->get("pelagic_last_flashforge_dev") : std::string();
+            for (size_t i = 0; i < m_entries.size() && !last.empty(); ++i)
+                if (m_entries[i].cloud && m_entries[i].id == last) {
+                    m_auto_tried = true;
+                    m_found->SetSelection((int) i);
+                    CallAfter([this] { connect_selected(); });
+                    break;
+                }
+        }
         m_found_hint->SetLabel(entries.empty() ? (in ? PT("Nenhuma impressora na conta nem na rede. Vincule uma na aba Conta do painel.")
                                                       : PT("Entre na conta Flashforge para controlar suas impressoras de qualquer lugar, ou ligue uma na rede local."))
                                                : PT("Escolha a impressora e clique em Conectar."));
