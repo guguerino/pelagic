@@ -23,7 +23,7 @@ Achados tecnicos: o plugin instalado reporta 3.6.0 e exporta as 108 funcoes da A
 - [x] Fork publico `guguerino/pelagic`, base v2.5.4, remote `upstream`
 - [x] Nome, logo, splash, icone, paleta
 - [x] Portao do plugin (`plugin.lock` + script)
-- [ ] Obter/validar dylib arm64 oficial
+- [x] Obter/validar dylib arm64 oficial (3.6.0, mesmas exportacoes)
 - [ ] Build nativo do Orca 2.5.4 e linha de base de desempenho
 - [ ] Rebrand no codigo (nome, bundle id, icones, splash, cores)
 - [ ] `FlashforgePrinterAgent` minimo (descobrir, conectar, status)

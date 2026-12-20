@@ -5,3 +5,7 @@ source=third_party/flashforge/macos-x86_64/libFlashNetwork.dylib (copiado do Fla
 reported_version=3.6.0
 arch=x86_64
 sha256=167487d7e1b503c536556ed0c24bebaf612b643cd1fefa4bbaf58c62e8e9f527
+
+# arm64 (Apple Silicon) - extraido do pkg oficial Flash.Studio.Desktop.1.7.25.arm64.Beta.pkg
+# (assinado e notarizado pela Flashforge, Team ID 2FJ94BTVV8); API 3.6.0, mesmas 159 exportacoes da x86_64.
+accepted_sha256=5c047b7bff601947abdee045b4196041d6625f7a2c43fc228c924c9d2a2d5f33
