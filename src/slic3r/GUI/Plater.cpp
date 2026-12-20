@@ -18742,7 +18742,7 @@ wxBoxSizer *ProjectDropDialog::create_remember_checkbox(wxString title, wxWindow
     m_sizer_checkbox->Add(0, 0, 0, wxEXPAND | wxLEFT, 8);
 
     auto checkbox_title = new wxStaticText(parent, wxID_ANY, title, wxDefaultPosition, wxSize(-1, -1), 0);
-    checkbox_title->SetForegroundColour(wxColour(144,144,144));
+    checkbox_title->SetForegroundColour(wxColour(127, 167, 173));
     checkbox_title->SetFont(::Label::Body_13);
     checkbox_title->Wrap(-1);
     checkbox_title->SetToolTip(tooltip);

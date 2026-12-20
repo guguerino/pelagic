@@ -6,6 +6,7 @@
 #include "libslic3r/Technologies.hpp"
 #include "libslic3r/Platform.hpp"
 #include "GUI_App.hpp"
+#include "PelagicMachineFrame.hpp"
 #include "PelagicAccount.hpp"
 #include "BBLTopbar.hpp"
 #include "Shortcuts.hpp"
@@ -3820,6 +3821,40 @@ bool GUI_App::on_init_inner()
     if (scrn) { scrn->SetText(_L("Showing main window") + dots, 100); scrn->Destroy(); scrn = nullptr; }
     BOOST_LOG_TRIVIAL(info) << "main frame firstly shown";
 
+    // Pelagic UI tour (development aid, used by pelagic/scripts/ui-tour.sh): with PELAGIC_TOUR=<start seconds>
+    // the app walks through its main tabs by itself so each screen can be captured for review.
+    // PELAGIC_TOUR_MODEL=<file> loads a model and slices it before the Preview step.
+    if (const char* tour = std::getenv("PELAGIC_TOUR")) {
+        const int start = std::max(5, std::atoi(tour)) * 1000, gap = 9000;
+        auto wxCallLater = [](int ms, std::function<void()> fn) {
+            auto* t = new wxTimer();
+            t->Bind(wxEVT_TIMER, [t, fn](wxTimerEvent&) {
+                fn();
+                wxTheApp->CallAfter([t] { delete t; });
+            });
+            t->StartOnce(ms);
+        };
+        if (const char* model = std::getenv("PELAGIC_TOUR_MODEL")) {
+            const std::string m = model;
+            wxCallLater(start - 4000, [this, m] {
+                mainframe->select_tab(wxString(TAB_ID_PREPARE));
+                plater()->load_files(std::vector<boost::filesystem::path>{boost::filesystem::path(m)});
+            });
+            wxCallLater(start + gap - 3000, [this] { plater()->reslice(); });
+        }
+        static const char* ids[] = {TAB_ID_PREPARE, TAB_ID_PREVIEW, TAB_ID_MONITOR, TAB_ID_PROJECT, TAB_ID_CALIBRATION, TAB_ID_HOME};
+        for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
+            const wxString id = wxString(ids[i]);
+            wxCallLater(start + i * gap, [this, id] { mainframe->select_tab(id); });
+        }
+        if (std::getenv("PELAGIC_DEMO")) { // printer panel in its own window, one page per step
+            const int base = start + 6 * gap;
+            wxCallLater(base - 2000, [this] { PelagicMachineFrame::show_or_raise(mainframe, false); });
+            for (int pg = 0; pg < 6; ++pg)
+                wxCallLater(base + pg * 7000, [pg] { PelagicMachineFrame::tour_select(pg); });
+        }
+    }
+
 //#if BBL_HAS_FIRST_PAGE
     //BBS: set tp3DEditor firstly
     /*plater_->canvas3D()->enable_render(false);
@@ -4582,15 +4617,15 @@ void GUI_App::init_label_colours()
 {
     bool is_dark_mode = dark_mode();
     m_color_label_modified = is_dark_mode ? wxColour("#F1754E") : wxColour("#F1754E");
-    m_color_label_sys      = is_dark_mode ? wxColour("#B2B3B5") : wxColour("#363636");
+    m_color_label_sys      = is_dark_mode ? wxColour("#A9D6D1") : wxColour("#363636");
 
 #if defined(_WIN32) || defined(__linux__) || defined(__APPLE__)
     m_color_label_default           = is_dark_mode ? wxColour(250, 250, 250) : m_color_label_sys; // wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT);
     m_color_highlight_label_default = is_dark_mode ? wxColour(230, 230, 230): wxSystemSettings::GetColour(/*wxSYS_COLOUR_HIGHLIGHTTEXT*/wxSYS_COLOUR_WINDOWTEXT);
-    m_color_highlight_default       = is_dark_mode ? wxColour("#36363B") : wxColour("#F1F1F1"); // ORCA row highlighting
+    m_color_highlight_default       = is_dark_mode ? wxColour("#0F2B39") : wxColour("#F1F1F1"); // ORCA row highlighting
     m_color_hovered_btn_label       = is_dark_mode ? wxColour(255, 255, 254) : wxColour(0,0,0);
     m_color_default_btn_label       = is_dark_mode ? wxColour(255, 255, 254): wxColour(0,0,0);
-    m_color_selected_btn_bg         = is_dark_mode ? wxColour(84, 84, 91)   : wxColour(206, 206, 206);
+    m_color_selected_btn_bg         = is_dark_mode ? wxColour(26, 66, 84)   : wxColour(206, 206, 206);
 #else
     m_color_label_default = wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT);
 #endif
@@ -8581,6 +8616,10 @@ bool GUI_App::load_language(wxString language, bool initial)
 	    wxFileTranslationsLoader::AddCatalogLookupPathPrefix(from_u8(localization_dir()));
     	// Get the active language from PrusaSlicer.ini, or empty string if the key does not exist.
         language = app_config->get("language");
+        if (language.empty()) { // Pelagic: Brazilian Portuguese unless the user chooses otherwise (Preferences > Language)
+            language = "pt_BR";
+            app_config->set("language", std::string("pt_BR"));
+        }
         if (! language.empty())
         	BOOST_LOG_TRIVIAL(info) << boost::format("language provided by OrcaSlicer.conf: %1%") % language;
         else {

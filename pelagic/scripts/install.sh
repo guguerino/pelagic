@@ -13,6 +13,8 @@ pkill -f "/Applications/Pelagic.app/Contents/MacOS/" 2>/dev/null || true
 rm -rf "$DST"
 ditto "$SRC" "$DST"
 xattr -dr com.apple.quarantine "$DST" 2>/dev/null || true
+# o catalogo de traducao e carregado como "Pelagic" (SLIC3R_APP_KEY); os .mo vem nomeados OrcaSlicer.mo
+for d in "$DST"/Contents/Resources/i18n/*/; do [ -f "$d/OrcaSlicer.mo" ] && cp "$d/OrcaSlicer.mo" "$d/Pelagic.mo"; done
 # Assinatura estavel (pelagic/scripts/setup-signing.sh): mantem o "Permitir sempre" do Chaveiro entre instalacoes.
 if security find-identity -p codesigning 2>/dev/null | grep -q "Pelagic Local Signing"; then
   codesign --force --deep --sign "Pelagic Local Signing" "$DST" >/dev/null 2>&1 \

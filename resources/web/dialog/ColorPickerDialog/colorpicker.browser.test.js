@@ -175,7 +175,7 @@ test("Global control colors follow the system while host semantic colors follow 
     await page.emulateMedia({colorScheme: system});
     await page.evaluate(value => {
       document.documentElement.dataset.orcaTheme = value;
-      const colors = value === "light" ? {bg: "#ffffff", fg: "#262e30", muted: "#363636", border: "#dbdbdb", accent: "#009688"} : {bg: "#2d2d31", fg: "#efeff0", muted: "#b2b3b5", border: "#36363b", accent: "#00675b"};
+      const colors = value === "light" ? {bg: "#ffffff", fg: "#262e30", muted: "#363636", border: "#dbdbdb", accent: "#0F9BB0"} : {bg: "#0A1F2A", fg: "#efeff0", muted: "#A9D6D1", border: "#0F2B39", accent: "#0B7F92"};
       for (const [key, color] of Object.entries(colors)) document.documentElement.style.setProperty("--orca-" + key, color);
       document.documentElement.style.setProperty("--orca-accent-fg", "#ffffff");
     }, theme);
@@ -194,11 +194,11 @@ test("Global control colors follow the system while host semantic colors follow 
         accent: getComputedStyle(mode, "::before").backgroundColor,
         hostPanel: tokenColor("--panel"), hostText: tokenColor("--text")};
     });
-    assert.equal(colors.background, system === "light" ? "rgb(255, 255, 255)" : "rgb(45, 45, 49)", `${theme} app / ${system} system body`);
+    assert.equal(colors.background, system === "light" ? "rgb(255, 255, 255)" : "rgb(10, 31, 42)", `${theme} app / ${system} system body`);
     assert.equal(colors.foreground, system === "light" ? "rgb(38, 46, 48)" : "rgb(239, 239, 240)");
-    assert.equal(colors.modeBackground, system === "light" ? "rgb(240, 240, 240)" : "rgb(36, 36, 40)");
-    assert.equal(colors.accent, theme === "light" ? "rgb(0, 150, 136)" : "rgb(0, 103, 91)", "shared accent follows the injected app theme");
-    assert.equal(colors.hostPanel, theme === "light" ? "rgb(255, 255, 255)" : "rgb(45, 45, 49)");
+    assert.equal(colors.modeBackground, system === "light" ? "rgb(240, 240, 240)" : "rgb(8, 32, 43)");
+    assert.equal(colors.accent, theme === "light" ? "rgb(15, 155, 176)" : "rgb(0, 103, 91)", "shared accent follows the injected app theme");
+    assert.equal(colors.hostPanel, theme === "light" ? "rgb(255, 255, 255)" : "rgb(10, 31, 42)");
     assert.equal(colors.hostText, theme === "light" ? "rgb(38, 46, 48)" : "rgb(239, 239, 240)");
     assert.deepEqual(await page.evaluate(() => ({selection: ColorPickerDialog.exportSelection(), spectrum: document.getElementById("spectrum").toDataURL()})), initial);
     for (const id of ["modeSwitch"]) for (const checked of [false, true]) {
@@ -219,7 +219,7 @@ test("Global control colors follow the system while host semantic colors follow 
       assert.equal(result.selected, result.accentForeground, `${theme} app / ${system} system ${id} selected text uses the accent foreground`);
       assert.equal(result.selected, "rgb(254, 254, 254)", "global selected text stays light in both system schemes");
       assert.equal(result.unselected, result.mutedForeground, `${theme} app / ${system} system ${id} unselected text stays muted`);
-      assert.equal(result.unselected, system === "light" ? "rgb(54, 54, 54)" : "rgb(178, 179, 181)");
+      assert.equal(result.unselected, system === "light" ? "rgb(54, 54, 54)" : "rgb(169, 214, 209)");
       const selected = await page.evaluate(() => ColorPickerDialog.exportSelection());
       assert.equal(selected.type, checked ? "gradient" : "solid");
       if (checked) assert.deepEqual(selected, initial.selection, "returning to gradient keeps ordered endpoint byte alpha");

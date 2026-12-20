@@ -10,7 +10,7 @@ body {
 body {
     font-family: var(--orca-font, "Segoe UI", sans-serif);
     font-size: 13px;
-    color: var(--text, var(--orca-fg, #1b1c1e));
+    color: var(--text, var(--orca-fg, #04141D));
     background: var(--bg, var(--orca-bg, #fff));
     overflow: hidden;
     user-select: none;
@@ -147,7 +147,7 @@ body {
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: var(--text, var(--orca-fg, #1b1c1e));
+    color: var(--text, var(--orca-fg, #04141D));
     font: inherit;
     text-align: left;
     cursor: pointer;
@@ -184,7 +184,7 @@ body {
 
 .plugin-search:focus-within {
     border-color: var(--main-color, var(--orca-accent, #0F9BB0));
-    box-shadow: 0 0 0 2px rgba(0, 150, 136, .25);
+    box-shadow: 0 0 0 2px rgba(15, 155, 176, .25);
 }
 
 .plugin-search-icon {
@@ -199,7 +199,7 @@ body {
     background: transparent;
     border: 0;
     outline: 0;
-    color: var(--text, var(--orca-fg, #1b1c1e));
+    color: var(--text, var(--orca-fg, #04141D));
     font: inherit;
 }
 
@@ -321,7 +321,7 @@ body {
 }
 
 .row.sel {
-    background: var(--row-selected, rgba(0, 150, 136, .18));
+    background: var(--row-selected, rgba(15, 155, 176, .18));
 }
 
 .tile {
@@ -544,7 +544,7 @@ body {
 }
 
 .detail-toggle:hover {
-    color: var(--text, var(--orca-fg, #1b1c1e));
+    color: var(--text, var(--orca-fg, #04141D));
 }
 
 .detail-toggle svg {

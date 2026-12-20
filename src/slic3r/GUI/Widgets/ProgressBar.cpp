@@ -47,8 +47,8 @@ void ProgressBar::create(wxWindow *parent, wxWindowID id, const wxPoint &pos,  w
 
      auto m_progress_bk = new StaticBox(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL);
      m_progress_bk->SetBackgroundColour(wxColour(238, 130, 238));
-     StateColor btn_bg_green(std::pair<wxColour, int>(wxColour(0, 137, 123), StateColor::Pressed), std::pair<wxColour, int>(wxColour(38, 166, 154), StateColor::Hovered),
-                             std::pair<wxColour, int>(wxColour(0, 150, 136), StateColor::Normal));
+     StateColor btn_bg_green(std::pair<wxColour, int>(wxColour(11, 132, 150), StateColor::Pressed), std::pair<wxColour, int>(wxColour(49, 184, 203), StateColor::Hovered),
+                             std::pair<wxColour, int>(wxColour(15, 155, 176), StateColor::Normal));
 
      wxBoxSizer *m_sizer_progress= new wxBoxSizer(wxHORIZONTAL);
 
@@ -199,7 +199,7 @@ void ProgressBar::doRender(wxDC &dc)
 
         dc.SetFont(::Label::Head_12);
         auto textSize = dc.GetMultiLineTextExtent(m_disable_text);
-        dc.SetTextForeground(wxColour(144, 144, 144));
+        dc.SetTextForeground(wxColour(127, 167, 173));
         auto pt = wxPoint();
         pt.x    = (size.x - textSize.x) / 2;
         pt.y    = (size.y - textSize.y) / 2;
@@ -219,7 +219,7 @@ void ProgressBar::doRender(wxDC &dc)
 
         dc.SetFont(GetFont());
         auto textSize = dc.GetMultiLineTextExtent(wxString("000%"));
-        dc.SetTextForeground(wxColour(144, 144, 144));
+        dc.SetTextForeground(wxColour(127, 167, 173));
         auto pt = wxPoint();
         pt.x    = (size.x - textSize.x) / 2;
         pt.y    = (size.y - textSize.y) / 2;

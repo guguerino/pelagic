@@ -36,6 +36,7 @@ public:
     explicit PelagicMachineView(wxWindow* parent);
     ~PelagicMachineView() override;
     void show_account_tab();
+    void show_page(int index); // switch the side navigation (used by the UI tour)
 
 private:
 
@@ -103,6 +104,7 @@ class PelagicMachineFrame : public wxFrame
 public:
     // Opens the panel, or brings the existing one to the front.
     static void show_or_raise(wxWindow* parent, bool account_tab = false);
+    static void tour_select(int page); // UI tour helper
 
 private:
     explicit PelagicMachineFrame(wxWindow* parent);

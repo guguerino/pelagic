@@ -65,9 +65,9 @@ static const ImVec2 ONE_LAYER_BUTTON_SIZE  = ImVec2(56.0f, 56.0f);
 
 static const ImU32 BACKGROUND_COLOR_DARK  = IM_COL32(65, 65, 71, 255);
 static const ImU32 BACKGROUND_COLOR_LIGHT = IM_COL32(255, 255, 255, 255);
-static const ImU32 GROOVE_COLOR_DARK      = IM_COL32(45, 45, 49, 255);
+static const ImU32 GROOVE_COLOR_DARK      = IM_COL32(10, 31, 42, 255);
 static const ImU32 GROOVE_COLOR_LIGHT     = IM_COL32(206, 206, 206, 255);
-static const ImU32 BRAND_COLOR            = IM_COL32(0, 150, 136, 255);
+static const ImU32 BRAND_COLOR            = IM_COL32(15, 155, 176, 255);
 
 static int m_tick_value = -1;
 static ImVec4 m_tick_rect;
@@ -741,7 +741,7 @@ void IMSlider::draw_ticks(const ImRect& slideable_region) {
     ImVec2 icon_offset   = ImVec2(16.0f, 7.0f) * m_scale;
     ImVec2 icon_size     = ImVec2(14.0f, 14.0f) * m_scale;
 
-    const ImU32 tick_clr = IM_COL32(144, 144, 144, 255);
+    const ImU32 tick_clr = IM_COL32(127, 167, 173, 255);
     const ImU32 tick_hover_box_clr = m_is_dark ? IM_COL32(65, 65, 71, 255) : IM_COL32(219, 253, 231, 255);
 
     auto get_tick_pos = [this, slideable_region](int tick)
@@ -899,7 +899,7 @@ void IMSlider::draw_tick_on_mouse_position(const ImRect& slideable_region) {
     ImVec2 tick_offset   = ImVec2(22.0f, 14.0f) * m_scale;
     float  tick_width    = 1.0f * m_scale;
 
-    const ImU32 tick_clr = IM_COL32(144, 144, 144, 255);
+    const ImU32 tick_clr = IM_COL32(127, 167, 173, 255);
 
     float tick_pos = get_pos_from_value(v_min, v_max, tick, slideable_region);
     ImRect tick_left  = ImRect(slideable_region.GetCenter().x - tick_offset.x, tick_pos - tick_width, slideable_region.GetCenter().x - tick_offset.y, tick_pos);

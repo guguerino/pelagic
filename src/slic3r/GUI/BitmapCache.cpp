@@ -344,24 +344,24 @@ wxBitmap* BitmapCache::load_svg(const std::string &bitmap_name, unsigned target_
     replaces["\"#00FF00\""] = "\"#52c7b8\"";
     if (dark_mode) {
         replaces["\"#262E30\""] = "\"#EFEFF0\"";
-        replaces["\"#323A3D\""] = "\"#B3B3B5\"";
-        replaces["\"#808080\""] = "\"#818183\"";
+        replaces["\"#323A3D\""] = "\"#8FB8BC\"";
+        replaces["\"#808080\""] = "\"#6F9AA0\"";
         //replaces["\"#ACACAC\""] = "\"#54545A\"";
-        replaces["\"#CECECE\""] = "\"#54545B\"";
+        replaces["\"#CECECE\""] = "\"#1A4254\"";
         replaces["\"#6B6B6B\""] = "\"#818182\"";
         replaces["\"#909090\""] = "\"#FFFFFF\"";
         replaces["\"#00FF00\""] = "\"#FF0000\"";
-        replaces["\"#0F9BB0\""] = "\"#00675b\"";
-        replaces["\"#F1F1F1\""] = "\"#36363B\"";
-        replaces["#DBDBDB"] = "#4A4A51"; // ORCA border color
-        replaces["#F0F0F1"] = "#333337"; // ORCA disabled background color
+        replaces["\"#0F9BB0\""] = "\"#0B7F92\"";
+        replaces["\"#F1F1F1\""] = "\"#0F2B39\"";
+        replaces["#DBDBDB"] = "#1F4D60"; // ORCA border color
+        replaces["#F0F0F1"] = "#0F2C3A"; // ORCA disabled background color
         replaces["#262E30"] = "#EFEFF0"; // ORCA
     } else {
         replaces["#949494"] = "#7C8282"; // ORCA replace icon line color for light theme
     }
 
     if (strstr(bitmap_name.c_str(), "toggle_on") != NULL && dark_mode) // ORCA only replace color of toggle button
-        replaces["#0F9BB0"] = "#00675b";
+        replaces["#0F9BB0"] = "#0B7F92";
 
     if (!new_color.empty())
         replaces["\"#0F9BB0\""] = "\"" + new_color + "\"";

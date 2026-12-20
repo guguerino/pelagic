@@ -146,6 +146,28 @@ wxSpinCtrlDouble* spin(wxWindow* p, double lo, double hi, double val, double inc
     return s;
 }
 
+// Demonstration data (PELAGIC_DEMO=1): lets the panel be shown and reviewed without a printer or an account.
+bool demo_mode() { static const bool d = std::getenv("PELAGIC_DEMO") != nullptr; return d; }
+
+FlashforgeStatus demo_status()
+{
+    FlashforgeStatus s;
+    s.valid = true; s.name = "Creator 5"; s.model_pid_hex = "0x0028"; s.firmware = "2.0.0-1.3.1"; s.ip = "192.168.15.35";
+    s.status = "printing"; s.file_name = "Chaveiro Pelagic 5cm - 24 un.3mf"; s.progress = 0.45; s.print_seconds = 3464; s.estimated_seconds = 6288;
+    s.layer = 41; s.target_layer = 246; s.fill_percent = 15; s.speed_now = 120; s.speed_percent = 100;
+    s.nozzle = 209; s.nozzle_target = 210; s.bed = 60; s.bed_target = 60; s.chamber = -75; s.chamber_target = 0;
+    s.light_on = true; s.disk_free_gb = 9.8; s.total_print_minutes = 12480; s.tvoc = 0.02;
+    s.has_station = true; s.station_slots = 4; s.station_current = 1;
+    const char* mats[4] = {"PLA", "PLA Silk", "PETG", "TPU"};
+    const char* cols[4] = {"#F2FFFD", "#5BE6D6", "#FF9F5A", "#8A63D2"};
+    for (int i = 0; i < 4; ++i) {
+        FlashforgeStatus::Slot sl; sl.id = i + 1; sl.has = i != 3; sl.material = mats[i]; sl.color = cols[i];
+        s.slots.push_back(sl);
+    }
+    s.indep_material = "PLA"; s.indep_color = "#9FD9D3";
+    return s;
+}
+
 wxWeakRef<PelagicMachineFrame>* g_frame = nullptr;
 
 } // namespace
@@ -169,7 +191,7 @@ void PelagicMachineFrame::show_or_raise(wxWindow* parent, bool account_tab)
 }
 
 PelagicMachineFrame::PelagicMachineFrame(wxWindow* parent)
-    : wxFrame(parent, wxID_ANY, PT("Pelagic — Máquina Flashforge"), wxDefaultPosition, wxSize(860, 760),
+    : wxFrame(parent, wxID_ANY, PT("Pelagic — Máquina Flashforge"), wxDefaultPosition, wxSize(1200, 820),
               wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT)
 {
     auto* v = new wxBoxSizer(wxVERTICAL);
@@ -178,6 +200,19 @@ PelagicMachineFrame::PelagicMachineFrame(wxWindow* parent)
     SetSizer(v);
     Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent&) { Destroy(); });
     CentreOnParent();
+}
+
+void PelagicMachineFrame::tour_select(int page)
+{
+    if (g_frame && *g_frame && (*g_frame)->m_view)
+        (*g_frame)->m_view->show_page(page);
+}
+
+void PelagicMachineView::show_page(int index)
+{
+    if (!m_nav || !m_book) return;
+    m_nav->Select(index, false);
+    m_book->ChangeSelection(index);
 }
 
 void PelagicMachineView::show_account_tab()
@@ -638,6 +673,12 @@ void PelagicMachineView::run(const wxString& what, std::function<int(FlashforgeP
 
 void PelagicMachineView::on_timer(wxTimerEvent&)
 {
+    if (demo_mode()) {
+        refresh_from(demo_status(), true);
+        if (m_camera)
+            m_camera->update(FlashforgeStatus{}, nullptr, true);
+        return;
+    }
     auto ag = agent();
     if (!ag) {
         refresh_from(FlashforgeStatus{}, false);
@@ -771,6 +812,22 @@ void PelagicMachineView::edit_independent(const wxString& material, const wxStri
 
 void PelagicMachineView::reload_files()
 {
+    if (demo_mode()) {
+        m_file_infos.clear();
+        m_files->DeleteAllItems();
+        const char* names[] = {"Chaveiro Pelagic 5cm - 24 un.3mf", "Suporte de celular.3mf", "Engrenagem PETG.3mf", "Vaso espiral - seda.3mf"};
+        const double secs[] = {6288, 2760, 4980, 9120}, grams[] = {118.4, 22.6, 61.0, 143.2};
+        for (int i = 0; i < 4; ++i) {
+            FlashforgeFileInfo f; f.name = names[i]; f.seconds = secs[i]; f.weight_g = grams[i]; f.uses_station = i % 2 == 0;
+            m_file_infos.push_back(f);
+            long idx = m_files->InsertItem(i, wxString::FromUTF8(f.name));
+            m_files->SetItem(idx, 1, hms(f.seconds));
+            m_files->SetItem(idx, 2, wxString::Format("%.1f", f.weight_g));
+            m_files->SetItem(idx, 3, f.uses_station ? PT("sim") : PT("não"));
+        }
+        set_note(PT("4 arquivos (demonstração)"));
+        return;
+    }
     auto ag = agent();
     if (!ag || !ag->is_connected()) {
         set_note(PT("Sem conexão."));

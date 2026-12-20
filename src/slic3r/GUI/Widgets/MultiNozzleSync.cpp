@@ -983,10 +983,10 @@ Slic3r::GUI::MultiNozzleSyncDialog::MultiNozzleSyncDialog(wxWindow* parent,std::
     main_sizer->Add(m_caution, 0, wxLEFT | wxRIGHT, FromDIP(25));
 
     StateColor btn_bg_green(
-        std::pair<wxColour, int>(wxColour(144, 144, 144), StateColor::Disabled),
-        std::pair<wxColour, int>(wxColour(0, 137, 123), StateColor::Pressed),
-        std::pair<wxColour, int>(wxColour(38, 166, 154), StateColor::Hovered),
-        std::pair<wxColour, int>(wxColour(0, 150, 136), StateColor::Normal)
+        std::pair<wxColour, int>(wxColour(127, 167, 173), StateColor::Disabled),
+        std::pair<wxColour, int>(wxColour(11, 132, 150), StateColor::Pressed),
+        std::pair<wxColour, int>(wxColour(49, 184, 203), StateColor::Hovered),
+        std::pair<wxColour, int>(wxColour(15, 155, 176), StateColor::Normal)
     );
 
     StateColor btn_text_green(

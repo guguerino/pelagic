@@ -1147,3 +1147,17 @@ body.cloud-mode #LeftBoard
 	cursor: pointer!important;
 	pointer-events: auto!important;
 }
+
+
+/*---- Pelagic: empty state of the recent list ----*/
+.EmptyRecent
+{
+	margin: 40px 0 0 0;
+	padding: 28px 32px;
+	max-width: 520px;
+	border: 1px dashed #1F4D60;
+	border-radius: 14px;
+	background: #0A222E;
+}
+.EmptyRecentTitle { font-size: 16px; font-weight: 600; color: #F2FFFD; margin-bottom: 6px; }
+.EmptyRecentText  { font-size: 13px; line-height: 1.5; color: #8FB8BC; }

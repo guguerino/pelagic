@@ -526,7 +526,7 @@ void AppConfig::set_defaults()
     }
 
     if (get("show_daily_tips").empty()) {
-        set_bool("show_daily_tips", true);
+        set_bool("show_daily_tips", false); // Pelagic: off by default
     }
 
     if (get("show_shared_profiles_notification").empty()) {

@@ -6,7 +6,7 @@
 
 body
 {
-	background-color:#2D2D31; /* ORCA match background color */
+	background-color:#0A1F2A; /* ORCA match background color */
 	color: #efeff0;
 }
 
@@ -15,7 +15,7 @@ body
 }
 
 .ZScrol::-webkit-scrollbar-track {/*滚动条里面轨道*/
-        background: #161817;
+        background: #04141D;
 }
 
 #Title div
@@ -38,14 +38,14 @@ body
 /*---Policy---*/
 .TextArea1
 {
-	background-color: #4A4A51;
+	background-color: #1F4D60;
 	color: #BEBEC0;
 }
 
 /*----Region---*/
 .RegionItem:hover
 {
-	background-color:#4C4C55;
+	background-color:#1B4455;
 }
 
 .RegionSelected:hover

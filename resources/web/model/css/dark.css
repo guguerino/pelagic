@@ -1,7 +1,7 @@
 body
 {
-	background-color:#242428;
-	color: #B3B3B5;
+	background-color:#08202B;
+	color: #8FB8BC;
 }
 
 a
@@ -14,7 +14,7 @@ a
 }
 
 .ZScrol::-webkit-scrollbar-track {/*滚动条里面轨道*/
-        background: #161817;
+        background: #04141D;
 }
 
 #EmptyArea img
@@ -29,7 +29,7 @@ a
 
 .Text_Value
 {
-	color: #B3B3B5;
+	color: #8FB8BC;
 }
 
 .Text_TitleBoard
@@ -39,7 +39,7 @@ a
 
 .LeftProcessBar
 {
-	border-left: 2px solid #4C4C55;
+	border-left: 2px solid #1B4455;
 }
 
 .ProcessBarSelected
@@ -49,20 +49,20 @@ a
 
 .Block_BKGA
 {
-	background-color:#36363C;
+	background-color:#0F2B39;
 }
 
 .InfoBlock
 {
-	background-color:#36363C;
+	background-color:#0F2B39;
 }
 
 .File_Board
 {
-	background-color:#242428;
+	background-color:#08202B;
 }
 
 .FileItem
 {
-	background-color:#36363C;
+	background-color:#0F2B39;
 }

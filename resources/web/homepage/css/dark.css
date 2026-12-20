@@ -2,12 +2,12 @@
 @media (invalid-condition) { 
 body
 {
-	background-color:#242428;
+	background-color:#08202B;
 }
 
 *
 {
-	border-color: #3E3E45;
+	border-color: #12384A;
 }
 
 
@@ -18,7 +18,7 @@ body
 
 .TextS2
 {
-	color:#B3B3B5;
+	color:#8FB8BC;
 }
 
 .ZScrol::-webkit-scrollbar-thumb {/*滚动条里面小方块*/
@@ -26,7 +26,7 @@ body
 }
 
 .ZScrol::-webkit-scrollbar-track {/*滚动条里面轨道*/
-        background: #161817;
+        background: #04141D;
 }
 
 
@@ -35,7 +35,7 @@ body
 /*----Left Menu Button----*/
 .BtnItem
 {
-	color:#B3B3B5;
+	color:#8FB8BC;
 }
 
 .BtnItem:hover
@@ -63,32 +63,32 @@ body
 /*-----Right Top MenuBtn-----*/
 .MenuItem:hover
 {
-	border-color: #00675b;
-	background-color: #223C3C;
+	border-color: #0B7F92;
+	background-color: #0E3A47;
 }
 
 .FileImg
 {
-	background-color: #36363C; /*ORCA use darker color for dark theme for thumbnails*/
+	background-color: #0F2B39; /*ORCA use darker color for dark theme for thumbnails*/
 }
 
 #recnet_context_menu
 {
 	color: #efeff0;
-	background-color:#242428;
+	background-color:#08202B;
 	border: 0px;
 	box-shadow: 0px 0px 3px #DCDCDC;
 }
 
 .CT_Item:hover
 {
-	background-color:#00675b; /*ORCA color*/
+	background-color:#0B7F92; /*ORCA color*/
 }
 
 /*----User Manual------*/
 .UG_DESC
 {
-	color:#818183;
+	color:#6F9AA0;
 }
 
 /*---Staff PIck----*/
@@ -104,14 +104,14 @@ body
 
 .HotModelPiece
 {
-	border: 1px solid #4C4C55;
+	border: 1px solid #1B4455;
 	box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.04);
-	background-color: #4C4C55;
+	background-color: #1B4455;
 }
 
 #HotModel_RIGHT_Title
 {
-	color: #818183;
+	color: #6F9AA0;
 }
 
 .swiper
@@ -121,29 +121,29 @@ body
 
 .swiper-button-prev
 {
-	background: rgba(54, 54, 60, 0.88);
-    border: 1px solid rgba(129, 129, 131, 0.64);
+	background: rgba(15, 43, 57, 0.88);
+    border: 1px solid rgba(111, 154, 160, 0.64);
 }
 
 .swiper-button-next
 {
-	background: rgba(54, 54, 60, 0.88);
-    border: 1px solid rgba(129, 129, 131, 0.64);
+	background: rgba(15, 43, 57, 0.88);
+    border: 1px solid rgba(111, 154, 160, 0.64);
 }
 
 /*--- Account rows and account menu ---*/
 :root
 {
-	--row-hover            : #223C3C;
+	--row-hover            : #0E3A47;
 	--warn-color           : #F07E4A;
 	--account-avatar-bg    : #3A3A40;
 	--account-avatar-glyph : #7E8785;
-	--account-surface      : #36363B;
+	--account-surface      : #0F2B39;
 	--account-name         : #EFEFF0;
 	--account-meta         : #949494;
-	--account-border       : #4A4A51;
+	--account-border       : #1F4D60;
 	--account-divider      : #3A3A42;
-	--account-action       : #26A69A;
+	--account-action       : #31B8CB;
 	--account-danger       : #FF6A6A;
 	--account-danger-bg    : rgba(225, 71, 71, 0.16);
 	--account-warn-bg      : rgba(240, 126, 74, 0.16);  /*----var(--warn-color) at 16%----*/

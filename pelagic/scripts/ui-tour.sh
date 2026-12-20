@@ -1,0 +1,34 @@
+#!/bin/bash
+# Captura cada aba principal do Pelagic (so a janela do app) para revisao visual.
+# Uso: pelagic/scripts/ui-tour.sh <pasta-de-saida> [modelo.obj|3mf]
+set -euo pipefail
+OUT="${1:?pasta de saida}"; MODEL="${2:-}"; mkdir -p "$OUT"
+START=30; GAP=9
+pkill -f "/Applications/Pelagic.app/Contents/MacOS/" 2>/dev/null || true; sleep 2
+ENVARGS=(--env PELAGIC_TOUR=$START --env PELAGIC_DEMO=1)
+[ -n "$MODEL" ] && ENVARGS+=(--env PELAGIC_TOUR_MODEL="$MODEL")
+open -a /Applications/Pelagic.app "${ENVARGS[@]}"
+cat > /tmp/pelagic_wid.swift <<'SW'
+import CoreGraphics
+// uso: wid [trecho-do-titulo]  (sem argumento: janela principal, isto e, a que nao e o painel da maquina)
+let want = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
+let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String:Any]]
+for w in l where (w["kCGWindowOwnerName"] as? String) == "Pelagic" {  // o painel flutua (camada diferente de 0)
+  let n = (w["kCGWindowName"] as? String) ?? ""
+  if want.isEmpty ? (!n.contains("quina") && (w["kCGWindowLayer"] as? Int) == 0) : n.contains(want) { print(w["kCGWindowNumber"]!); break }
+}
+SW
+names=(prepare preview device project calibration home)
+for i in 0 1 2 3 4 5; do
+  sleep $(( i == 0 ? START + 6 : GAP ))
+  ID=$(swift /tmp/pelagic_wid.swift 2>/dev/null | head -1)
+  [ -n "$ID" ] && screencapture -x -o -l "$ID" "$OUT/${names[$i]}.png" && echo "ok ${names[$i]}"
+done
+# painel da maquina (modo demonstracao): 6 paginas
+pages=(visao-geral temperaturas movimento filamentos arquivos conta)
+sleep 9
+for i in 0 1 2 3 4 5; do
+  ID=$(swift /tmp/pelagic_wid.swift quina 2>/dev/null | head -1)
+  [ -n "$ID" ] && screencapture -x -o -l "$ID" "$OUT/maquina_${pages[$i]}.png" && echo "ok maquina_${pages[$i]}"
+  sleep 7
+done

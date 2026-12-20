@@ -798,7 +798,7 @@ SelectMachineDialog::SelectMachineDialog(Plater *plater)
 
     m_statictext_finish = new wxStaticText(m_panel_finish, wxID_ANY, _L("Send complete"), wxDefaultPosition, wxDefaultSize, 0);
     m_statictext_finish->Wrap(-1);
-    m_statictext_finish->SetForegroundColour(wxColour(0, 150, 136));
+    m_statictext_finish->SetForegroundColour(wxColour(15, 155, 176));
     m_sizer_finish_h->Add(m_statictext_finish, 0, wxALIGN_CENTER | wxALL, FromDIP(5));
 
     m_sizer_finish_v->Add(m_sizer_finish_h, 1, wxALIGN_CENTER, 0);
@@ -3289,7 +3289,7 @@ void SelectMachineDialog::show_timelapse_folder_popup()
     }
 
     // build popup with rounded corners + themed border
-    const wxColour popup_bg     = wxGetApp().dark_mode() ? wxColour("#333337") : wxColour(0xF0, 0xF0, 0xF0);
+    const wxColour popup_bg     = wxGetApp().dark_mode() ? wxColour("#0F2C3A") : wxColour(0xF0, 0xF0, 0xF0);
     const wxColour popup_border = StateColor::darkModeColorFor(wxColour(0xCE, 0xCE, 0xCE));
     m_timelapse_storage_popup = new PopupWindow(this, wxBORDER_NONE);
     m_timelapse_storage_popup->SetBackgroundColour(popup_bg);
@@ -3512,7 +3512,7 @@ void SelectMachineDialog::show_timelapse_storage_dialog(MachineObject* obj)
     if (show_confirm_btn) {
         auto* btn_confirm = new Button(&dlg, _L("Confirm & Print"));
         // Orca: use the accent green rather than the reference's hard-coded confirm colour.
-        StateColor confirm_bg(std::pair<wxColour, int>(wxColour(0, 150, 136), StateColor::Normal));
+        StateColor confirm_bg(std::pair<wxColour, int>(wxColour(15, 155, 176), StateColor::Normal));
         btn_confirm->SetBackgroundColor(confirm_bg);
         btn_confirm->SetTextColor(StateColor(std::pair<wxColour, int>(*wxWHITE, StateColor::Normal)));
         btn_confirm->Bind(wxEVT_BUTTON, [&dlg](wxCommandEvent&) { dlg.EndModal(wxID_OK); });
@@ -3522,7 +3522,7 @@ void SelectMachineDialog::show_timelapse_storage_dialog(MachineObject* obj)
     auto* btn_cancel_tl = new Button(&dlg, _L("Cancel Timelapse & Print"));
     if (!show_confirm_btn) {
         // Orca: use the accent green rather than the reference's hard-coded confirm colour.
-        StateColor cancel_bg(std::pair<wxColour, int>(wxColour(0, 150, 136), StateColor::Normal));
+        StateColor cancel_bg(std::pair<wxColour, int>(wxColour(15, 155, 176), StateColor::Normal));
         btn_cancel_tl->SetBackgroundColor(cancel_bg);
         btn_cancel_tl->SetTextColor(StateColor(std::pair<wxColour, int>(*wxWHITE, StateColor::Normal)));
     }
@@ -6672,7 +6672,7 @@ void PrintOption::enable(bool en)
         if (en) {
             m_printoption_title->SetForegroundColour(StateColor::darkModeColorFor("#262E30"));
         } else {
-            m_printoption_title->SetForegroundColour(StateColor::darkModeColorFor(wxColour(144, 144, 144)));
+            m_printoption_title->SetForegroundColour(StateColor::darkModeColorFor(wxColour(127, 167, 173)));
         }
     }
 }
@@ -6897,7 +6897,7 @@ void PrintOptionItem::doRender(wxDC& dc)
 
         if (text_key == selected_key)
         {
-            const wxColour& clr = m_enable ? StateColor::darkModeColorFor("#0F9BB0") : StateColor::darkModeColorFor(wxColour(144, 144, 144));
+            const wxColour& clr = m_enable ? StateColor::darkModeColorFor("#0F9BB0") : StateColor::darkModeColorFor(wxColour(127, 167, 173));
             dc.SetPen(wxPen(clr));
             dc.SetTextForeground(clr);
 
@@ -6909,7 +6909,7 @@ void PrintOptionItem::doRender(wxDC& dc)
         }
         else
         {
-            const wxColour& clr = m_enable ? StateColor::darkModeColorFor("#262E30") : StateColor::darkModeColorFor(wxColour(144, 144, 144));
+            const wxColour& clr = m_enable ? StateColor::darkModeColorFor("#262E30") : StateColor::darkModeColorFor(wxColour(127, 167, 173));
             dc.SetPen(wxPen(clr));
             dc.SetTextForeground(clr);
 
@@ -7232,7 +7232,7 @@ void PrinterInfoBox::Create()
     m_bed_image->SetMaxSize(wxSize(FromDIP(40), FromDIP(40)));
 
     //m_text_bed_type = new Label(bed_staticbox);
-    //m_text_bed_type->SetForegroundColour(wxColour(144, 144, 144));
+    //m_text_bed_type->SetForegroundColour(wxColour(127, 167, 173));
     //m_text_bed_type->SetMaxSize(wxSize(FromDIP(80), FromDIP(24)));
     //m_text_bed_type->SetFont(Label::Body_13);
 

@@ -498,8 +498,8 @@ void UiAMSSlot::DrawLine(wxPaintDC& dc, const wxSize& cli)
 
     if (m_status != DataStatusType::UNMATCHED)
     {
-        dc.SetBrush(wxColour(144, 144, 144));
-        dc.SetPen(wxPen(wxColour(144, 144, 144)));
+        dc.SetBrush(wxColour(127, 167, 173));
+        dc.SetPen(wxPen(wxColour(127, 167, 173)));
         dc.DrawRoundedRectangle(wxRect(FromDIP(static_cast<int>(3 * m_scaleFactor)),
                                     FromDIP(static_cast<int>(6 * m_scaleFactor)),
                                     FromDIP(static_cast<int>(4 * m_scaleFactor)),
