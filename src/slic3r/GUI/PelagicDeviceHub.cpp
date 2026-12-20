@@ -16,6 +16,7 @@
 #include <wx/button.h>
 #include <wx/listbox.h>
 #include <wx/msgdlg.h>
+#include <wx/textdlg.h>
 #include <wx/simplebook.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
@@ -249,8 +250,32 @@ void PelagicDeviceHub::connect_selected()
     int i = m_found->GetSelection();
     if (i == wxNOT_FOUND || i >= (int) m_ids.size())
         return;
+    const std::string id  = m_ids[i];
+    auto*             dev = wxGetApp().getDeviceManager();
+    if (!dev)
+        return;
+    MachineObject* obj = nullptr;
+    for (auto& kv : dev->get_local_machinelist())
+        if (kv.first == id)
+            obj = kv.second;
+    if (!obj)
+        return;
+    // Orca only lists a LAN printer as usable once it has an access code, so ask for it the first time.
+    if (obj->get_access_code().empty()) {
+        wxPasswordEntryDialog dlg(this,
+                                  PT("Digite o código de acesso que aparece na tela da impressora\n(Configurações → Rede → Código de acesso)."),
+                                  PT("Código de acesso — ") + wxString::FromUTF8(obj->get_dev_name()));
+        if (dlg.ShowModal() != wxID_OK)
+            return;
+        const std::string code = dlg.GetValue().ToStdString(wxConvUTF8);
+        if (code.empty())
+            return;
+        obj->set_access_code(code, true); // remembered per printer in the app config
+    }
+    m_connect->Enable(false);
+    m_found_hint->SetLabel(PT("Conectando…"));
     wxCommandEvent evt(wxEVT_COMMAND_CHOICE_SELECTED);
-    evt.SetString(wxString::FromUTF8(m_ids[i]));
+    evt.SetString(wxString::FromUTF8(id));
     wxPostEvent(m_monitor, evt);
 }
 

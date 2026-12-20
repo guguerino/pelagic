@@ -230,6 +230,7 @@ public:
         } else {
             v->Add(m_browser, 1, wxEXPAND);
             m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &WebLoginDialog::on_message, this);
+            m_browser->Bind(wxEVT_WEBVIEW_LOADED, &WebLoginDialog::on_loaded, this);
         }
         m_status = new wxStaticText(this, wxID_ANY, PT("Clique em \"Login/Register\" e escolha Google, Apple ou outro método."));
         v->Add(m_status, 0, wxALL, 8);
@@ -238,6 +239,20 @@ public:
     }
 
 private:
+    // The web page keeps its own session. When it is already logged in it never hands a token to the app, so
+    // log it out once (the "Log out" button) and let the user sign in again, which is what emits the token.
+    void on_loaded(wxWebViewEvent&)
+    {
+        if (!m_browser || m_tried_logout)
+            return;
+        m_browser->RunScriptAsync(wxString::FromUTF8(
+            "(function(){var b=[].slice.call(document.querySelectorAll('button,.el-button,span,div'))"
+            ".filter(function(e){return e.children.length===0&&/^\\s*Log out\\s*$/i.test(e.textContent||'');})[0];"
+            "if(b){b.click();return true;}return false;})()"));
+        m_tried_logout = true;
+        m_status->SetLabel(PT("Se a página já aparecer logada, clique em \"Log out\" e entre de novo para o Pelagic receber a sessão."));
+    }
+
     void on_message(wxWebViewEvent& evt)
     {
         std::string msg = evt.GetString().ToStdString(wxConvUTF8);
@@ -274,6 +289,7 @@ private:
     }
 
     wxWebView*        m_browser{};
+    bool              m_tried_logout{false};
     wxStaticText*     m_status{};
     std::atomic<bool> m_busy{false};
 };
@@ -310,6 +326,7 @@ void PelagicAccount::startup(wxWindow* parent)
             err = acc.restore();
         else
             err = "sem sessão";
+        BOOST_LOG_TRIVIAL(info) << "PelagicAccount startup: restore " << (err.empty() ? "ok" : ("failed: " + err));
         if (err.empty())
             return;
         wxGetApp().CallAfter([p]() {

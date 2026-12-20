@@ -34,5 +34,25 @@ Achados tecnicos:
 - [x] Painel "Maquina" (Ajuda > Painel da maquina Flashforge): status, temperaturas, ajustes, acessorios, movimento, IFS, arquivos. Pendentes: camera embutida, time-lapse (API de nuvem)
 - [x] Empacotar (plugin + DAT validados pelo lock), assinar ad hoc e instalar como unica versao: `pelagic/scripts/install.sh` -> `/Applications/Pelagic.app`
 - [x] Conta Flashforge (login por senha ou SMS via plugin oficial, sessão no chaveiro `Pelagic/Flashforge`, lista/vínculo de impressoras, pedido de login ao abrir). Controle remoto pela nuvem (MQTT, `fnet_createConnection`) ainda não implementado.
+- [x] Aba Device como hub de máquinas: preset Flashforge abre o controle embutido; senão "Selecione sua máquina" (marcas, conta, adicionar impressora); enviar impressão abre a aba Device
+- [x] Rebrand visual completo (textos traduzidos e originais via `I18N::pb`, logos, ícones, assistente de instalação)
 - [ ] Validar em impressora real (conectar com IP, serie e codigo de acesso; testar cada controle e o envio de 3mf)
 - [ ] Camera embutida no painel, time-lapse (exige login na nuvem Flashforge), mapeamento IFS no Device tab padrao
+
+
+## Auditoria de funcionalidades (20/12/2026)
+Legenda: OK = verificado aqui; ? = implementado, falta teste com hardware/uso real.
+
+| Área | Estado | Evidência |
+|---|---|---|
+| Fatiamento (CLI, mesma engine do Orca 2.5.4) | OK | G-code idêntico ao do Orca instalado (0 linhas de diferença fora de comentários) |
+| Desempenho de fatiamento | OK | OBJ escalado 4x: Pelagic 0,41 s vs Orca 0,43 s (3 execuções); memória igual (~175 MB) |
+| Pelagic ocioso (GUI) | OK | ~580 MB RSS, ~1% CPU |
+| Plugin oficial Flashforge (carrega, 3.6.0) | OK | log do app + teste ABI com impressora falsa (`pelagic/tests/plugin-abi`) |
+| Login Flashforge (senha, SMS, Google/Apple via VoxelShare) | OK | sessão aberta e token no chaveiro; restauração no próximo início depende de autorizar o chaveiro |
+| Descoberta de impressoras na rede | OK | Creator 5 aparece na lista |
+| Conectar (código de acesso → status) | ? | pede o código na primeira vez; precisa do código real |
+| Controles (temperaturas, movimento, luz, IFS, arquivos, enviar/pausar/cancelar) | ? | só contra impressora falsa |
+| Duplicar objeto (Ctrl+Shift+D, menu, botão direito) | ? | compila; falta uso na GUI |
+| Controle remoto pela nuvem (MQTT), câmera, time-lapse | pendente | não implementado |
+| Anycubic | pendente | só perfis de fatiamento; sem agente |
