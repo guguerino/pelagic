@@ -14470,7 +14470,7 @@ void Plater::priv::set_project_name(const wxString& project_name)
     m_project_name = project_name;
     //update topbar title
 #ifdef __APPLE__
-    wxGetApp().mainframe->SetTitle(m_project_name);
+    wxGetApp().mainframe->SetTitle(m_project_name + wxString::FromUTF8(" — Pelagic"));
     if (!m_project_name.IsEmpty())
         wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
@@ -14491,7 +14491,7 @@ void Plater::priv::update_title_dirty_status()
         title = m_project_name;
 
 #ifdef __APPLE__
-    wxGetApp().mainframe->SetTitle(title);
+    wxGetApp().mainframe->SetTitle(title + wxString::FromUTF8(" — Pelagic"));
     wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
     wxGetApp().mainframe->SetTitle(title + " - Pelagic");

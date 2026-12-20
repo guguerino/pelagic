@@ -67,6 +67,7 @@ class Nav : public wxControl
 public:
     explicit Nav(wxWindow* parent);
     void Add(const wxString& label);
+    void Clear() { m_items.clear(); m_sel = 0; m_hover = -1; InvalidateBestSize(); Refresh(); }
     void Select(int index, bool notify = true);
     int  Selection() const { return m_sel; }
 

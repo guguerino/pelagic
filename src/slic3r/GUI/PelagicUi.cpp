@@ -242,6 +242,15 @@ Nav::Nav(wxWindow* parent) : wxControl(parent, wxID_ANY, wxDefaultPosition, wxDe
         const int h = hit(e.GetPosition());
         if (h >= 0) Select(h);
     });
+    Bind(wxEVT_LEFT_DCLICK, [this](wxMouseEvent& e) {
+        const int h = hit(e.GetPosition());
+        if (h < 0) return;
+        Select(h);
+        wxCommandEvent ev(wxEVT_LISTBOX_DCLICK, GetId());
+        ev.SetEventObject(this);
+        ev.SetInt(h);
+        GetEventHandler()->ProcessEvent(ev);
+    });
     SetCursor(wxCursor(wxCURSOR_HAND));
 }
 

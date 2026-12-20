@@ -293,6 +293,8 @@ ImVec2 DailyTipsPanel::get_size()
 
 void DailyTipsPanel::render()
 {
+    return; // Pelagic: daily tips are disabled (the panel only added noise to the slice-complete notification)
+
     ImGuiWrapper& imgui = *wxGetApp().imgui();
     float scale = imgui.get_font_size() / 15.0f;
 

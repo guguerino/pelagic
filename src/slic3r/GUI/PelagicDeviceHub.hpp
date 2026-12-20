@@ -7,6 +7,7 @@
 //   * brands served by Orca's stock Device tab hand over to it.
 
 #include <wx/panel.h>
+#include "PelagicUi.hpp"
 #include <wx/timer.h>
 #include <string>
 #include <vector>
@@ -54,7 +55,7 @@ private:
     pelagic_ui::Button *m_ff_open{}, *m_ff_login{};
     // flashforge page
     wxSimplebook* m_ff_book{};
-    wxListBox*    m_found{};
+    pelagic_ui::Nav* m_found{};
     wxStaticText *m_found_hint{}, *m_account_lbl{};
     pelagic_ui::Button *m_connect{}, *m_login2{};
     PelagicMachineView* m_view{};

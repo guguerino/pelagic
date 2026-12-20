@@ -173,9 +173,9 @@ wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
     col->Add(text(cp, PT("Conecte sua impressora Flashforge"), kCyan, 6, true), 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 8);
     col->Add(text(cp, PT("As impressoras da rede aparecem sozinhas. Escolha uma e conecte com o código de acesso dela."), kMist, 0, false, 480), 0,
              wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 14);
-    m_found = new wxListBox(cp, wxID_ANY, wxDefaultPosition, wxSize(480, 120));
-    m_found->SetBackgroundColour(kDeep);
-    m_found->SetForegroundColour(kFoam);
+    m_found = new ui::Nav(cp);
+    m_found->SetMinSize(wxSize(480, 150));
+    m_found->SetMaxSize(wxSize(480, 150));
     col->Add(m_found, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 6);
     m_found_hint = text(cp, wxEmptyString, kMist, 0, false, 480);
     col->Add(m_found_hint, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 12);
@@ -250,8 +250,8 @@ void PelagicDeviceHub::search()
 
 void PelagicDeviceHub::connect_selected()
 {
-    int i = m_found->GetSelection();
-    if (i == wxNOT_FOUND || i >= (int) m_entries.size())
+    int i = m_found->Selection();
+    if (i < 0 || i >= (int) m_entries.size())
         return;
     const Entry e = m_entries[i];
 
@@ -360,12 +360,11 @@ void PelagicDeviceHub::refresh()
         }
         if (!(entries == m_entries)) {
             m_entries = entries;
-            wxArrayString names;
+            m_found->Clear();
             for (auto& e : entries)
-                names.Add(wxString::FromUTF8(e.name));
-            m_found->Set(names);
+                m_found->Add(wxString::FromUTF8(e.name));
             if (!entries.empty())
-                m_found->SetSelection(0);
+                m_found->Select(0, false);
         }
         m_connect->Enable(!entries.empty());
         // Reconnect to the printer used last time, once, as soon as the account lists it.
@@ -374,7 +373,7 @@ void PelagicDeviceHub::refresh()
             for (size_t i = 0; i < m_entries.size() && !last.empty(); ++i)
                 if (m_entries[i].cloud && m_entries[i].id == last) {
                     m_auto_tried = true;
-                    m_found->SetSelection((int) i);
+                    m_found->Select((int) i, false);
                     CallAfter([this] { connect_selected(); });
                     break;
                 }

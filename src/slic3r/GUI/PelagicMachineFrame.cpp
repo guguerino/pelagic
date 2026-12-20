@@ -462,6 +462,9 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
             run(name, [apply, val](auto& a) { return apply(a, val); });
         });
         g->Add(b, 0);
+        if (name == PT("Câmara")) {
+            m_chamber_row = {g->GetItem(g->GetItemCount() - 4)->GetWindow(), now, set, b};
+        }
     };
     row(PT("Bico"), m_nozzle_now, m_nozzle_set, 320, [](auto& a, double t) { return a.set_temperatures(-1, t, -1); });
     row(PT("Mesa"), m_bed_now, m_bed_set, 130, [](auto& a, double t) { return a.set_temperatures(t, -1, -1); });
@@ -483,7 +486,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     v->Add(heading(p, PT("Ajustes durante a impressão")), 0, wxALL, 10);
     auto* a = new wxFlexGridSizer(3, 8, 14);
     auto  slider = [&](const wxString& name, ui::Slider*& s, int lo, int hi, int val) {
-        a->Add(new wxStaticText(p, wxID_ANY, name), 0, wxALIGN_CENTER_VERTICAL);
+        a->Add(new wxStaticText(p, wxID_ANY, name, wxDefaultPosition, wxSize(240, -1)), 0, wxALIGN_CENTER_VERTICAL);
         s = new ui::Slider(p, val, lo, hi);
         a->Add(s, 1, wxEXPAND);
         auto* lbl = new wxStaticText(p, wxID_ANY, wxString::Format("%d%%", val), wxDefaultPosition, wxSize(48, -1));
@@ -494,7 +497,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     slider(PT("Ventoinha de resfriamento"), m_fan_cool, 0, 100, 0);
     slider(PT("Ventoinha auxiliar"), m_fan_aux, 0, 100, 0);
     slider(PT("Ventoinha da câmara"), m_fan_chamber, 0, 100, 0);
-    a->Add(new wxStaticText(p, wxID_ANY, PT("Compensação Z (mm)")), 0, wxALIGN_CENTER_VERTICAL);
+    a->Add(new wxStaticText(p, wxID_ANY, PT("Compensação Z"), wxDefaultPosition, wxSize(240, -1)), 0, wxALIGN_CENTER_VERTICAL);
     m_z_off = spin(p, -2.0, 2.0, 0.0, 0.01, 2, "mm");
     a->Add(m_z_off, 0);
     a->AddSpacer(1);
@@ -555,34 +558,31 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
         top->Add(chip, 0, wxRIGHT, 6);
     }
     top->AddSpacer(10);
-    auto* home = new ui::Button(p, PT("Home (todos os eixos)"));
+    auto* home = new ui::Button(p, PT("Origem (todos os eixos)"));
     home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Home"), [](auto& a) { return a.home_all(); }); });
     top->Add(home, 0);
     v->Add(top, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
-    auto* g = new wxGridSizer(3, 4, 8, 8);
-    auto  move = [&](const wxString& label, const char* axis, int sign) {
+    auto* g = new wxGridSizer(3, 3, 8, 8);
+    auto  move = [&](const wxString& label, const char* axis, int sign) -> ui::Button* {
         auto* b = new ui::Button(p, label);
         b->Bind(wxEVT_BUTTON, [this, label, axis, sign](wxCommandEvent&) {
             const double step = m_step_mm;
             const std::string ax = axis;
             run(label, [ax, sign, step](auto& a) { return a.move_axis(ax, sign * step); });
         });
-        g->Add(b, 0, wxEXPAND);
         m_motion_btns.push_back(b);
+        return b;
     };
-    move(PT("X −"), "x", -1);
-    move("X +", "x", +1);
-    move(PT("Y −"), "y", -1);
-    move("Y +", "y", +1);
-    move(PT("Z −"), "z", -1);
-    move("Z +", "z", +1);
-    g->AddSpacer(1);
-    g->AddSpacer(1);
-    v->Add(g, 0, wxLEFT | wxRIGHT, 14);
-    auto* note = new wxStaticText(p, wxID_ANY, PT("Os botões de movimento ficam desativados durante a impressão."));
-    note->SetForegroundColour(kTide);
-    v->Add(note, 0, wxALL, 14);
+    // D-pad: Y on the vertical, X on the horizontal, Z on the right column
+    g->AddSpacer(1);            g->Add(move("Y +", "y", +1), 0, wxEXPAND); g->Add(move("Z +", "z", +1), 0, wxEXPAND);
+    g->Add(move("X −", "x", -1), 0, wxEXPAND); g->AddSpacer(1);            g->Add(move("X +", "x", +1), 0, wxEXPAND);
+    g->AddSpacer(1);            g->Add(move("Y −", "y", -1), 0, wxEXPAND); g->Add(move("Z −", "z", -1), 0, wxEXPAND);
+    v->Add(g, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
+    m_motion_banner = new wxStaticText(p, wxID_ANY, PT("Impressão em andamento: o movimento manual está bloqueado."));
+    m_motion_banner->SetForegroundColour(ui::kWarn);
+    v->Insert(1, m_motion_banner, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
+    m_motion_banner->Hide();
 
     v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     v->Add(heading(p, PT("Extrusora")), 0, wxALL, 10);
@@ -640,13 +640,18 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     style_page(p);
     auto* v = new wxBoxSizer(wxVERTICAL);
     v->Add(heading(p, PT("Arquivos na impressora")), 0, wxALL, 10);
-    m_files = new wxListCtrl(p, wxID_ANY, wxDefaultPosition, wxSize(-1, 260), wxLC_REPORT | wxLC_SINGLE_SEL);
+    m_files = new wxListCtrl(p, wxID_ANY, wxDefaultPosition, wxSize(-1, 260), wxLC_REPORT | wxLC_SINGLE_SEL | wxLC_NO_HEADER);
     m_files->SetBackgroundColour(ui::kCard);
     m_files->SetForegroundColour(kFoam);
     m_files->AppendColumn(PT("Nome"), wxLIST_FORMAT_LEFT, 380);
     m_files->AppendColumn(PT("Tempo"), wxLIST_FORMAT_LEFT, 90);
     m_files->AppendColumn(PT("Peso (g)"), wxLIST_FORMAT_LEFT, 80);
     m_files->AppendColumn(PT("IFS"), wxLIST_FORMAT_LEFT, 60);
+    {
+        auto* hd = new wxStaticText(p, wxID_ANY, PT("Nome                                                                                          Tempo          Peso (g)     IFS"));
+        hd->SetForegroundColour(kTide);
+        v->Add(hd, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
+    }
     v->Add(m_files, 1, wxEXPAND | wxLEFT | wxRIGHT, 14);
     auto* opts = new wxBoxSizer(wxHORIZONTAL);
     m_opt_level     = new ui::Toggle(p, PT("Nivelar antes"));
@@ -727,8 +732,7 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
         return;
     }
     m_title->SetLabel(wxString::FromUTF8(s.name.empty() ? s.model_pid_hex : s.name));
-    m_sub->SetLabel(wxString::Format(PT("%s  •  fw %s  •  %s  •  plugin %s"), wxString::FromUTF8(s.model_pid_hex), wxString::FromUTF8(s.firmware),
-                                     wxString::FromUTF8(s.ip), wxString::FromUTF8(FlashforgePrinterAgent::plugin_version())));
+    m_sub->SetLabel(wxString::Format(PT("%s  •  firmware %s  •  %s"), wxString::FromUTF8(s.model_pid_hex), wxString::FromUTF8(s.firmware), wxString::FromUTF8(s.ip)));
     m_state->Set(state_text(s.status), state_colour(s.status));
 
     m_job->SetLabel(s.file_name.empty() ? PT("Nenhum trabalho") : wxString::FromUTF8(s.file_name));
@@ -768,6 +772,10 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     if (s.chamber_target != m_seen_chamber_t) { m_seen_chamber_t = s.chamber_target; m_chamber_set->SetValue(temp_ok(s.chamber) ? s.chamber_target : 0); }
     for (auto* b : m_motion_btns)
         b->Enable(!printing);
+    for (auto* w : m_chamber_row)
+        w->Show(temp_ok(s.chamber));
+    if (m_chamber_row.size() && m_chamber_row[0]->GetContainingSizer()) m_chamber_row[0]->GetParent()->Layout();
+    if (m_motion_banner) m_motion_banner->Show(printing);
     refresh_slots(s);
 }
 
@@ -788,8 +796,10 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
         }
         for (const auto& sl : s.slots) {
             auto* row = new wxBoxSizer(wxHORIZONTAL);
-            auto* sw  = new wxPanel(m_slots_panel, wxID_ANY, wxDefaultPosition, wxSize(26, 26));
-            sw->SetBackgroundColour(sl.has ? parse_color(sl.color) : kDeep);
+            auto* sw  = new wxPanel(m_slots_panel, wxID_ANY, wxDefaultPosition, wxSize(30, 30));
+            sw->SetBackgroundColour(kTide);
+            auto* swi = new wxPanel(sw, wxID_ANY, wxPoint(2, 2), wxSize(26, 26));
+            swi->SetBackgroundColour(sl.has ? parse_color(sl.color) : ui::kCard);
             row->Add(sw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
             auto* colv = new wxBoxSizer(wxVERTICAL);
             auto* t = new wxStaticText(m_slots_panel, wxID_ANY,
@@ -883,7 +893,7 @@ void PelagicMachineView::reload_files()
                 self->m_files->SetItem(idx, 2, wxString::Format("%.1f", f.weight_g));
                 self->m_files->SetItem(idx, 3, f.uses_station ? PT("sim") : PT("não"));
             }
-            self->set_note(wxString::Format(PT("%zu arquivos"), list->size()));
+            self->set_note(list->empty() ? PT("Nenhum arquivo encontrado na impressora.") : wxString::Format(PT("%zu arquivos"), list->size()));
         });
     });
 }

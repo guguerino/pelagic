@@ -1,4 +1,5 @@
 #include "PelagicCamera.hpp"
+#include <wx/dcbuffer.h>
 #include "PelagicHlsPlayer.hpp"
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 
@@ -33,8 +34,27 @@ PelagicCameraPanel::PelagicCameraPanel(wxWindow* parent) : wxPanel(parent)
     SetBackgroundColour(wxColour(0x04, 0x14, 0x1D));
     auto* v = new wxBoxSizer(wxVERTICAL);
     m_surface = new wxPanel(this);
-    m_surface->SetBackgroundColour(*wxBLACK);
+    m_surface->SetBackgroundColour(wxColour(0x06, 0x18, 0x20));
     m_surface->SetMinSize(wxSize(480, 270));
+    m_surface->SetBackgroundStyle(wxBG_STYLE_PAINT);
+    m_surface->Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+        wxAutoBufferedPaintDC dc(m_surface);
+        dc.SetBackground(wxBrush(wxColour(0x06, 0x18, 0x20)));
+        dc.Clear();
+        const wxSize sz = m_surface->GetClientSize();
+        const int cx = sz.x / 2, cy = sz.y / 2 - 14;
+        dc.SetPen(wxPen(wxColour(0x1F, 0x4D, 0x60), 3));
+        dc.SetBrush(*wxTRANSPARENT_BRUSH);
+        dc.DrawRoundedRectangle(cx - 34, cy - 22, 68, 44, 8);
+        dc.DrawCircle(cx, cy, 12);
+        wxFont f = m_surface->GetFont();
+        f.SetPointSize(f.GetPointSize() + 2);
+        dc.SetFont(f);
+        dc.SetTextForeground(wxColour(0x5F, 0x8F, 0x96));
+        const wxString t = wxString::FromUTF8("Sem imagem da câmera");
+        const wxSize ts = dc.GetTextExtent(t);
+        dc.DrawText(t, cx - ts.x / 2, cy + 40);
+    });
     v->Add(m_surface, 1, wxEXPAND);
     m_msg = new wxStaticText(this, wxID_ANY, wxString::FromUTF8("Câmera desligada"));
     m_msg->SetForegroundColour(wxColour(0x9F, 0xD9, 0xD3));

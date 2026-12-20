@@ -1164,3 +1164,6 @@ body.cloud-mode #LeftBoard
 
 /*---- Pelagic: the upstream cloud account row is not used ----*/
 #OrcaAccount { display: none !important; }
+
+#LoginArea { display: none !important; }
+.PelagicWordmark { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; color: #5BE6D6; padding: 22px 24px 18px 24px; }
