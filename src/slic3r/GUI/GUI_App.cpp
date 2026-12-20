@@ -489,12 +489,12 @@ public:
 
         scale_font(m_font_version, 1.65f); // only scale this one since it hasnt a preloaded font like Label::Body_24;
 
-        m_bg_color = StateColor::darkModeColorFor(wxColour("#FFFFFF"));
-        m_fg_color = StateColor::darkModeColorFor(wxColour("#6B6A6A"));
-        m_progress_bg_color = StateColor::darkModeColorFor(wxColour("#DFDFDF"));
-        m_progress_fg_color = StateColor::darkModeColorFor(wxColour("#009688"));
+        m_bg_color = wxColour("#04141D");
+        m_fg_color = wxColour("#9FD9D3");
+        m_progress_bg_color = wxColour("#0B3B4D");
+        m_progress_fg_color = wxColour("#5BE6D6");
         m_progress_h = FromDIP(6);
-        bool dark_mode = m_fg_color != wxColour("#6B6A6A");
+        bool dark_mode = true; // Pelagic: splash is always dark
         wxSize sz  = m_window->GetClientSize();
         BitmapCache bmp_cache;
         m_logo_bmp = *bmp_cache.load_svg(dark_mode ? "splash_logo_dark" : "splash_logo", sz.GetWidth(), sz.GetHeight());
@@ -4698,7 +4698,7 @@ void GUI_App::UpdateDarkUI(wxWindow* window, bool highlited/* = false*/, bool ju
         auto orig_col = window->GetBackgroundColour();
         auto bg_col = StateColor::darkModeColorFor(orig_col);
         // there are cases where the background color of an item is bright, specifically:
-        // * the background color of a button: #009688  -- 73
+        // * the background color of a button: #0F9BB0  -- 73
         if (bg_col != orig_col) {
             window->SetBackgroundColour(bg_col);
         }
