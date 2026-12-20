@@ -326,6 +326,9 @@ function build_slicer() {
             DEPS="$DEPS_BUILD_DIR/OrcaSlicer_dep"
 
             echo "Building slicer for $_ARCH..."
+            # Pelagic: no build without the official Flashforge plugin (rule 1, pelagic/PELAGIC.md)
+            case "$_ARCH" in arm64) _FF_DIR=macos-arm64 ;; *) _FF_DIR=macos-x86_64 ;; esac
+            "$PROJECT_DIR/pelagic/scripts/require-plugin.sh" "$PROJECT_DIR/third_party/flashforge/$_FF_DIR/libFlashNetwork.dylib" "$_ARCH"
             (
                 set -x
             mkdir -p "$PROJECT_BUILD_DIR"
@@ -377,6 +380,9 @@ function build_slicer() {
             find ./OrcaSlicer.app/ -name '.DS_Store' -delete
 
             verify_python_runtime ./OrcaSlicer.app
+
+            # Pelagic: bundle the official Flashforge plugin + its .DAT (fails the build if absent or not in plugin.lock)
+            "$PROJECT_DIR/pelagic/scripts/bundle-plugin.sh" "$PWD/OrcaSlicer.app" "$_ARCH"
             
             # Copy OrcaSlicer_profile_validator.app if it exists
             if [ -f "../src$BUILD_DIR_CONFIG_SUBDIR/OrcaSlicer_profile_validator.app/Contents/MacOS/OrcaSlicer_profile_validator" ]; then

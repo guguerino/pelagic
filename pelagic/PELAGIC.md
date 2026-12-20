@@ -28,8 +28,10 @@ Achados tecnicos:
 - [x] Nome, logo, splash, icone, paleta
 - [x] Portao do plugin (`plugin.lock` + script)
 - [x] Obter/validar dylib arm64 oficial (3.6.0, mesmas exportacoes)
-- [ ] Build nativo do Orca 2.5.4 e linha de base de desempenho (build ok; medicao pendente)
+- [x] Build nativo arm64 do Orca 2.5.4 (deps 12 min, slicer ~15 min). Medicao de desempenho contra o Flash Studio: pendente
 - [x] Rebrand no codigo (nome, bundle id, icones, splash, cores)
 - [x] `FlashforgePrinterAgent` (descobrir, conectar, status, controles, envio de 3mf) - validado contra impressora falsa; falta validar em impressora real
 - [x] Painel "Maquina" (Ajuda > Painel da maquina Flashforge): status, temperaturas, ajustes, acessorios, movimento, IFS, arquivos. Pendentes: camera embutida, time-lapse (API de nuvem)
-- [ ] Empacotar, assinar localmente e instalar como unica versao
+- [x] Empacotar (plugin + DAT validados pelo lock), assinar ad hoc e instalar como unica versao: `pelagic/scripts/install.sh` -> `/Applications/Pelagic.app`
+- [ ] Validar em impressora real (conectar com IP, serie e codigo de acesso; testar cada controle e o envio de 3mf)
+- [ ] Camera embutida no painel, time-lapse (exige login na nuvem Flashforge), mapeamento IFS no Device tab padrao
