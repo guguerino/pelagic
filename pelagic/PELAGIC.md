@@ -17,15 +17,19 @@ Orca 2.5.4 core
       └─ Painel "Maquina": status, temperaturas, luz, filtro de ar, mover/extrudar/home,
          camera, time-lapse, arquivos, IFS/estacao de material, detecao de placa e 1a camada, erros
 ```
-Achados tecnicos: o plugin instalado reporta 3.6.0 e exporta as 108 funcoes da API publica 3.0.0 mais 51 novas (perfis por regiao, cancelar/repetir slice em nuvem, detalhes de deteccao, mensagens do sistema, upload de logs). O loader publico exige versao exata "3.0.0": precisa aceitar >= 3.0. O plugin instalado e x86_64; build arm64 precisa de uma dylib arm64 (ver roteiro).
+Achados tecnicos:
+- O plugin instalado reporta 3.6.0 e exporta as 108 funcoes da API publica 3.0.0 mais 51 novas. O loader publico exigia versao exata "3.0.0"; o do Pelagic aceita qualquer 3.x.
+- **O header publico (3.0.0) esta defasado em relacao ao plugin 3.6.0.** `fnet_dev_detail_t` ganhou um campo `long long capability` entre `extrudeCtrl` e `location` (todo o resto desloca 8 bytes; o struct tem 608 bytes). Isso foi descoberto desmontando `fnet_freeDevDetail` e `HttpStrProc::getLanDevDetail` e confirmado por `pelagic/tests/plugin-abi/run.sh` (impressora falsa em 127.0.0.1:18898 + chamadas reais ao plugin, conferindo leitura do detail, JSON dos comandos de controle e upload). O agente ainda recusa ler o detail se o bloco alocado pelo plugin for menor que o esperado.
+- A API LAN e HTTP simples na porta 8898 (`/detail`, `/control`, `/uploadGcode`, `/printGcode`), identificada por numero de serie + codigo de acesso. O plugin e o cliente dessa API; o Pelagic nao a reimplementa.
+- Plugin e `FLASHNETWORK9.DAT` (o .DAT que o plugin aceita) vao para `Contents/MacOS` e `Contents/Resources/data` via `pelagic/scripts/bundle-plugin.sh`.
 
 ## Roteiro
 - [x] Fork publico `guguerino/pelagic`, base v2.5.4, remote `upstream`
 - [x] Nome, logo, splash, icone, paleta
 - [x] Portao do plugin (`plugin.lock` + script)
 - [x] Obter/validar dylib arm64 oficial (3.6.0, mesmas exportacoes)
-- [ ] Build nativo do Orca 2.5.4 e linha de base de desempenho
-- [ ] Rebrand no codigo (nome, bundle id, icones, splash, cores)
-- [ ] `FlashforgePrinterAgent` minimo (descobrir, conectar, status)
-- [ ] Painel "Maquina" com paridade total, depois melhorias
+- [ ] Build nativo do Orca 2.5.4 e linha de base de desempenho (build ok; medicao pendente)
+- [x] Rebrand no codigo (nome, bundle id, icones, splash, cores)
+- [x] `FlashforgePrinterAgent` (descobrir, conectar, status, controles, envio de 3mf) - validado contra impressora falsa; falta validar em impressora real
+- [x] Painel "Maquina" (Ajuda > Painel da maquina Flashforge): status, temperaturas, ajustes, acessorios, movimento, IFS, arquivos. Pendentes: camera embutida, time-lapse (API de nuvem)
 - [ ] Empacotar, assinar localmente e instalar como unica versao
