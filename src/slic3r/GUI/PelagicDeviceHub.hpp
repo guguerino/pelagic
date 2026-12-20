@@ -12,6 +12,7 @@
 #include <vector>
 
 class wxButton;
+namespace Slic3r { namespace GUI { namespace pelagic_ui { class Button; } } }
 class wxListBox;
 class wxSimplebook;
 class wxStaticText;
@@ -42,7 +43,7 @@ private:
     void     search();
     void     connect_selected();
     void     add_printer();
-    wxWindow* card(wxWindow* parent, const wxString& title, const wxString& sub, wxStaticText** sub_out, wxButton** btn_out,
+    wxWindow* card(wxWindow* parent, const wxString& title, const wxString& sub, wxStaticText** sub_out, pelagic_ui::Button** btn_out,
                    const wxString& button_label);
 
     wxWindow*     m_monitor{};
@@ -50,12 +51,12 @@ private:
     wxSimplebook* m_book{};
     // list page
     wxStaticText *m_ff_sub{}, *m_ff_hint{};
-    wxButton *    m_ff_open{}, *m_ff_login{};
+    pelagic_ui::Button *m_ff_open{}, *m_ff_login{};
     // flashforge page
     wxSimplebook* m_ff_book{};
     wxListBox*    m_found{};
     wxStaticText *m_found_hint{}, *m_account_lbl{};
-    wxButton *    m_connect{}, *m_login2{};
+    pelagic_ui::Button *m_connect{}, *m_login2{};
     PelagicMachineView* m_view{};
     struct Entry
     {

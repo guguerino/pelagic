@@ -1676,8 +1676,13 @@ void MainFrame::show_device(bool should_use_native) {
     // The web Device page is the extra tab printer-agents mode shows alongside the native one.
     // Printers that drive the native Bambu device tab have nothing to put in it, so they don't
     // get it — otherwise a Bambu user sees two Device tabs, one of them permanently empty.
+    // Pelagic: the page is the printer's own web interface (Mainsail, Fluidd, OctoPrint...), taken from the
+    // "print_host" of the printer. Printers without one (Flashforge via account/LAN agent) have nothing to
+    // show there, so the tab is hidden instead of sitting empty.
+    const bool has_web_host = wxGetApp().preset_bundle != nullptr &&
+                              !wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("print_host").empty();
     const bool want_web_device_tab = use_printer_agents && wxGetApp().preset_bundle != nullptr &&
-                                     !wxGetApp().preset_bundle->use_bbl_device_tab();
+                                     !wxGetApp().preset_bundle->use_bbl_device_tab() && has_web_host;
 
     // Remove the extra page before switching to any layout that shouldn't have it.
     if (!want_web_device_tab) {

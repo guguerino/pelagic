@@ -2,6 +2,7 @@
 #include "GUI_App.hpp"
 #include "MainFrame.hpp"
 #include "PelagicAccount.hpp"
+#include "PelagicUi.hpp"
 #include "PelagicMachineFrame.hpp"
 #include "ConfigWizard.hpp"
 #include "ConfigWizardTypes.hpp"
@@ -23,6 +24,8 @@
 #include <wx/stattext.h>
 
 namespace Slic3r { namespace GUI {
+
+namespace ui = pelagic_ui;
 
 namespace {
 const wxColour kAbyss(0x04, 0x14, 0x1D), kDeep(0x0B, 0x3B, 0x4D), kCyan(0x5B, 0xE6, 0xD6), kFoam(0xF2, 0xFF, 0xFD), kMist(0x9F, 0xD9, 0xD3);
@@ -49,11 +52,10 @@ bool PelagicDeviceHub::current_is_flashforge()
     return pb && pb->printers.get_edited_preset().config.opt_string("printer_agent") == FLASHFORGE_PRINTER_AGENT_ID;
 }
 
-wxWindow* PelagicDeviceHub::card(wxWindow* parent, const wxString& title, const wxString& sub, wxStaticText** sub_out, wxButton** btn_out,
+wxWindow* PelagicDeviceHub::card(wxWindow* parent, const wxString& title, const wxString& sub, wxStaticText** sub_out, ui::Button** btn_out,
                                  const wxString& button_label)
 {
-    auto* p = new wxPanel(parent);
-    p->SetBackgroundColour(kDeep);
+    auto* p = ui::make_card(parent);
     auto* h = new wxBoxSizer(wxHORIZONTAL);
     auto* v = new wxBoxSizer(wxVERTICAL);
     v->Add(text(p, title, kFoam, 3, true), 0, wxBOTTOM, 4);
@@ -62,7 +64,7 @@ wxWindow* PelagicDeviceHub::card(wxWindow* parent, const wxString& title, const 
     if (sub_out)
         *sub_out = s;
     h->Add(v, 1, wxALL | wxALIGN_CENTER_VERTICAL, 14);
-    auto* b = new wxButton(p, wxID_ANY, button_label);
+    auto* b = new ui::Button(p, button_label, button_label == PT("Abrir controle") ? ui::Button::Primary : ui::Button::Secondary);
     h->Add(b, 0, wxALL | wxALIGN_CENTER_VERTICAL, 14);
     if (btn_out)
         *btn_out = b;
@@ -98,21 +100,21 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
     auto* ff = card(p, PT("Flashforge"), PT("Plugin oficial incluído. Controle completo pela rede local e pela conta Flashforge."), &m_ff_sub, &m_ff_open,
                     PT("Abrir controle"));
     col->Add(ff, 0, wxEXPAND | wxBOTTOM, 10);
-    m_ff_login = new wxButton(p, wxID_ANY, PT("Entrar na conta Flashforge…"));
+    m_ff_login = new ui::Button(p, PT("Entrar na conta Flashforge…"), ui::Button::Ghost);
     m_ff_hint  = text(p, wxEmptyString, kMist, 0, false, 520);
     col->Add(m_ff_login, 0, wxALIGN_RIGHT | wxBOTTOM, 4);
     col->Add(m_ff_hint, 0, wxBOTTOM, 14);
 
     // Stock Orca brands
-    wxButton* b1 = nullptr;
-    wxButton* b2 = nullptr;
+    ui::Button* b1 = nullptr;
+    ui::Button* b2 = nullptr;
     col->Add(card(p, PT("Bambu Lab e compatíveis"), PT("Controle padrão do Orca (nuvem Bambu, modo LAN)."), nullptr, &b1, PT("Abrir")), 0,
              wxEXPAND | wxBOTTOM, 10);
     col->Add(card(p, PT("Klipper / Moonraker e outras"), PT("Creality, Qidi, Snapmaker, Anycubic com Rinkhals, OctoPrint, PrusaLink e demais."), nullptr, &b2,
                   PT("Abrir")),
              0, wxEXPAND | wxBOTTOM, 18);
 
-    auto* add = new wxButton(p, wxID_ANY, PT("Adicionar impressora…"));
+    auto* add = new ui::Button(p, PT("Adicionar impressora…"));
     col->Add(add, 0, wxALIGN_CENTER_HORIZONTAL);
 
     auto* row = new wxBoxSizer(wxHORIZONTAL);
@@ -148,13 +150,13 @@ wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
     auto* bar = new wxPanel(p);
     bar->SetBackgroundColour(kDeep);
     auto* bs = new wxBoxSizer(wxHORIZONTAL);
-    auto* back = new wxButton(bar, wxID_ANY, PT("← Máquinas"));
+    auto* back = new ui::Button(bar, PT("← Máquinas"), ui::Button::Ghost);
     bs->Add(back, 0, wxALL | wxALIGN_CENTER_VERTICAL, 8);
     bs->Add(text(bar, PT("Flashforge"), kFoam, 3, true), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
     bs->AddStretchSpacer();
     m_account_lbl = text(bar, wxEmptyString, kMist);
     bs->Add(m_account_lbl, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-    m_login2 = new wxButton(bar, wxID_ANY, PT("Entrar na conta…"));
+    m_login2 = new ui::Button(bar, PT("Entrar na conta…"), ui::Button::Ghost);
     bs->Add(m_login2, 0, wxALL | wxALIGN_CENTER_VERTICAL, 8);
     bar->SetSizer(bs);
     v->Add(bar, 0, wxEXPAND);
@@ -178,8 +180,8 @@ wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
     m_found_hint = text(cp, wxEmptyString, kMist, 0, false, 480);
     col->Add(m_found_hint, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 12);
     auto* row = new wxBoxSizer(wxHORIZONTAL);
-    m_connect  = new wxButton(cp, wxID_ANY, PT("Conectar"));
-    auto* again = new wxButton(cp, wxID_ANY, PT("Procurar de novo"));
+    m_connect  = new ui::Button(cp, PT("Conectar"), ui::Button::Primary);
+    auto* again = new ui::Button(cp, PT("Procurar de novo"));
     row->Add(m_connect, 0, wxRIGHT, 8);
     row->Add(again, 0);
     col->Add(row, 0, wxALIGN_CENTER_HORIZONTAL);

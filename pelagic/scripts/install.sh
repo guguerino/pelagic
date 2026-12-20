@@ -13,5 +13,12 @@ pkill -f "/Applications/Pelagic.app/Contents/MacOS/" 2>/dev/null || true
 rm -rf "$DST"
 ditto "$SRC" "$DST"
 xattr -dr com.apple.quarantine "$DST" 2>/dev/null || true
-codesign --verify --deep "$DST" >/dev/null 2>&1 && echo "assinatura ad hoc ok" || echo "AVISO: assinatura nao verificada"
+# Assinatura estavel (pelagic/scripts/setup-signing.sh): mantem o "Permitir sempre" do Chaveiro entre instalacoes.
+if security find-identity -p codesigning 2>/dev/null | grep -q "Pelagic Local Signing"; then
+  codesign --force --deep --sign "Pelagic Local Signing" "$DST" >/dev/null 2>&1 \
+    && echo "assinado com 'Pelagic Local Signing' (estavel)" || echo "AVISO: falha ao assinar com a identidade local; ficou ad hoc"
+else
+  echo "AVISO: sem identidade local de assinatura; o Chaveiro vai perguntar a cada instalacao. Rode pelagic/scripts/setup-signing.sh uma vez."
+fi
+codesign --verify --deep "$DST" >/dev/null 2>&1 && echo "assinatura ok" || echo "AVISO: assinatura nao verificada"
 echo "OK: instalado em $DST"

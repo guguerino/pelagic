@@ -16,7 +16,7 @@ class wxButton;
 class wxCheckBox;
 class wxGauge;
 class wxListCtrl;
-class wxNotebook;
+class wxSimplebook;
 class wxSlider;
 class wxSpinCtrlDouble;
 class wxStaticText;
@@ -26,6 +26,8 @@ class wxPanel;
 class wxScrolledWindow;
 
 namespace Slic3r { namespace GUI {
+
+namespace pelagic_ui { class Button; class Bar; class Pill; class Nav; }
 
 // The control UI itself: embedded in the Device tab, or hosted by PelagicMachineFrame.
 class PelagicMachineView : public wxPanel
@@ -39,7 +41,7 @@ private:
 
     std::shared_ptr<FlashforgePrinterAgent> agent() const;
     void                                    build_ui();
-    wxPanel*                                build_status_page(wxWindow* parent);
+    wxPanel*                                build_overview_page(wxWindow* parent);
     wxPanel*                                build_temps_page(wxWindow* parent);
     wxPanel*                                build_motion_page(wxWindow* parent);
     wxPanel*                                build_material_page(wxWindow* parent);
@@ -57,12 +59,16 @@ private:
 
     wxTimer m_timer;
     class PelagicCameraPanel* m_camera{};
-    wxNotebook* m_nb{};
+    wxSimplebook*       m_book{};
+    pelagic_ui::Nav*    m_nav{};
 
     // header / status
-    wxStaticText *m_title{}, *m_sub{}, *m_state{}, *m_job{}, *m_times{}, *m_layers{}, *m_note{}, *m_extra{};
-    wxGauge*      m_progress{};
-    wxButton *m_pause{}, *m_resume{}, *m_cancel{};
+    wxStaticText *m_title{}, *m_sub{}, *m_job{}, *m_times{}, *m_layers{}, *m_note{}, *m_extra{}, *m_percent{};
+    pelagic_ui::Pill*   m_state{};
+    pelagic_ui::Bar*    m_progress{};
+    pelagic_ui::Button *m_pause{}, *m_resume{}, *m_cancel{};
+    // overview temperature tiles
+    wxStaticText *m_t_nozzle{}, *m_t_nozzle_s{}, *m_t_bed{}, *m_t_bed_s{}, *m_t_chamber{}, *m_t_chamber_s{};
 
     // temperatures
     wxStaticText *m_nozzle_now{}, *m_bed_now{}, *m_chamber_now{};

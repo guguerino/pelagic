@@ -108,8 +108,8 @@ void PelagicCameraPanel::update(const FlashforgeStatus& st, const std::shared_pt
     if (m_player->is_playing()) {
         m_msg->SetLabel(wxString::FromUTF8("Ao vivo (transmissão da nuvem Flashforge)"));
     } else {
-        m_msg->SetLabel(wxString::FromUTF8("Conectando à câmera…"));
-        if (m_player->failed() || now_ms() - m_started_ms > 20000) { // no picture: start over
+        m_msg->SetLabel(wxString::FromUTF8("Conectando à câmera… (pode levar até 15 s)"));
+        if (m_player->failed() || now_ms() - m_started_ms > 35000) { // no picture: start over
             BOOST_LOG_TRIVIAL(info) << "PelagicCamera: restarting (" << m_player->describe() << ")";
             if (agent)
                 agent->post_task([agent] { agent->camera_stream(true); });
