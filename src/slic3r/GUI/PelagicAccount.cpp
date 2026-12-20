@@ -375,7 +375,7 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     f.SetPointSize(f.GetPointSize() + 3);
     f.SetWeight(wxFONTWEIGHT_BOLD);
     m_who->SetFont(f);
-    m_who->SetForegroundColour(kCyan);
+    m_who->SetForegroundColour(kFoam);
     v->Add(m_who, 0, wxALL, 12);
 
     auto* top = new wxBoxSizer(wxHORIZONTAL);

@@ -56,3 +56,21 @@ Legenda: OK = verificado aqui; ? = implementado, falta teste com hardware/uso re
 | Duplicar objeto (Ctrl+Shift+D, menu, botão direito) | ? | compila; falta uso na GUI |
 | Controle remoto pela nuvem (MQTT), câmera, time-lapse | pendente | não implementado |
 | Anycubic | pendente | só perfis de fatiamento; sem agente |
+
+## Estado em 20/12/2026 (noite)
+
+**Controle pela conta (nuvem)** funciona: token -> `getMqttConfig` -> `createConnection` -> topicos de usuario/comum -> `SYNC_LOGIN` -> topico do dispositivo -> `UPDATE_DETAIL` a cada 4 s. No plugin 3.6.0 o cabecalho publico (3.0.0) esta defasado: `fnet_conn_write_data_t` tem 8 bytes `reserved` antes de `qos` (40 bytes) e o enum de leitura mudou (DEVICE_DETAIL = 9, UPDATE_NOTIFY = 1, APP_SLICER_SYNC = 3, SYNC_LOGIN_INFO = 4, SLICE_STATE = 11, UPLOAD_LOG = 14).
+
+**Camera**: o detalhe traz `cameraStreamUrl` (HLS `.m3u8`, H.264 640x480). O ffmpeg embutido nao tem demuxer HLS e o WKWebView falha; usamos AVPlayer nativo (`PelagicHlsPlayer.mm`). Comando de abertura: `FNET_CONN_WRITE_CAMERA_STREAM_CTRL` (so nuvem). O stream leva 10-15 s para iniciar.
+
+**Interface**
+- Tema Pelagic aplicado ao app todo (paleta em `pelagic/branding/BRAND.md`; `StateColor.cpp`, ImGui, SVGs, CSS web, textura da mesa Flashforge propria).
+- Widgets proprios em `PelagicUi.{hpp,cpp}` (Button, Bar, Pill, Nav, Slider, Toggle, Stepper). Painel da maquina: `PelagicMachineFrame`; hub de marcas: `PelagicDeviceHub`; conta: `PelagicAccount`.
+- Idioma padrao pt_BR (catalogo carregado como `Pelagic.mo`; o `install.sh` copia/compila). Dicas diarias e janela de G-code desligadas por padrao. Aba Calibracao (assistente Bambu) removida.
+- Assinatura estavel: `pelagic/scripts/setup-signing.sh` (uma vez) e `install.sh` assina com "Pelagic Local Signing" para o Chaveiro nao pedir senha a cada instalacao.
+
+**Ferramentas de verificacao**
+- `PELAGIC_DEMO=1`: o painel abre com uma impressora de demonstracao (sem rede nem conta).
+- `pelagic/scripts/ui-tour.sh <pasta> [modelo]`: percorre as abas, fatia o modelo e captura cada janela do Pelagic (e as 6 paginas do painel, identificadas pelo titulo).
+
+**Pendencias**: envio de impressao pela nuvem a partir do fatiador (hoje so LAN); miniaturas e timelapse pela nuvem; Anycubic (apenas avaliado); telas derivadas do Orca (legenda do Preview, painel de configuracoes) so receberam cores/traducao.

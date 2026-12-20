@@ -82,6 +82,8 @@ private:
     double            m_step_mm{10};
     std::vector<wxWindow*> m_chamber_row;
     wxStaticText*     m_motion_banner{};
+    wxStaticText*     m_files_empty{};
+    pelagic_ui::Button* m_start_btn{};
     std::vector<pelagic_ui::Button*> m_step_chips, m_motion_btns;
     double            m_seen_nozzle_t{-999}, m_seen_bed_t{-999}, m_seen_chamber_t{-999};
     pelagic_ui::Stepper* m_extrude_len{};

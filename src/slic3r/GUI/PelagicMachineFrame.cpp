@@ -44,7 +44,7 @@ namespace {
 
 // Pelagic palette (pelagic/branding/BRAND.md)
 const wxColour kAbyss(0x04, 0x14, 0x1D), kDeep(0x0B, 0x3B, 0x4D), kCyan(0x5B, 0xE6, 0xD6), kOcean(0x0F, 0x9B, 0xB0),
-    kFoam(0xF2, 0xFF, 0xFD), kMist(0x9F, 0xD9, 0xD3), kTide(0x5F, 0x8F, 0x96);
+    kFoam(0xF2, 0xFF, 0xFD), kMist(0x9F, 0xD9, 0xD3), kTide(0x84, 0xB4, 0xBA);
 
 wxString PT(const char* utf8) { return wxString::FromUTF8(utf8); }
 
@@ -652,6 +652,9 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         hd->SetForegroundColour(kTide);
         v->Add(hd, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
     }
+    m_files_empty = new wxStaticText(p, wxID_ANY, PT("Nenhum arquivo na impressora. Envie um fatiamento pelo Pelagic e ele aparece aqui."));
+    m_files_empty->SetForegroundColour(kMist);
+    v->Add(m_files_empty, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
     v->Add(m_files, 1, wxEXPAND | wxLEFT | wxRIGHT, 14);
     auto* opts = new wxBoxSizer(wxHORIZONTAL);
     m_opt_level     = new ui::Toggle(p, PT("Nivelar antes"));
@@ -664,7 +667,8 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     v->Add(opts, 0, wxALL, 14);
     auto* row = new wxBoxSizer(wxHORIZONTAL);
     auto* refresh = new ui::Button(p, PT("Atualizar lista"));
-    auto* start   = new ui::Button(p, PT("Imprimir selecionado…"));
+    auto* start   = new ui::Button(p, PT("Imprimir selecionado…"), ui::Button::Primary);
+    m_start_btn   = start;
     refresh->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { reload_files(); });
     start->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { start_selected_file(); });
     row->Add(refresh, 0, wxRIGHT, 8);
@@ -772,6 +776,8 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     if (s.chamber_target != m_seen_chamber_t) { m_seen_chamber_t = s.chamber_target; m_chamber_set->SetValue(temp_ok(s.chamber) ? s.chamber_target : 0); }
     for (auto* b : m_motion_btns)
         b->Enable(!printing);
+    if (m_start_btn) m_start_btn->Enable(!printing);
+    if (m_files_empty) m_files_empty->Show(m_files && m_files->GetItemCount() == 0);
     for (auto* w : m_chamber_row)
         w->Show(temp_ok(s.chamber));
     if (m_chamber_row.size() && m_chamber_row[0]->GetContainingSizer()) m_chamber_row[0]->GetParent()->Layout();
@@ -781,7 +787,7 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
 
 void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
 {
-    std::string sig = s.has_station ? "S" : "N";
+    std::string sig = std::string(s.has_station ? "S" : "N") + (s.is_printing() ? "P" : "I");
     for (const auto& sl : s.slots)
         sig += "|" + std::to_string(sl.id) + sl.material + sl.color + (sl.has ? "1" : "0");
     sig += "|c" + std::to_string(s.station_current) + "a" + std::to_string(s.station_action) + "." + std::to_string(s.station_step);
@@ -815,6 +821,8 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
             auto* l = new ui::Button(m_slots_panel, PT("Carregar"));
             auto* u = new ui::Button(m_slots_panel, PT("Descarregar"));
             auto* e = new ui::Button(m_slots_panel, PT("Editar…"));
+            l->Enable(!s.is_printing());
+            u->Enable(!s.is_printing());
             const int id = sl.id;
             const wxString mat = wxString::FromUTF8(sl.material), col = wxString::FromUTF8(sl.color);
             l->Bind(wxEVT_BUTTON, [this, id](wxCommandEvent&) { run(PT("Carregar"), [id](auto& a) { return a.station_load(id, false); }); });

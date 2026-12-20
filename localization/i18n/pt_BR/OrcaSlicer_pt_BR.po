@@ -7131,7 +7131,7 @@ msgid "Start a new window"
 msgstr "Abrir nova janela"
 
 msgid "New Project"
-msgstr "Novo Projeto"
+msgstr "Novo projeto"
 
 msgid "Start a new project"
 msgstr "Iniciar um novo projeto"
@@ -9227,7 +9227,7 @@ msgid "Set filaments to use"
 msgstr "Definir filamentos para usar"
 
 msgid "Add Mixed Filament"
-msgstr "Adicionar Filamento Misto"
+msgstr "Adicionar filamento misto"
 
 msgid "Mixed Filament"
 msgstr "Filamento Misto"
