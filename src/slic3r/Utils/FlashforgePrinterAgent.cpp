@@ -99,11 +99,7 @@ private:
                 return;
             }
             m_version = S(api->getVersion());
-            const int rc = api->initlize(dat.c_str(), &log);
-            if (rc != 0) {
-                m_error = "The Flashforge plugin refused to initialise (code " + std::to_string(rc) + "). Wrong FLASHNETWORK DAT file?";
-                return;
-            }
+            // FlashNetworkIntfc already called fnet_initlize (a second call is rejected with 4108)
             api->setUserAgent("Pelagic");
             m_api = std::move(api);
             BOOST_LOG_TRIVIAL(info) << "FlashforgePrinterAgent: plugin " << m_version << " loaded from " << lib;
