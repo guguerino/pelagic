@@ -337,7 +337,9 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     m_camera       = new PelagicCameraPanel(cam_card);
     cs->Add(m_camera, 1, wxEXPAND | wxALL, 12);
     cam_card->SetSizer(cs);
-    h->Add(cam_card, 3, wxEXPAND | wxALL, 8);
+    auto* left = new wxBoxSizer(wxVERTICAL);
+    left->Add(cam_card, 0, wxEXPAND | wxBOTTOM, 12);
+    h->Add(left, 3, wxEXPAND | wxALL, 8);
 
     // Right column
     auto* col = new wxBoxSizer(wxVERTICAL);
@@ -413,27 +415,43 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     tc->SetSizer(tp);
     col->Add(tc, 0, wxEXPAND | wxBOTTOM, 12);
 
-    // Quick actions
+    // Quick actions (grouped, each explained)
     auto* ac = ui::make_card(p);
     auto* as = new wxBoxSizer(wxVERTICAL);
-    as->Add(caption(ac, PT("AÇÕES")), 0, wxBOTTOM, 8);
-    auto* g = new wxGridSizer(3, 2, 8, 8);
-    auto  add = [&](const wxString& label, std::function<int(FlashforgePrinterAgent&)> fn) {
+    as->Add(caption(ac, PT("AÇÕES RÁPIDAS")), 0, wxBOTTOM, 10);
+    auto mkbtn = [&](const wxString& label, std::function<int(FlashforgePrinterAgent&)> fn) {
         auto* b = new ui::Button(ac, label, ui::Button::Ghost);
         b->Bind(wxEVT_BUTTON, [this, label, fn](wxCommandEvent&) { run(label, fn); });
-        g->Add(b, 0, wxEXPAND);
+        return b;
     };
-    add(PT("Liberar a mesa"), [](auto& a) { return a.clear_platform(); });
-    add(PT("Limpar erro"), [](auto& a) { return a.clear_error(); });
-    add(PT("Mesa: continuar"), [](auto& a) { return a.plate_detect(true); });
-    add(PT("Mesa: parar"), [](auto& a) { return a.plate_detect(false); });
-    add(PT("1ª camada: continuar"), [](auto& a) { return a.first_layer_detect(true); });
-    add(PT("1ª camada: parar"), [](auto& a) { return a.first_layer_detect(false); });
-    as->Add(g, 0, wxEXPAND);
+    auto group = [&](const wxString& title, const wxString& hint, std::vector<wxWindow*> btns) {
+        auto* r = new wxBoxSizer(wxHORIZONTAL);
+        auto* t = new wxBoxSizer(wxVERTICAL);
+        auto* tt = new wxStaticText(ac, wxID_ANY, title);
+        tt->SetFont(ui::font_of(tt, 0, true));
+        tt->SetForegroundColour(kFoam);
+        auto* hh = new wxStaticText(ac, wxID_ANY, hint);
+        hh->SetForegroundColour(kMist);
+        t->Add(tt, 0);
+        t->Add(hh, 0);
+        r->Add(t, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 12);
+        for (auto* b : btns)
+            r->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
+        as->Add(r, 0, wxEXPAND | wxBOTTOM, 10);
+    };
+    group(PT("Detecção da mesa"), PT("Retoma ou desliga a checagem de mesa limpa"),
+          {mkbtn(PT("Retomar"), [](auto& a) { return a.plate_detect(true); }),
+           mkbtn(PT("Desligar"), [](auto& a) { return a.plate_detect(false); })});
+    group(PT("Inspeção da 1ª camada"), PT("Retoma ou desliga a checagem da primeira camada"),
+          {mkbtn(PT("Retomar"), [](auto& a) { return a.first_layer_detect(true); }),
+           mkbtn(PT("Desligar"), [](auto& a) { return a.first_layer_detect(false); })});
+    group(PT("Manutenção"), PT("Confirma a mesa vazia ou apaga o erro mostrado"),
+          {mkbtn(PT("Liberar a mesa"), [](auto& a) { return a.clear_platform(); }),
+           mkbtn(PT("Limpar erro"), [](auto& a) { return a.clear_error(); })});
     auto* ap = new wxBoxSizer(wxVERTICAL);
     ap->Add(as, 1, wxEXPAND | wxALL, 16);
     ac->SetSizer(ap);
-    col->Add(ac, 0, wxEXPAND);
+    left->Add(ac, 0, wxEXPAND);
 
     h->Add(col, 2, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, 8);
     p->SetSizer(h);
@@ -455,7 +473,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
         g->Add(now, 0, wxALIGN_CENTER_VERTICAL);
         set = spin(p, 0, max, 0, 5, 0, wxString::FromUTF8("°C"));
         g->Add(set, 0);
-        auto* b = new ui::Button(p, PT("Aplicar"));
+        auto* b = new ui::Button(p, PT("Definir"));
         auto* s = set;
         b->Bind(wxEVT_BUTTON, [this, name, s, apply](wxCommandEvent&) {
             const double val = s->GetValue();
@@ -471,10 +489,15 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     row(PT("Câmara"), m_chamber_now, m_chamber_set, 80, [](auto& a, double t) { return a.set_temperatures(-1, -1, t); });
     v->Add(g, 0, wxLEFT | wxRIGHT, 14);
 
+    auto* pcap = new wxStaticText(p, wxID_ANY, PT("Predefinições (bico / mesa)"));
+    pcap->SetForegroundColour(kMist);
+    v->Add(pcap, 0, wxLEFT | wxTOP, 14);
     auto* presets = new wxBoxSizer(wxHORIZONTAL);
     struct Preset { const char* name; double nozzle, bed; };
     for (const Preset& pr : {Preset{"PLA", 210, 60}, Preset{"PETG", 240, 80}, Preset{"ABS", 260, 100}, Preset{"TPU", 225, 50}, Preset{"Desligar", 0, 0}}) {
-        auto* b = new ui::Button(p, wxString::FromUTF8(pr.name));
+        const wxString lbl = pr.nozzle > 0 ? wxString::Format("%s  %.0f° / %.0f°", wxString::FromUTF8(pr.name), pr.nozzle, pr.bed)
+                                           : PT("Desligar aquecimento");
+        auto* b = new ui::Button(p, lbl);
         b->Bind(wxEVT_BUTTON, [this, pr](wxCommandEvent&) {
             run(wxString::FromUTF8(pr.name), [pr](auto& a) { return a.set_temperatures(pr.bed, pr.nozzle, -1); });
         });
@@ -502,7 +525,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     a->Add(m_z_off, 0);
     a->AddSpacer(1);
     v->Add(a, 0, wxLEFT | wxRIGHT, 14);
-    auto* apply = new ui::Button(p, PT("Aplicar ajustes"));
+    auto* apply = new ui::Button(p, PT("Aplicar ajustes de impressão"), ui::Button::Primary);
     apply->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const double z = m_z_off->GetValue(), sp = m_speed->GetValue(), fc = m_fan_cool->GetValue(), fa = m_fan_aux->GetValue(),
                      fh = m_fan_chamber->GetValue();
@@ -777,7 +800,10 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     for (auto* b : m_motion_btns)
         b->Enable(!printing);
     if (m_start_btn) m_start_btn->Enable(!printing);
-    if (m_files_empty) m_files_empty->Show(m_files && m_files->GetItemCount() == 0);
+    if (m_files_empty && m_files) {
+        const bool empty = m_files->GetItemCount() == 0;
+        m_files_empty->Show(empty);
+    }
     for (auto* w : m_chamber_row)
         w->Show(temp_ok(s.chamber));
     if (m_chamber_row.size() && m_chamber_row[0]->GetContainingSizer()) m_chamber_row[0]->GetParent()->Layout();

@@ -353,6 +353,7 @@ private:
 
     bool m_legend_visible{ true };
     bool m_legend_enabled{ true };
+    bool m_legend_collapsed{ true }; // Pelagic
 
     float m_legend_height;
     PrintEstimatedStatistics m_print_statistics;

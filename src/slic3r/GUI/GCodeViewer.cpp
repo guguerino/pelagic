@@ -3756,7 +3756,7 @@ void GCodeViewer::render_all_plates_stats(const std::vector<const GCodeProcessor
         imgui.text(_u8L("Total cost") + ":");
         ImGui::SameLine();
         char buf[64];
-        ::sprintf(buf, "%.2f", total_cost_all_plates);
+        ::sprintf(buf, (wxGetApp().app_config->get("language") == "pt_BR" ? "R$ %.2f" : "%.2f"), total_cost_all_plates);
         imgui.text(buf);
 
     }
@@ -4045,6 +4045,24 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     ImGuiWrapper& imgui = *wxGetApp().imgui();
 
     //BBS: GUI refactor: move to the right
+    // Pelagic: the legend opens collapsed to a small button so it does not cover the model
+    if (m_legend_collapsed) {
+        imgui.set_next_window_pos(float(canvas_width - right_margin * m_scale), 4.0f * m_scale, ImGuiCond_Always, 1.0f, 0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f * m_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * m_scale, 6.0f * m_scale));
+        ImGui::SetNextWindowBgAlpha(0.85f);
+        imgui.begin(std::string("Legend"), ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove);
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.61f, 0.69f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.36f, 0.90f, 0.84f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.36f, 0.90f, 0.84f, 1.0f));
+        const bool ptbr = wxGetApp().app_config->get("language") == "pt_BR";
+        if (ImGui::Button(ptbr ? "Legenda  +" : "Legend  +"))
+            m_legend_collapsed = false;
+        ImGui::PopStyleColor(3);
+        imgui.end();
+        ImGui::PopStyleVar(2);
+        return;
+    }
     imgui.set_next_window_pos(float(canvas_width - right_margin * m_scale), 4.0f * m_scale, ImGuiCond_Always, 1.0f, 0.0f); // ORCA add a small gap to top to create seperation with main toolbar
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f * m_scale); // ORCA add window rounding to modernize / match style
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0,0.0));
@@ -4061,6 +4079,11 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     const float child_height = 0.3333f * max_height;
     ImGui::SetNextWindowSizeConstraints({ 0.0f, 0.0f }, { -1.0f, max_height });
     imgui.begin(std::string("Legend"), ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove);
+    ImGui::SetCursorPos(ImVec2(6.0f * m_scale, 4.0f * m_scale));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.61f, 0.69f, 1.0f));
+    if (ImGui::SmallButton(wxGetApp().app_config->get("language") == "pt_BR" ? "Legenda  -" : "Legend  -"))
+        m_legend_collapsed = true;
+    ImGui::PopStyleColor(1);
 
     enum class EItemType : unsigned char
     {
@@ -4954,7 +4977,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         ImGui::SameLine();
         imgui.text(_u8L("Cost") + ":");
         ImGui::SameLine();
-        ::sprintf(buf, "%.2f", ps.total_cost);
+        ::sprintf(buf, (wxGetApp().app_config->get("language") == "pt_BR" ? "R$ %.2f" : "%.2f"), ps.total_cost);
         imgui.text(buf);
 
         ImGui::Dummy({window_padding, window_padding});
@@ -5101,7 +5124,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         ImGui::SameLine();
         imgui.text(_u8L("Cost")+":");
         ImGui::SameLine();
-        ::sprintf(buf, "%.2f", ps.total_cost);
+        ::sprintf(buf, (wxGetApp().app_config->get("language") == "pt_BR" ? "R$ %.2f" : "%.2f"), ps.total_cost);
         imgui.text(buf);
 
         break;
@@ -5561,7 +5584,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         ImGui::SameLine();
         imgui.text(cost_str + ":");
         ImGui::SameLine(max_len);
-        ::sprintf(buf, "%.2f", ps.total_cost);
+        ::sprintf(buf, (wxGetApp().app_config->get("language") == "pt_BR" ? "R$ %.2f" : "%.2f"), ps.total_cost);
         imgui.text(buf);
     }
     //BBS: start gcode is mostly same with prepeare time

@@ -1167,3 +1167,9 @@ body.cloud-mode #LeftBoard
 
 #LoginArea { display: none !important; }
 .PelagicWordmark { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; color: #5BE6D6; padding: 22px 24px 18px 24px; }
+
+/*---- Pelagic: hero + full-width empty state ----*/
+.HeroBlock { padding: 8px 32px 4px 32px; }
+.HeroTitle { font-size: 26px; font-weight: 700; color: #F2FFFD; }
+.HeroText  { font-size: 14px; color: #8FB8BC; margin-top: 4px; }
+.EmptyRecent { max-width: none !important; margin-right: 32px !important; }

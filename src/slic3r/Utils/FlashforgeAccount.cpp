@@ -8,6 +8,13 @@
 #include <boost/uuid/uuid_io.hpp>
 
 #include <wx/secretstore.h>
+#include <wx/utils.h>
+#include <openssl/evp.h>
+#include <openssl/rand.h>
+#include <openssl/sha.h>
+#include <boost/filesystem.hpp>
+#include <fstream>
+#include "libslic3r/Utils.hpp"
 #include <wx/string.h>
 
 #include <algorithm>
@@ -27,6 +34,93 @@ constexpr long long kAppId = 31, kPlatId = 15; // the ids Flash Studio sends for
 #endif
 
 std::string S(const char* s) { return s ? std::string(s) : std::string(); }
+
+// Session storage: an AES-256-GCM file in the app data dir (mode 0600). The macOS Keychain is not used, because
+// its per-binary access prompt reappears after every rebuild of an app signed with a local certificate.
+std::string secret_path() { return (boost::filesystem::path(Slic3r::data_dir()) / "flashforge.session").string(); }
+
+std::vector<unsigned char> secret_key()
+{
+    const std::string seed = "pelagic-flashforge:" + wxGetUserId().ToStdString() + ":" + Slic3r::data_dir();
+    std::vector<unsigned char> k(SHA256_DIGEST_LENGTH);
+    SHA256(reinterpret_cast<const unsigned char*>(seed.data()), seed.size(), k.data());
+    return k;
+}
+
+bool secret_save(const std::string& user, const std::string& refresh)
+{
+    const std::string plain = user + "\n" + refresh;
+    unsigned char iv[12];
+    if (RAND_bytes(iv, sizeof(iv)) != 1)
+        return false;
+    const auto key = secret_key();
+    std::string ct(plain.size(), '\0');
+    unsigned char tag[16];
+    int len = 0, total = 0;
+    EVP_CIPHER_CTX* c = EVP_CIPHER_CTX_new();
+    bool ok = c && EVP_EncryptInit_ex(c, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1 &&
+              EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_SET_IVLEN, 12, nullptr) == 1 && EVP_EncryptInit_ex(c, nullptr, nullptr, key.data(), iv) == 1 &&
+              EVP_EncryptUpdate(c, reinterpret_cast<unsigned char*>(&ct[0]), &len, reinterpret_cast<const unsigned char*>(plain.data()), (int) plain.size()) == 1;
+    total = len;
+    ok = ok && EVP_EncryptFinal_ex(c, reinterpret_cast<unsigned char*>(&ct[0]) + total, &len) == 1 &&
+         EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_GET_TAG, 16, tag) == 1;
+    if (c)
+        EVP_CIPHER_CTX_free(c);
+    if (!ok)
+        return false;
+    const std::string path = secret_path();
+    {
+        std::ofstream f(path, std::ios::binary | std::ios::trunc);
+        if (!f)
+            return false;
+        f.write(reinterpret_cast<const char*>(iv), 12);
+        f.write(reinterpret_cast<const char*>(tag), 16);
+        f.write(ct.data(), (std::streamsize) ct.size());
+    }
+    boost::filesystem::permissions(path, boost::filesystem::owner_read | boost::filesystem::owner_write);
+    return true;
+}
+
+bool secret_load(std::string& user, std::string& refresh)
+{
+    std::ifstream f(secret_path(), std::ios::binary);
+    if (!f)
+        return false;
+    std::string all((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    if (all.size() < 29)
+        return false;
+    unsigned char iv[12], tag[16];
+    std::memcpy(iv, all.data(), 12);
+    std::memcpy(tag, all.data() + 12, 16);
+    const std::string ct = all.substr(28);
+    const auto key = secret_key();
+    std::string plain(ct.size(), '\0');
+    int len = 0, total = 0;
+    EVP_CIPHER_CTX* c = EVP_CIPHER_CTX_new();
+    bool ok = c && EVP_DecryptInit_ex(c, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1 &&
+              EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_SET_IVLEN, 12, nullptr) == 1 && EVP_DecryptInit_ex(c, nullptr, nullptr, key.data(), iv) == 1 &&
+              EVP_DecryptUpdate(c, reinterpret_cast<unsigned char*>(&plain[0]), &len, reinterpret_cast<const unsigned char*>(ct.data()), (int) ct.size()) == 1;
+    total = len;
+    ok = ok && EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_SET_TAG, 16, tag) == 1 &&
+         EVP_DecryptFinal_ex(c, reinterpret_cast<unsigned char*>(&plain[0]) + total, &len) == 1;
+    if (c)
+        EVP_CIPHER_CTX_free(c);
+    if (!ok)
+        return false;
+    const size_t nl = plain.find('\n');
+    if (nl == std::string::npos)
+        return false;
+    user    = plain.substr(0, nl);
+    refresh = plain.substr(nl + 1);
+    return !refresh.empty();
+}
+
+void secret_delete()
+{
+    boost::system::error_code ec;
+    boost::filesystem::remove(secret_path(), ec);
+}
+
 
 long long now_s() { return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count(); }
 
@@ -93,20 +187,16 @@ std::string FlashforgeAccount::last_user() const
     std::lock_guard<std::mutex> l(m_mutex);
     if (!m_user.empty())
         return m_user;
-    wxSecretStore store = wxSecretStore::GetDefault();
-    wxString      user;
-    wxSecretValue secret;
-    if (store.IsOk() && store.Load(kSecretService, user, secret))
-        return user.ToStdString(wxConvUTF8);
+    std::string u, r;
+    if (secret_load(u, r))
+        return u;
     return {};
 }
 
 bool FlashforgeAccount::has_saved_session() const
 {
-    wxSecretStore store = wxSecretStore::GetDefault();
-    wxString      user;
-    wxSecretValue secret;
-    return store.IsOk() && store.Load(kSecretService, user, secret) && secret.IsOk() && secret.GetSize() > 0;
+    std::string u, r;
+    return secret_load(u, r);
 }
 
 std::string FlashforgeAccount::login_password(const std::string& user, const std::string& password)
@@ -172,12 +262,9 @@ std::string FlashforgeAccount::restore()
     auto* api = FlashforgePrinterAgent::plugin_api();
     if (!api)
         return plugin_missing();
-    wxSecretStore store = wxSecretStore::GetDefault();
-    wxString      user;
-    wxSecretValue secret;
-    if (!store.IsOk() || !store.Load(kSecretService, user, secret) || !secret.IsOk() || secret.GetSize() == 0)
+    std::string saved_user, refresh;
+    if (!secret_load(saved_user, refresh))
         return "Sem sessão salva.";
-    std::string refresh(static_cast<const char*>(secret.GetData()), secret.GetSize());
     fnet_token_data_t* tok = nullptr;
     char*              msg = nullptr;
     int                rc  = api->refreshToken(refresh.c_str(), kLanguage, &tok, &msg, kTimeout);
@@ -186,7 +273,7 @@ std::string FlashforgeAccount::restore()
     if (msg)
         api->freeString(msg);
     fnet::FreeInDestructor freeTok(tok, api->freeToken);
-    return open_session(S(tok->accessToken), S(tok->refreshToken), tok->expiresIn, user.ToStdString(wxConvUTF8));
+    return open_session(S(tok->accessToken), S(tok->refreshToken), tok->expiresIn, saved_user);
 }
 
 std::string FlashforgeAccount::open_session(const std::string& access, const std::string& refresh, int expires_in, const std::string& user)
@@ -231,9 +318,7 @@ std::string FlashforgeAccount::open_session(const std::string& access, const std
 
     // Keep only the refresh token, never the password.
     if (!refresh.empty()) {
-        wxSecretStore store = wxSecretStore::GetDefault();
-        if (store.IsOk())
-            store.Save(kSecretService, wxString::FromUTF8(who.c_str()), wxSecretValue(refresh.size(), refresh.data()));
+        secret_save(who, refresh);
     }
 
     m_logged_in = true;
@@ -284,9 +369,8 @@ std::string FlashforgeAccount::ensure_token(std::string& access_out)
         access_out   = m_access;
         refresh      = m_refresh;
     }
-    wxSecretStore store = wxSecretStore::GetDefault();
-    if (store.IsOk() && !refresh.empty())
-        store.Save(kSecretService, wxString::FromUTF8(user.c_str()), wxSecretValue(refresh.size(), refresh.data()));
+    if (!refresh.empty())
+        secret_save(user, refresh);
     return {};
 }
 
@@ -430,9 +514,7 @@ void FlashforgeAccount::logout()
         m_expires_at = 0;
     }
     m_logged_in = false;
-    wxSecretStore store = wxSecretStore::GetDefault();
-    if (store.IsOk())
-        store.Delete(kSecretService);
+    secret_delete();
     notify();
 }
 

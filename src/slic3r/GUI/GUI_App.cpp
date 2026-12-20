@@ -5691,6 +5691,9 @@ std::string GUI_App::handle_web_request(std::string cmd)
             else if (command_str.compare("homepage_newproject") == 0) {
                 this->request_open_project("<new>");
             }
+            else if (command_str.compare("homepage_open_device") == 0) {
+                CallAfter([this] { if (mainframe) mainframe->request_select_tab(TAB_ID_MONITOR); });
+            }
             else if (command_str.compare("homepage_openproject") == 0) {
                 this->request_open_project({});
             }

@@ -461,6 +461,14 @@ function OnClickModelDepot()
 	SendWXMessage( JSON.stringify(tSend) );		
 }
 
+function OnClickOpenDevice()
+{
+	var tSend={};
+	tSend['sequence_id']=Math.round(new Date() / 1000);
+	tSend['command']="homepage_open_device";
+	SendWXMessage( JSON.stringify(tSend) );
+}
+
 function OnClickNewProject()
 {
 	var tSend={};

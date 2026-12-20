@@ -386,7 +386,11 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
         top->Add(b, 0, wxRIGHT, 8);
     v->Add(top, 0, wxLEFT | wxRIGHT, 12);
 
-    m_hint = new wxStaticText(this, wxID_ANY, PT("Entre com a sua conta Flashforge para controlar suas impressoras de qualquer lugar, sem precisar do código de acesso da rede local."));
+    m_hint = new wxStaticText(this, wxID_ANY, PT("Entre com a sua conta Flashforge para controlar suas impressoras de qualquer lugar, sem precisar do código de acesso da rede local.\n\n"
+                                                                                   "•  Veja a câmera e o andamento da impressão\n"
+                                                                                   "•  Controle temperaturas, movimento e filamentos (IFS)\n"
+                                                                                   "•  Pause, continue ou cancele a distância\n"
+                                                                                   "•  Entrada rápida com Google, Apple ou e-mail"));
     m_hint->SetForegroundColour(kMist);
     m_hint->Wrap(560);
     v->Add(m_hint, 0, wxALL, 14);
