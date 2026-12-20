@@ -42,6 +42,8 @@ public:
     std::string login_password(const std::string& user, const std::string& password);
     std::string send_sms_code(const std::string& phone);
     std::string login_sms(const std::string& user, const std::string& code);
+    // Tokens obtained by the Flashforge web login (Google/Apple/... via the VoxelShare page).
+    std::string login_with_token(const std::string& access, const std::string& refresh, int expires_in);
     // Re-open the session from the refresh token kept in the secret store. "" = success.
     std::string restore();
     bool        has_saved_session() const;

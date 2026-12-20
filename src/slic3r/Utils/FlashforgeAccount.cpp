@@ -162,6 +162,11 @@ std::string FlashforgeAccount::login_sms(const std::string& user, const std::str
     return open_session(S(tok->accessToken), S(tok->refreshToken), tok->expiresIn, user);
 }
 
+std::string FlashforgeAccount::login_with_token(const std::string& access, const std::string& refresh, int expires_in)
+{
+    return open_session(access, refresh, expires_in, std::string());
+}
+
 std::string FlashforgeAccount::restore()
 {
     auto* api = FlashforgePrinterAgent::plugin_api();
@@ -213,11 +218,12 @@ std::string FlashforgeAccount::open_session(const std::string& access, const std
             BOOST_LOG_TRIVIAL(warning) << "FlashforgeAccount: bindAccountRelp rc=" << rc;
     }
 
+    const std::string who = user.empty() ? (p.email.empty() ? p.nickname : p.email) : user;
     {
         std::lock_guard<std::mutex> l(m_mutex);
         m_access     = access;
         m_refresh    = refresh;
-        m_user       = user;
+        m_user       = who;
         m_client_id  = cid;
         m_profile    = p;
         m_expires_at = now_s() + (expires_in > 0 ? expires_in : 3600);
@@ -227,7 +233,7 @@ std::string FlashforgeAccount::open_session(const std::string& access, const std
     if (!refresh.empty()) {
         wxSecretStore store = wxSecretStore::GetDefault();
         if (store.IsOk())
-            store.Save(kSecretService, wxString::FromUTF8(user.c_str()), wxSecretValue(refresh.size(), refresh.data()));
+            store.Save(kSecretService, wxString::FromUTF8(who.c_str()), wxSecretValue(refresh.size(), refresh.data()));
     }
 
     m_logged_in = true;

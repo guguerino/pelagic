@@ -3,6 +3,9 @@
 #include "slic3r/Utils/FlashforgeAccount.hpp"
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
+#include "slic3r/GUI/Widgets/WebView.hpp"
+#include <nlohmann/json.hpp>
+#include <wx/webview.h>
 
 #include <wx/button.h>
 #include <wx/checkbox.h>
@@ -15,6 +18,7 @@
 #include <wx/textctrl.h>
 #include <wx/weakref.h>
 
+#include <atomic>
 #include <memory>
 #include <thread>
 
@@ -94,6 +98,9 @@ public:
         m_nb->AddPage(ps, PT("Código SMS"));
         v->Add(m_nb, 0, wxEXPAND | wxLEFT | wxRIGHT, 10);
 
+        m_social = new wxButton(this, wxID_ANY, PT("Entrar com Google, Apple ou outro método…"));
+        v->Add(m_social, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 10);
+
         m_ask = new wxCheckBox(this, wxID_ANY, PT("Perguntar ao abrir o Pelagic"));
         m_ask->SetForegroundColour(kFoam);
         m_ask->SetValue(true);
@@ -124,6 +131,12 @@ public:
         m_pass->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { do_login(); });
         m_code->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { do_login(); });
         m_send->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { do_send(); });
+        m_social->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            if (PelagicAccount::show_web_login(this)) {
+                save_pref();
+                EndModal(wxID_OK);
+            }
+        });
         m_later->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { save_pref(); EndModal(wxID_CANCEL); });
     }
 
@@ -193,11 +206,86 @@ private:
 
     wxNotebook*   m_nb{};
     wxTextCtrl *  m_user{}, *m_pass{}, *m_phone{}, *m_code{};
-    wxButton *    m_send{}, *m_go{}, *m_later{};
+    wxButton *    m_send{}, *m_go{}, *m_later{}, *m_social{};
     wxCheckBox*   m_ask{};
     wxStaticText* m_msg{};
 };
+
+// ------------------------------------------------------------------------------------------
+// Web login: the page Flash Studio shows for "Login/Register" (it hosts the Google/Apple/... buttons).
+// The page hands the tokens to the app through the "wx" script handler: {"command":"homepage_get_token",
+// "data":{"access_token","refresh_token","expires_in","start_time"}}. Tokens are never logged.
+// ------------------------------------------------------------------------------------------
+class WebLoginDialog : public wxDialog
+{
+public:
+    explicit WebLoginDialog(wxWindow* parent)
+        : wxDialog(parent, wxID_ANY, PT("Entrar na conta Flashforge (web)"), wxDefaultPosition, wxSize(560, 760), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
+    {
+        auto* v = new wxBoxSizer(wxVERTICAL);
+        m_browser = WebView::CreateWebView(this, wxString::FromUTF8("https://desktop.voxelshare.com/en/home-desktop"));
+        if (!m_browser) {
+            auto* t = new wxStaticText(this, wxID_ANY, PT("Não foi possível criar o navegador embutido."));
+            v->Add(t, 1, wxALL, 20);
+        } else {
+            v->Add(m_browser, 1, wxEXPAND);
+            m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &WebLoginDialog::on_message, this);
+        }
+        m_status = new wxStaticText(this, wxID_ANY, PT("Clique em \"Login/Register\" e escolha Google, Apple ou outro método."));
+        v->Add(m_status, 0, wxALL, 8);
+        SetSizer(v);
+        CentreOnParent();
+    }
+
+private:
+    void on_message(wxWebViewEvent& evt)
+    {
+        std::string msg = evt.GetString().ToStdString(wxConvUTF8);
+        nlohmann::json j = nlohmann::json::parse(msg, nullptr, false);
+        if (j.is_discarded() || !j.is_object())
+            return;
+        const std::string cmd = j.value("command", std::string());
+        BOOST_LOG_TRIVIAL(info) << "PelagicAccount web login: command=" << cmd; // never the payload
+        if (cmd != "homepage_get_token" || !j.contains("data") || !j["data"].is_object())
+            return;
+        const auto&  d       = j["data"];
+        std::string  access  = d.value("access_token", std::string());
+        std::string  refresh = d.value("refresh_token", std::string());
+        int          expires = d.value("expires_in", 0);
+        if (access.empty() || refresh.empty())
+            return;
+        if (m_busy.exchange(true))
+            return;
+        m_status->SetLabel(PT("Conta verificada. Conectando…"));
+        wxWeakRef<WebLoginDialog> self(this);
+        std::thread([self, access, refresh, expires]() {
+            std::string err = FlashforgeAccount::get().login_with_token(access, refresh, expires);
+            wxGetApp().CallAfter([self, err]() {
+                if (!self)
+                    return;
+                if (err.empty()) {
+                    self->EndModal(wxID_OK);
+                } else {
+                    self->m_busy = false;
+                    self->m_status->SetLabel(wxString::FromUTF8(err));
+                }
+            });
+        }).detach();
+    }
+
+    wxWebView*        m_browser{};
+    wxStaticText*     m_status{};
+    std::atomic<bool> m_busy{false};
+};
 } // namespace
+
+bool PelagicAccount::show_web_login(wxWindow* parent)
+{
+    if (!FlashforgePrinterAgent::plugin_available())
+        return false;
+    WebLoginDialog dlg(parent);
+    return dlg.ShowModal() == wxID_OK;
+}
 
 bool PelagicAccount::show_login(wxWindow* parent)
 {

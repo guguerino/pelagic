@@ -17,6 +17,8 @@ class PelagicAccount
 public:
     // Blocking-free: shows the login dialog modally. Returns true when the user logged in.
     static bool show_login(wxWindow* parent);
+    // Login through the Flashforge web page (Google, Apple, ...), the same one Flash Studio uses.
+    static bool show_web_login(wxWindow* parent);
     // At startup: restores the saved session; if there is none (or it expired) asks the user to log in.
     static void startup(wxWindow* parent);
 };
