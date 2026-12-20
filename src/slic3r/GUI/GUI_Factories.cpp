@@ -2398,6 +2398,16 @@ void MenuFactory::append_menu_item_clone(wxMenu* menu)
             return true;
         }, m_parent);
     show_shortcut_key(m_parent, item, Shortcut::CloneSelected);
+
+    // Pelagic: one-step copy (no dialog)
+    wxMenuItem* dup = append_menu_item(menu, wxID_ANY, wxString::FromUTF8("Duplicar"), "",
+        [](wxCommandEvent&) {
+            plater()->duplicate_selection();
+        }, "", nullptr,
+        []() {
+            return true;
+        }, m_parent);
+    show_shortcut_key(m_parent, dup, Shortcut::DuplicateSelected);
 }
 
 void MenuFactory::append_menu_item_simplify(wxMenu* menu)

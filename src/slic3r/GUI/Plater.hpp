@@ -770,6 +770,8 @@ public:
     void paste_from_clipboard();
     //BBS: add clone logic
     void clone_selection();
+    // Pelagic: one-step copy of the selection, placed in the nearest free spot of the plate (no dialog).
+    void duplicate_selection();
     void center_selection();
     void drop_selection();
     void search(bool plater_is_active, Preset::Type  type, wxWindow *tag, TextInput *etag, wxWindow *stag);

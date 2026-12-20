@@ -81,6 +81,7 @@ class MonitorPanel : public wxPanel, public StagedBuild, public LazyInstance<Mon
 private:
     Tabbook*		m_tabpanel{ nullptr };
     wxSizer*        m_main_sizer{ nullptr };
+    wxPanel*        m_pelagic_empty{ nullptr }; // Pelagic: empty state when no printer is connected
 
     StatusPanel*        m_status_info_panel{ nullptr };
     MediaFilePanel*     m_media_file_panel{ nullptr };

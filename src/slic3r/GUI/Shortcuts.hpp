@@ -30,7 +30,7 @@ enum class Shortcut : uint8_t {
     // Selection
     SelectAll, SelectAllPlates,
     // Editing
-    Undo, Redo, Cut, Copy, Paste, DeleteSelected, DeleteAll, CloneSelected,
+    Undo, Redo, Cut, Copy, Paste, DeleteSelected, DeleteAll, CloneSelected, DuplicateSelected,
     // Objects
     AddInstance, RemoveInstance, TogglePrintable, ToggleAutoDrop, ReloadFromDisk,
     // Placement

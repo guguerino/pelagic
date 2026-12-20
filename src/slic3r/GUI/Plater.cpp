@@ -8158,6 +8158,7 @@ Plater::priv::priv(Plater *q, MainFrame *main_frame)
         view3D_canvas->Bind(EVT_GLTOOLBAR_LAYERSEDITING, &priv::on_action_layersediting, this);
         //BBS: add clone
         view3D_canvas->Bind(EVT_GLTOOLBAR_CLONE, [q](SimpleEvent&) { q->clone_selection(); });
+        view3D_canvas->Bind(EVT_GLTOOLBAR_DUPLICATE, [q](SimpleEvent&) { q->duplicate_selection(); });
         view3D_canvas->Bind(EVT_GLTOOLBAR_MORE, [q](SimpleEvent&) { q->increase_instances(); });
         view3D_canvas->Bind(EVT_GLTOOLBAR_FEWER, [q](SimpleEvent&) { q->decrease_instances(); });
         view3D_canvas->Bind(EVT_GLTOOLBAR_SPLIT_OBJECTS, &priv::on_action_split_objects, this);
@@ -22559,6 +22560,18 @@ void Plater::paste_from_clipboard()
     // and then paste from the 3DCanvas's clipboard if not
     if (!p->sidebar->obj_list()->paste_from_clipboard())
         p->view3D->get_canvas3d()->get_selection().paste_from_clipboard();
+}
+
+// Pelagic: copy the selected object(s) in one step. Selection::paste_from_clipboard already looks for an
+// empty cell on the plate, so the copy lands next to the original and is selected.
+void Plater::duplicate_selection()
+{
+    if (is_selection_empty())
+        return;
+    Selection& sel = p->view3D->get_canvas3d()->get_selection();
+    Plater::TakeSnapshot snapshot(this, "Duplicate Selected");
+    sel.copy_to_clipboard();
+    sel.paste_from_clipboard();
 }
 
 //BBS: add clone

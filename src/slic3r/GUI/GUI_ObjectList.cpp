@@ -1915,6 +1915,7 @@ bool ObjectList::dispatch_shortcut(Shortcut shortcut)
     case Shortcut::Undo:            undo(); break;
     case Shortcut::Redo:            redo(); break;
     case Shortcut::CloneSelected:   clone(); break;
+    case Shortcut::DuplicateSelected: wxGetApp().plater()->duplicate_selection(); break;
     case Shortcut::AddInstance:     increase_instances(); break;
     case Shortcut::RemoveInstance:  decrease_instances(); break;
     case Shortcut::TogglePrintable: toggle_printable_state(); break;

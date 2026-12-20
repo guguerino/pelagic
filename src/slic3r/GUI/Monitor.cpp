@@ -55,6 +55,12 @@
 #include "slic3r/GUI/HMS.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/Widgets/Button.hpp"
+#include "slic3r/GUI/PelagicAccount.hpp"
+#include "slic3r/GUI/PelagicMachineFrame.hpp"
+#include "slic3r/Utils/FlashforgeAccount.hpp"
+#include <wx/button.h>
+#include <wx/listbox.h>
+#include <wx/stattext.h>
 
 using json = nlohmann::json;
 
@@ -123,6 +129,133 @@ AddMachinePanel::~AddMachinePanel() {
     m_button_add_machine->Disconnect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(AddMachinePanel::on_add_machine), NULL, this);
 }
 
+// Pelagic: friendly empty state for the Device tab. The stock tab opens straight into a control
+// interface with nothing to control; this explains what to do and lists the printers found on the network.
+class PelagicNoPrinterPanel : public wxPanel
+{
+public:
+    PelagicNoPrinterPanel(wxWindow* parent, wxWindow* owner) : wxPanel(parent), m_owner(owner), m_timer(this)
+    {
+        const wxColour abyss(0x04, 0x14, 0x1D), deep(0x0B, 0x3B, 0x4D), cyan(0x5B, 0xE6, 0xD6), foam(0xF2, 0xFF, 0xFD), mist(0x9F, 0xD9, 0xD3);
+        SetBackgroundColour(abyss);
+        auto* outer = new wxBoxSizer(wxVERTICAL);
+        outer->AddStretchSpacer();
+        auto* col = new wxBoxSizer(wxVERTICAL);
+
+        auto* title = new wxStaticText(this, wxID_ANY, wxString::FromUTF8("Nenhuma impressora conectada"));
+        auto  f     = title->GetFont();
+        f.SetPointSize(f.GetPointSize() + 8);
+        f.SetWeight(wxFONTWEIGHT_BOLD);
+        title->SetFont(f);
+        title->SetForegroundColour(cyan);
+        col->Add(title, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 10);
+
+        auto* text = new wxStaticText(this, wxID_ANY,
+            wxString::FromUTF8("Conecte uma impressora para acompanhar e controlar a impressão por aqui. "
+                               "As impressoras Flashforge da sua rede aparecem sozinhas na lista abaixo; "
+                               "escolha uma e conecte com o código de acesso dela."),
+            wxDefaultPosition, wxSize(480, -1), wxALIGN_CENTER_HORIZONTAL);
+        text->SetForegroundColour(mist);
+        text->Wrap(480);
+        col->Add(text, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 16);
+
+        m_list = new wxListBox(this, wxID_ANY, wxDefaultPosition, wxSize(480, 120));
+        m_list->SetBackgroundColour(deep);
+        m_list->SetForegroundColour(foam);
+        col->Add(m_list, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 6);
+
+        m_hint = new wxStaticText(this, wxID_ANY, wxString::FromUTF8("Procurando impressoras na rede…"), wxDefaultPosition, wxSize(480, -1), wxALIGN_CENTER_HORIZONTAL);
+        m_hint->SetForegroundColour(mist);
+        col->Add(m_hint, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 14);
+
+        auto* row = new wxBoxSizer(wxHORIZONTAL);
+        m_connect = new wxButton(this, wxID_ANY, wxString::FromUTF8("Conectar"));
+        auto* again = new wxButton(this, wxID_ANY, wxString::FromUTF8("Procurar de novo"));
+        row->Add(m_connect, 0, wxRIGHT, 8);
+        row->Add(again, 0);
+        col->Add(row, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 10);
+
+        auto* row2 = new wxBoxSizer(wxHORIZONTAL);
+        m_login = new wxButton(this, wxID_ANY, wxString::FromUTF8("Entrar na conta Flashforge…"));
+        auto* pan = new wxButton(this, wxID_ANY, wxString::FromUTF8("Painel da máquina"));
+        row2->Add(m_login, 0, wxRIGHT, 8);
+        row2->Add(pan, 0);
+        col->Add(row2, 0, wxALIGN_CENTER_HORIZONTAL);
+
+        outer->Add(col, 0, wxALIGN_CENTER_HORIZONTAL);
+        outer->AddStretchSpacer();
+        SetSizer(outer);
+
+        m_connect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { connect_selected(); });
+        m_list->Bind(wxEVT_LISTBOX_DCLICK, [this](wxCommandEvent&) { connect_selected(); });
+        again->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { search(); });
+        m_login->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_login(this); refresh(); });
+        pan->Bind(wxEVT_BUTTON, [](wxCommandEvent&) { PelagicMachineFrame::show_or_raise(wxGetApp().mainframe); });
+        Bind(wxEVT_TIMER, [this](wxTimerEvent&) { refresh(); });
+    }
+
+    bool Show(bool show = true) override
+    {
+        if (show) {
+            m_timer.Start(2000);
+            search();
+            refresh();
+        } else {
+            m_timer.Stop();
+        }
+        return wxPanel::Show(show);
+    }
+
+private:
+    void search()
+    {
+        if (auto* a = wxGetApp().getAgent())
+            a->start_discovery(true, false);
+    }
+    void connect_selected()
+    {
+        int i = m_list->GetSelection();
+        if (i == wxNOT_FOUND || i >= (int) m_ids.size())
+            return;
+        wxCommandEvent evt(wxEVT_COMMAND_CHOICE_SELECTED);
+        evt.SetString(wxString::FromUTF8(m_ids[i]));
+        wxPostEvent(m_owner, evt);
+    }
+    void refresh()
+    {
+        std::vector<std::string> ids;
+        wxArrayString            names;
+        if (auto* dev = wxGetApp().getDeviceManager()) {
+            for (auto& kv : dev->get_local_machinelist()) {
+                MachineObject* o = kv.second;
+                if (!o)
+                    continue;
+                ids.push_back(kv.first);
+                names.Add(wxString::FromUTF8(o->get_dev_name()) + wxString::FromUTF8("   ·   ") + wxString::FromUTF8(o->get_dev_ip()));
+            }
+        }
+        if (ids != m_ids) {
+            m_ids = ids;
+            m_list->Set(names);
+            if (!ids.empty())
+                m_list->SetSelection(0);
+        }
+        m_connect->Enable(!ids.empty());
+        m_hint->SetLabel(ids.empty() ? wxString::FromUTF8("Procurando impressoras na rede… (a impressora precisa estar ligada e na mesma rede)")
+                                     : wxString::FromUTF8("Escolha a impressora e clique em Conectar."));
+        const bool in = FlashforgeAccount::get().logged_in();
+        m_login->Show(!in);
+        Layout();
+    }
+
+    wxWindow*                m_owner{};
+    wxTimer                  m_timer;
+    wxListBox*               m_list{};
+    wxStaticText*            m_hint{};
+    wxButton *               m_connect{}, *m_login{};
+    std::vector<std::string> m_ids;
+};
+
 MonitorPanel::MonitorPanel(wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style)
     : wxPanel(parent, id, pos, size, style),
     m_select_machine(SelectMachinePopup(this))
@@ -138,6 +271,9 @@ MonitorPanel::MonitorPanel(wxWindow* parent, wxWindowID id, const wxPoint& pos, 
 
     m_main_sizer = new wxBoxSizer(wxHORIZONTAL);
     m_main_sizer->Add(m_tabpanel, 1, wxEXPAND | wxLEFT, 0);
+    m_pelagic_empty = new PelagicNoPrinterPanel(this, this);
+    m_pelagic_empty->Show(false);
+    m_main_sizer->Add(m_pelagic_empty, 1, wxEXPAND, 0);
     SetSizerAndFit(m_main_sizer);
 
     init_timer();
@@ -513,6 +649,15 @@ void MonitorPanel::show_status(int status)
     m_status_info_panel->show_status(status);
     m_hms_panel->show_status(status);
     m_upgrade_panel->show_status(status);
+
+    {
+        const bool none = (status & (int)MonitorStatus::MONITOR_NO_PRINTER) != 0;
+        if (m_pelagic_empty) {
+            m_pelagic_empty->Show(none);
+            m_tabpanel->Show(!none);
+            m_main_sizer->Layout();
+        }
+    }
 
     if ((status & (int)MonitorStatus::MONITOR_NO_PRINTER) != 0) {
         set_default();

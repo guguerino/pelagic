@@ -3271,6 +3271,12 @@ void MainFrame::init_menubar_as_editor()
             _L("Deletes all objects"),[this](wxCommandEvent&) { m_plater->delete_all_objects_from_model(); },
             "menu_remove", nullptr, [this](){return can_delete_all(); }, this);
         editMenu->AppendSeparator();
+        // Pelagic: one-step copy of the selected object
+        append_shortcut_item(editMenu, Shortcut::DuplicateSelected, true, wxString::FromUTF8("Duplicar selecionado"),
+            wxString::FromUTF8("Cria uma cópia do objeto selecionado ao lado do original"),[this](wxCommandEvent&) {
+                m_plater->duplicate_selection();
+            },
+            "menu_remove", nullptr, [this](){return can_clone(); }, this);
         // BBS Clone Selected
         append_shortcut_item(editMenu, Shortcut::CloneSelected, true, _L("Clone Selected"),
             _L("Clone copies of selections"),[this](wxCommandEvent&) {
@@ -3381,6 +3387,12 @@ void MainFrame::init_menubar_as_editor()
                 m_plater->delete_all_objects_from_model(); },
             "", nullptr, [this](){return can_delete_all(); }, this);
         editMenu->AppendSeparator();
+        // Pelagic: one-step copy of the selected object
+        append_shortcut_item(editMenu, Shortcut::DuplicateSelected, true, wxString::FromUTF8("Duplicar selecionado"),
+            wxString::FromUTF8("Cria uma cópia do objeto selecionado ao lado do original"),[this](wxCommandEvent&) {
+                m_plater->duplicate_selection();
+            },
+            "menu_remove", nullptr, [this](){return can_clone(); }, this);
         // BBS Clone Selected
         append_shortcut_item(editMenu, Shortcut::CloneSelected, true, _L("Clone Selected"),
             _L("Clone copies of selections"),[this, handle_key_event](wxCommandEvent&) {
