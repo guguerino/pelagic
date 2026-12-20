@@ -157,6 +157,8 @@
 #include "slic3r/plugin/host/PluginPages.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "slic3r/GUI/PelagicMachineFrame.hpp"
+#include "slic3r/GUI/PelagicAccount.hpp"
+#include "slic3r/Utils/FlashforgeAccount.hpp"
 #include <wx/defs.h>
 #include <cassert>
 #include <wx/display.h>
@@ -2923,6 +2925,13 @@ wxMenu* MainFrame::generate_help_menu()
     // Pelagic: full Flashforge machine control panel
     append_menu_item(helpMenu, wxID_ANY, wxString::FromUTF8("Painel da máquina Flashforge…"), wxString::FromUTF8("Controle completo da impressora Flashforge"),
         [this](wxCommandEvent&) { PelagicMachineFrame::show_or_raise(this); });
+    append_menu_item(helpMenu, wxID_ANY, wxString::FromUTF8("Conta Flashforge…"), wxString::FromUTF8("Entrar na conta Flashforge, vincular impressoras"),
+        [this](wxCommandEvent&) {
+            if (FlashforgeAccount::get().logged_in())
+                PelagicMachineFrame::show_or_raise(this, true);
+            else
+                PelagicAccount::show_login(this);
+        });
 
     helpMenu->AppendSeparator();
 

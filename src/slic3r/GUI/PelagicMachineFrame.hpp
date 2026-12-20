@@ -30,7 +30,7 @@ class PelagicMachineFrame : public wxFrame
 {
 public:
     // Opens the panel, or brings the existing one to the front.
-    static void show_or_raise(wxWindow* parent);
+    static void show_or_raise(wxWindow* parent, bool account_tab = false);
 
 private:
     explicit PelagicMachineFrame(wxWindow* parent);
@@ -55,6 +55,7 @@ private:
     void edit_independent(const wxString& material, const wxString& color);
 
     wxTimer m_timer;
+    wxNotebook* m_nb{};
 
     // header / status
     wxStaticText *m_title{}, *m_sub{}, *m_state{}, *m_job{}, *m_times{}, *m_layers{}, *m_note{}, *m_extra{};

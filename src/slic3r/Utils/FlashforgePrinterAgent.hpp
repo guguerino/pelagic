@@ -129,6 +129,7 @@ public:
 
     // ---- Pelagic machine panel API (all blocking: call from a worker thread) -------------
     // Plugin availability (the official plugin must be present; Pelagic refuses to build without it).
+    static fnet::FlashNetworkIntfc* plugin_api(); // nullptr when the official plugin is missing
     static bool        plugin_available();
     static std::string plugin_version();
     static std::string plugin_error();

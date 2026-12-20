@@ -378,6 +378,7 @@ set(SLIC3R_GUI_SOURCES
     GUI/LinuxDisplayBackend.hpp
     GUI/MainFrame.cpp
     GUI/PelagicMachineFrame.cpp
+    GUI/PelagicAccount.cpp
     GUI/PelagicMachineFrame.hpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp
@@ -808,6 +809,7 @@ set(SLIC3R_GUI_SOURCES
     Utils/SnapmakerPrinterAgent.cpp
     Utils/SnapmakerPrinterAgent.hpp
     Utils/FlashforgePrinterAgent.cpp
+    Utils/FlashforgeAccount.cpp
     Utils/FlashforgePrinterAgent.hpp
     Utils/flashforge/FlashNetwork.h
     Utils/flashforge/FlashNetworkIntfc.cpp

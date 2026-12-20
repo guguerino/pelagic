@@ -2,6 +2,7 @@
 
 #include "GUI_App.hpp"
 #include "MainFrame.hpp"
+#include "PelagicAccount.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 
 #include <wx/app.h>
@@ -134,16 +135,20 @@ wxWeakRef<PelagicMachineFrame>* g_frame = nullptr;
 } // namespace
 
 // ---------------------------------------------------------------------------------------------
-void PelagicMachineFrame::show_or_raise(wxWindow* parent)
+void PelagicMachineFrame::show_or_raise(wxWindow* parent, bool account_tab)
 {
     if (g_frame && *g_frame) {
         (*g_frame)->Show();
         (*g_frame)->Raise();
+        if (account_tab && (*g_frame)->m_nb)
+            (*g_frame)->m_nb->SetSelection((*g_frame)->m_nb->GetPageCount() - 1);
         return;
     }
     auto* f = new PelagicMachineFrame(parent);
     delete g_frame;
     g_frame = new wxWeakRef<PelagicMachineFrame>(f);
+    if (account_tab && f->m_nb)
+        f->m_nb->SetSelection(f->m_nb->GetPageCount() - 1);
     f->Show();
 }
 
@@ -210,6 +215,8 @@ void PelagicMachineFrame::build_ui()
     nb->AddPage(build_motion_page(nb), PT("Movimento"));
     nb->AddPage(build_material_page(nb), PT("Filamentos (IFS)"));
     nb->AddPage(build_files_page(nb), PT("Arquivos"));
+    nb->AddPage(new PelagicAccountPanel(nb), PT("Conta"));
+    m_nb = nb;
     root->Add(nb, 1, wxEXPAND | wxALL, 6);
 
     m_note = new wxStaticText(this, wxID_ANY, wxEmptyString);

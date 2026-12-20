@@ -1,0 +1,370 @@
+#include "PelagicAccount.hpp"
+#include "GUI_App.hpp"
+#include "slic3r/Utils/FlashforgeAccount.hpp"
+#include "slic3r/Utils/FlashforgePrinterAgent.hpp"
+#include "slic3r/Utils/NetworkAgent.hpp"
+
+#include <wx/button.h>
+#include <wx/checkbox.h>
+#include <wx/dialog.h>
+#include <wx/listctrl.h>
+#include <wx/msgdlg.h>
+#include <wx/notebook.h>
+#include <wx/sizer.h>
+#include <wx/stattext.h>
+#include <wx/textctrl.h>
+#include <wx/weakref.h>
+
+#include <memory>
+#include <thread>
+
+namespace Slic3r { namespace GUI {
+
+namespace {
+const wxColour kAbyss(0x04, 0x14, 0x1D), kDeep(0x0B, 0x3B, 0x4D), kCyan(0x5B, 0xE6, 0xD6), kFoam(0xF2, 0xFF, 0xFD), kMist(0x9F, 0xD9, 0xD3);
+wxString PT(const char* u) { return wxString::FromUTF8(u); }
+
+const char* kPromptKey = "pelagic_flashforge_login_prompt"; // "0" = do not ask at startup
+
+wxString state_pt(const std::string& s)
+{
+    if (s == "ready") return PT("Pronta");
+    if (s == "busy") return PT("Ocupada");
+    if (s == "printing") return PT("Imprimindo");
+    if (s == "heating") return PT("Aquecendo");
+    if (s == "pause" || s == "pausing") return PT("Pausada");
+    if (s == "error") return PT("Erro");
+    if (s == "completed") return PT("Concluída");
+    if (s == "calibrate_doing") return PT("Calibrando");
+    if (s == "cancel" || s == "canceling") return PT("Cancelada");
+    return s.empty() ? PT("Offline") : wxString::FromUTF8(s);
+}
+
+// ------------------------------------------------------------------------------------------
+class LoginDialog : public wxDialog
+{
+public:
+    explicit LoginDialog(wxWindow* parent) : wxDialog(parent, wxID_ANY, PT("Entrar na conta Flashforge"), wxDefaultPosition, wxSize(460, -1))
+    {
+        SetBackgroundColour(kAbyss);
+        SetForegroundColour(kFoam);
+        auto* v = new wxBoxSizer(wxVERTICAL);
+        auto* t = new wxStaticText(this, wxID_ANY, PT("Conta Flashforge"));
+        auto  f = t->GetFont();
+        f.SetPointSize(f.GetPointSize() + 5);
+        f.SetWeight(wxFONTWEIGHT_BOLD);
+        t->SetFont(f);
+        t->SetForegroundColour(kCyan);
+        v->Add(t, 0, wxALL, 14);
+        auto* info = new wxStaticText(this, wxID_ANY,
+            PT("Use a mesma conta do Flash Studio. A senha vai direto para o plugin oficial da Flashforge e não é guardada; "
+               "só a sessão fica no chaveiro do sistema."));
+        info->SetForegroundColour(kMist);
+        info->Wrap(420);
+        v->Add(info, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
+
+        m_nb = new wxNotebook(this, wxID_ANY);
+        m_nb->SetBackgroundColour(kAbyss);
+        auto* pw = new wxPanel(m_nb);
+        pw->SetBackgroundColour(kAbyss);
+        auto* pv = new wxBoxSizer(wxVERTICAL);
+        pv->Add(label(pw, PT("Telefone ou e-mail")), 0, wxTOP | wxLEFT, 10);
+        m_user = new wxTextCtrl(pw, wxID_ANY);
+        pv->Add(m_user, 0, wxEXPAND | wxALL, 8);
+        pv->Add(label(pw, PT("Senha")), 0, wxLEFT, 10);
+        m_pass = new wxTextCtrl(pw, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD | wxTE_PROCESS_ENTER);
+        pv->Add(m_pass, 0, wxEXPAND | wxALL, 8);
+        pw->SetSizer(pv);
+        m_nb->AddPage(pw, PT("Senha"));
+
+        auto* ps = new wxPanel(m_nb);
+        ps->SetBackgroundColour(kAbyss);
+        auto* sv = new wxBoxSizer(wxVERTICAL);
+        sv->Add(label(ps, PT("Telefone")), 0, wxTOP | wxLEFT, 10);
+        m_phone = new wxTextCtrl(ps, wxID_ANY);
+        sv->Add(m_phone, 0, wxEXPAND | wxALL, 8);
+        sv->Add(label(ps, PT("Código recebido por SMS")), 0, wxLEFT, 10);
+        auto* row = new wxBoxSizer(wxHORIZONTAL);
+        m_code = new wxTextCtrl(ps, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
+        m_send = new wxButton(ps, wxID_ANY, PT("Enviar código"));
+        row->Add(m_code, 1, wxRIGHT, 8);
+        row->Add(m_send, 0);
+        sv->Add(row, 0, wxEXPAND | wxALL, 8);
+        ps->SetSizer(sv);
+        m_nb->AddPage(ps, PT("Código SMS"));
+        v->Add(m_nb, 0, wxEXPAND | wxLEFT | wxRIGHT, 10);
+
+        m_ask = new wxCheckBox(this, wxID_ANY, PT("Perguntar ao abrir o Pelagic"));
+        m_ask->SetForegroundColour(kFoam);
+        m_ask->SetValue(true);
+        v->Add(m_ask, 0, wxALL, 12);
+
+        m_msg = new wxStaticText(this, wxID_ANY, wxEmptyString);
+        m_msg->SetForegroundColour(wxColour(0xFF, 0x8C, 0x7A));
+        v->Add(m_msg, 0, wxLEFT | wxRIGHT, 14);
+
+        auto* bs = new wxBoxSizer(wxHORIZONTAL);
+        m_later = new wxButton(this, wxID_CANCEL, PT("Agora não"));
+        m_go    = new wxButton(this, wxID_OK, PT("Entrar"));
+        m_go->SetDefault();
+        bs->AddStretchSpacer();
+        bs->Add(m_later, 0, wxRIGHT, 8);
+        bs->Add(m_go, 0);
+        v->Add(bs, 0, wxEXPAND | wxALL, 14);
+        SetSizerAndFit(v);
+        CentreOnParent();
+
+        auto last = FlashforgeAccount::get().last_user();
+        if (!last.empty()) {
+            m_user->SetValue(wxString::FromUTF8(last));
+            m_phone->SetValue(wxString::FromUTF8(last));
+        }
+
+        m_go->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { do_login(); });
+        m_pass->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { do_login(); });
+        m_code->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { do_login(); });
+        m_send->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { do_send(); });
+        m_later->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { save_pref(); EndModal(wxID_CANCEL); });
+    }
+
+private:
+    static wxStaticText* label(wxWindow* p, const wxString& s)
+    {
+        auto* l = new wxStaticText(p, wxID_ANY, s);
+        l->SetForegroundColour(kFoam);
+        return l;
+    }
+    void save_pref()
+    {
+        if (auto* c = wxGetApp().app_config)
+            c->set(kPromptKey, m_ask->GetValue() ? "1" : "0");
+    }
+    void busy(bool b, const wxString& text = wxEmptyString)
+    {
+        m_go->Enable(!b);
+        m_send->Enable(!b);
+        m_msg->SetForegroundColour(b ? kMist : wxColour(0xFF, 0x8C, 0x7A));
+        m_msg->SetLabel(text);
+        Layout();
+    }
+    void do_send()
+    {
+        const std::string phone = m_phone->GetValue().ToStdString(wxConvUTF8);
+        busy(true, PT("Enviando o código…"));
+        wxWeakRef<LoginDialog> self(this);
+        std::thread([self, phone]() {
+            std::string err = FlashforgeAccount::get().send_sms_code(phone);
+            wxGetApp().CallAfter([self, err]() {
+                if (!self)
+                    return;
+                self->busy(false);
+                self->m_msg->SetForegroundColour(err.empty() ? kMist : wxColour(0xFF, 0x8C, 0x7A));
+                self->m_msg->SetLabel(err.empty() ? PT("Código enviado. Confira o SMS.") : wxString::FromUTF8(err));
+                self->Layout();
+            });
+        }).detach();
+    }
+    void do_login()
+    {
+        const bool        sms  = m_nb->GetSelection() == 1;
+        const std::string user = (sms ? m_phone : m_user)->GetValue().ToStdString(wxConvUTF8);
+        const std::string cred = (sms ? m_code : m_pass)->GetValue().ToStdString(wxConvUTF8);
+        busy(true, PT("Entrando…"));
+        wxWeakRef<LoginDialog> self(this);
+        std::thread([self, sms, user, cred]() {
+            auto&       acc = FlashforgeAccount::get();
+            std::string err = sms ? acc.login_sms(user, cred) : acc.login_password(user, cred);
+            wxGetApp().CallAfter([self, err]() {
+                if (!self)
+                    return;
+                if (err.empty()) {
+                    self->m_pass->Clear();
+                    self->save_pref();
+                    self->EndModal(wxID_OK);
+                } else {
+                    self->busy(false);
+                    self->m_msg->SetLabel(wxString::FromUTF8(err));
+                    self->m_msg->Wrap(420);
+                    self->Layout();
+                }
+            });
+        }).detach();
+    }
+
+    wxNotebook*   m_nb{};
+    wxTextCtrl *  m_user{}, *m_pass{}, *m_phone{}, *m_code{};
+    wxButton *    m_send{}, *m_go{}, *m_later{};
+    wxCheckBox*   m_ask{};
+    wxStaticText* m_msg{};
+};
+} // namespace
+
+bool PelagicAccount::show_login(wxWindow* parent)
+{
+    if (!FlashforgePrinterAgent::plugin_available()) {
+        wxMessageBox(PT("O plugin oficial da Flashforge não está disponível neste app:\n") + wxString::FromUTF8(FlashforgePrinterAgent::plugin_error()),
+                     PT("Conta Flashforge"), wxOK | wxICON_WARNING, parent);
+        return false;
+    }
+    LoginDialog dlg(parent);
+    return dlg.ShowModal() == wxID_OK;
+}
+
+void PelagicAccount::startup(wxWindow* parent)
+{
+    wxWeakRef<wxWindow> p(parent);
+    std::thread([p]() {
+        if (!FlashforgePrinterAgent::plugin_available())
+            return;
+        auto&       acc = FlashforgeAccount::get();
+        std::string err;
+        if (acc.has_saved_session())
+            err = acc.restore();
+        else
+            err = "sem sessão";
+        if (err.empty())
+            return;
+        wxGetApp().CallAfter([p]() {
+            if (!p || FlashforgeAccount::get().logged_in())
+                return;
+            if (auto* c = wxGetApp().app_config)
+                if (c->get(kPromptKey) == "0")
+                    return;
+            PelagicAccount::show_login(p);
+        });
+    }).detach();
+}
+
+// ------------------------------------------------------------------------------------------
+PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
+{
+    SetBackgroundColour(kAbyss);
+    SetForegroundColour(kFoam);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    m_who = new wxStaticText(this, wxID_ANY, wxEmptyString);
+    auto f = m_who->GetFont();
+    f.SetPointSize(f.GetPointSize() + 3);
+    f.SetWeight(wxFONTWEIGHT_BOLD);
+    m_who->SetFont(f);
+    m_who->SetForegroundColour(kCyan);
+    v->Add(m_who, 0, wxALL, 12);
+
+    auto* top = new wxBoxSizer(wxHORIZONTAL);
+    m_login  = new wxButton(this, wxID_ANY, PT("Entrar…"));
+    m_logout = new wxButton(this, wxID_ANY, PT("Sair da conta"));
+    m_reload = new wxButton(this, wxID_ANY, PT("Atualizar lista"));
+    for (auto* b : {m_login, m_logout, m_reload})
+        top->Add(b, 0, wxRIGHT, 8);
+    v->Add(top, 0, wxLEFT | wxRIGHT, 12);
+
+    auto* h = new wxStaticText(this, wxID_ANY, PT("Impressoras vinculadas à conta"));
+    h->SetForegroundColour(kMist);
+    v->Add(h, 0, wxTOP | wxLEFT, 14);
+    m_list = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(-1, 220), wxLC_REPORT | wxLC_SINGLE_SEL);
+    m_list->SetBackgroundColour(kDeep);
+    m_list->SetForegroundColour(kFoam);
+    m_list->AppendColumn(PT("Nome"), wxLIST_FORMAT_LEFT, 200);
+    m_list->AppendColumn(PT("Modelo"), wxLIST_FORMAT_LEFT, 160);
+    m_list->AppendColumn(PT("Estado"), wxLIST_FORMAT_LEFT, 110);
+    m_list->AppendColumn(PT("Série"), wxLIST_FORMAT_LEFT, 170);
+    v->Add(m_list, 1, wxEXPAND | wxALL, 12);
+
+    auto* bot = new wxBoxSizer(wxHORIZONTAL);
+    m_bind   = new wxButton(this, wxID_ANY, PT("Vincular a impressora conectada"));
+    m_unbind = new wxButton(this, wxID_ANY, PT("Desvincular selecionada"));
+    bot->Add(m_bind, 0, wxRIGHT, 8);
+    bot->Add(m_unbind, 0);
+    v->Add(bot, 0, wxLEFT | wxRIGHT, 12);
+
+    m_note = new wxStaticText(this, wxID_ANY, wxEmptyString);
+    m_note->SetForegroundColour(kMist);
+    v->Add(m_note, 0, wxALL, 12);
+    SetSizer(v);
+
+    m_login->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        PelagicAccount::show_login(this);
+        refresh();
+    });
+    m_logout->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        if (wxMessageBox(PT("Sair da conta Flashforge neste computador?"), PT("Conta Flashforge"), wxYES_NO | wxICON_QUESTION, this) != wxYES)
+            return;
+        std::thread([]() { FlashforgeAccount::get().logout(); }).detach();
+    });
+    m_reload->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        m_note->SetLabel(PT("Atualizando…"));
+        std::thread([]() { FlashforgeAccount::get().refresh_devices(); }).detach();
+    });
+    m_bind->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { bind_current(); });
+    m_unbind->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        long i = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+        auto devs = FlashforgeAccount::get().devices();
+        if (i < 0 || i >= (long) devs.size())
+            return;
+        const auto d = devs[i];
+        if (wxMessageBox(PT("Desvincular ") + wxString::FromUTF8(d.name) + PT(" da conta?"), PT("Conta Flashforge"), wxYES_NO | wxICON_QUESTION, this) != wxYES)
+            return;
+        wxWeakRef<PelagicAccountPanel> self(this);
+        std::thread([self, d]() {
+            std::string err = FlashforgeAccount::get().unbind_device(d.id);
+            wxGetApp().CallAfter([self, err]() { if (self) self->m_note->SetLabel(err.empty() ? PT("Impressora desvinculada.") : wxString::FromUTF8(err)); });
+        }).detach();
+    });
+
+    wxWeakRef<PelagicAccountPanel> self(this);
+    FlashforgeAccount::get().set_on_change([self]() { wxGetApp().CallAfter([self]() { if (self) self->refresh(); }); });
+    refresh();
+}
+
+PelagicAccountPanel::~PelagicAccountPanel() { FlashforgeAccount::get().set_on_change(nullptr); }
+
+void PelagicAccountPanel::refresh()
+{
+    auto& acc = FlashforgeAccount::get();
+    const bool in = acc.logged_in();
+    if (in) {
+        auto p = acc.profile();
+        wxString name = wxString::FromUTF8(p.nickname.empty() ? p.email : p.nickname);
+        m_who->SetLabel(PT("Conectado como ") + name);
+    } else {
+        m_who->SetLabel(PT("Você não está conectado à conta Flashforge"));
+    }
+    m_login->Show(!in);
+    m_logout->Show(in);
+    m_reload->Enable(in);
+    m_bind->Enable(in);
+    m_unbind->Enable(in);
+    m_list->DeleteAllItems();
+    if (in) {
+        for (const auto& d : acc.devices()) {
+            long i = m_list->InsertItem(m_list->GetItemCount(), wxString::FromUTF8(d.name));
+            m_list->SetItem(i, 1, wxString::FromUTF8(d.model));
+            m_list->SetItem(i, 2, state_pt(d.status));
+            m_list->SetItem(i, 3, wxString::FromUTF8(d.serial));
+        }
+        if (m_note->GetLabel().empty() || m_note->GetLabel() == PT("Atualizando…"))
+            m_note->SetLabel(PT("A conta serve para vincular impressoras e usar recursos da nuvem; no modo rede local o código de acesso continua sendo da impressora."));
+    }
+    Layout();
+}
+
+void PelagicAccountPanel::bind_current()
+{
+    auto* na = wxGetApp().getAgent();
+    auto  ag = na ? std::dynamic_pointer_cast<FlashforgePrinterAgent>(na->get_printer_agent()) : nullptr;
+    if (!ag || !ag->is_connected()) {
+        m_note->SetLabel(PT("Conecte uma impressora Flashforge na aba Device antes de vinculá-la."));
+        return;
+    }
+    const auto        st     = ag->status();
+    const std::string serial = ag->serial();
+    const std::string ip     = st.ip, name = st.name;
+    const unsigned short pid = (unsigned short) st.pid;
+    m_note->SetLabel(PT("Vinculando…"));
+    wxWeakRef<PelagicAccountPanel> self(this);
+    std::thread([self, ip, serial, name, pid]() {
+        std::string err = FlashforgeAccount::get().bind_lan_device(ip, 8898, serial, pid, name);
+        wxGetApp().CallAfter([self, err]() { if (self) self->m_note->SetLabel(err.empty() ? PT("Impressora vinculada à conta.") : wxString::FromUTF8(err)); });
+    }).detach();
+}
+
+}} // namespace Slic3r::GUI

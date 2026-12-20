@@ -33,5 +33,6 @@ Achados tecnicos:
 - [x] `FlashforgePrinterAgent` (descobrir, conectar, status, controles, envio de 3mf) - validado contra impressora falsa; falta validar em impressora real
 - [x] Painel "Maquina" (Ajuda > Painel da maquina Flashforge): status, temperaturas, ajustes, acessorios, movimento, IFS, arquivos. Pendentes: camera embutida, time-lapse (API de nuvem)
 - [x] Empacotar (plugin + DAT validados pelo lock), assinar ad hoc e instalar como unica versao: `pelagic/scripts/install.sh` -> `/Applications/Pelagic.app`
+- [x] Conta Flashforge (login por senha ou SMS via plugin oficial, sessão no chaveiro `Pelagic/Flashforge`, lista/vínculo de impressoras, pedido de login ao abrir). Controle remoto pela nuvem (MQTT, `fnet_createConnection`) ainda não implementado.
 - [ ] Validar em impressora real (conectar com IP, serie e codigo de acesso; testar cada controle e o envio de 3mf)
 - [ ] Camera embutida no painel, time-lapse (exige login na nuvem Flashforge), mapeamento IFS no Device tab padrao

@@ -189,6 +189,7 @@ AgentInfo FlashforgePrinterAgent::get_agent_info_static()
                      "Flashforge printers through the official Flashforge network plugin"};
 }
 
+fnet::FlashNetworkIntfc* FlashforgePrinterAgent::plugin_api() { return Plugin::get().api(); }
 bool        FlashforgePrinterAgent::plugin_available() { return Plugin::get().api() != nullptr; }
 std::string FlashforgePrinterAgent::plugin_version() { return Plugin::get().version(); }
 std::string FlashforgePrinterAgent::plugin_error() { return Plugin::get().error(); }
