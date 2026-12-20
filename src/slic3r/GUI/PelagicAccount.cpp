@@ -223,7 +223,25 @@ public:
         : wxDialog(parent, wxID_ANY, PT("Entrar na conta Flashforge (web)"), wxDefaultPosition, wxSize(560, 760), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
     {
         auto* v = new wxBoxSizer(wxVERTICAL);
-        m_browser = WebView::CreateWebView(this, wxString::FromUTF8("https://desktop.voxelshare.com/en/home-desktop"));
+        const wxString url = wxString::FromUTF8("https://desktop.voxelshare.com/en/home-desktop");
+#ifdef __WXOSX__
+        // A private (non-persistent) web view: it never keeps a previous session, so the page always shows the
+        // signed-out state and the sign-in modal can be opened straight away, without any "log out".
+        {
+            wxWebViewConfiguration cfg = wxWebView::NewConfiguration();
+            cfg.EnablePersistentStorage(false);
+            m_browser = wxWebView::New(cfg);
+            if (m_browser) {
+                m_browser->SetUserAgent(wxString::Format("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) "
+                                                         "BBL-Slicer/v%s (%s) BBL-Language/en",
+                                                         wxGetApp().get_bbl_client_version(), wxGetApp().dark_mode() ? "dark" : "light"));
+                m_browser->Create(this, wxID_ANY, url, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
+                m_browser->AddScriptMessageHandler("wx");
+            }
+        }
+#else
+        m_browser = WebView::CreateWebView(this, url);
+#endif
         if (!m_browser) {
             auto* t = new wxStaticText(this, wxID_ANY, PT("Não foi possível criar o navegador embutido."));
             v->Add(t, 1, wxALL, 20);
@@ -239,19 +257,17 @@ public:
     }
 
 private:
-    // The web page keeps its own session. When it is already logged in it never hands a token to the app, so
-    // log it out once (the "Log out" button) and let the user sign in again, which is what emits the token.
+    // The page only hands a token to the app when the user signs in, hence the private web view above.
     void on_loaded(wxWebViewEvent&)
     {
         if (!m_browser || m_tried_logout)
             return;
         m_tried_logout = true;
-        // Straight to the sign-in modal: drop a stale web session if there is one, then press "Login/Register".
+        // Straight to the sign-in modal: press "Login/Register" as soon as the page has drawn it.
         m_browser->RunScriptAsync(wxString::FromUTF8(
             "(function(){var n=0;var t=setInterval(function(){n++;"
             "var els=[].slice.call(document.querySelectorAll('button,a,span,div,li'));"
             "function f(re){return els.filter(function(e){return e.children.length===0&&re.test((e.textContent||'').trim());})[0];}"
-            "var lo=f(/^Log out$/i);if(lo){lo.click();return;}"
             "var li=f(/^Login\\s*\\/\\s*Register$/i);if(li){li.click();clearInterval(t);return;}"
             "if(n>40)clearInterval(t);},500);})()"));
     }
