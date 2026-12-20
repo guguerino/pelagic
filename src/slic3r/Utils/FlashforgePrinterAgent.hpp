@@ -168,12 +168,22 @@ public:
     // Run work off the GUI thread, in order.
     void post_task(std::function<void()> task);
 
+    // ---- Cloud (account) control: no LAN access code needed ----------------------------------
+    struct CloudTarget
+    {
+        std::string dev_id, serial, topic, name;
+    };
+    // Returns at once; the connection is made on a worker thread and reported through is_connected().
+    int  connect_cloud(const CloudTarget& target);
+    bool is_cloud() const { return m_wan_mode.load(); }
+
 private:
     struct Conn
     {
         std::string    ip, serial, code, dev_id;
-        unsigned short port = 8898;
-        bool           valid() const { return !ip.empty() && !serial.empty(); }
+        unsigned short port  = 8898;
+        bool           cloud = false; // controlled through the Flashforge cloud (MQTT) instead of the LAN API
+        bool           valid() const { return cloud ? !dev_id.empty() : (!ip.empty() && !serial.empty()); }
     };
 
     Conn current_conn() const;
@@ -188,6 +198,13 @@ private:
     void announce_device(const std::string& serial, const std::string& name, const std::string& ip, unsigned short pid);
     static nlohmann::json build_push_status(const FlashforgeStatus& st, bool printer_has_storage);
     static FlashforgeStatus convert_detail(const fnet_dev_detail_t& d);
+    void cloud_loop(int generation);
+    void cloud_teardown();
+    int  cloud_send(fnet_conn_write_data_type_t type, const void* data);
+    void on_cloud_read(fnet_conn_read_data_t* rd);
+    static void cloud_read_cb(fnet_conn_read_data_t* rd, void* self);
+    static void cloud_status_cb(fnet_conn_status_t status, void* self);
+    static int  cloud_update_cb(const char** client_id, void* self);
     int send_file(PrintParams& params, bool print_now, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn);
 
     std::string m_log_dir;
@@ -205,6 +222,14 @@ private:
     FlashforgeStatus                    m_status;
     bool                                m_connected = false;
     std::map<std::string, fnet_lan_dev_info_t> m_discovered; // by ip
+
+    // cloud (MQTT) transport
+    std::atomic<bool>       m_wan_mode{false};
+    std::mutex              m_mqtt_mutex; // guards m_mqtt and the wan_* strings
+    void*                   m_mqtt = nullptr;
+    std::string             m_wan_client_id, m_wan_topic, m_wan_dev_id, m_wan_name;
+    std::atomic<long long>  m_wan_last_detail{0}; // steady clock ms
+    std::atomic<bool>       m_wan_announced{false};
 
     std::atomic<int>        m_generation{0};
     std::thread             m_poll_thread, m_discovery_thread;

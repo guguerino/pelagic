@@ -49,6 +49,8 @@ public:
     bool        has_saved_session() const;
     void        logout();
 
+    // Access token (refreshed when close to expiry) and the client id the cloud calls must use. "" = success.
+    std::string                        access_token(std::string& access, std::string& client_id);
     std::string                        refresh_devices();
     std::vector<FlashforgeCloudDevice> devices() const;
 

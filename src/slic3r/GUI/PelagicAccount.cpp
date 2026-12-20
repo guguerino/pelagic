@@ -245,12 +245,15 @@ private:
     {
         if (!m_browser || m_tried_logout)
             return;
-        m_browser->RunScriptAsync(wxString::FromUTF8(
-            "(function(){var b=[].slice.call(document.querySelectorAll('button,.el-button,span,div'))"
-            ".filter(function(e){return e.children.length===0&&/^\\s*Log out\\s*$/i.test(e.textContent||'');})[0];"
-            "if(b){b.click();return true;}return false;})()"));
         m_tried_logout = true;
-        m_status->SetLabel(PT("Se a página já aparecer logada, clique em \"Log out\" e entre de novo para o Pelagic receber a sessão."));
+        // Straight to the sign-in modal: drop a stale web session if there is one, then press "Login/Register".
+        m_browser->RunScriptAsync(wxString::FromUTF8(
+            "(function(){var n=0;var t=setInterval(function(){n++;"
+            "var els=[].slice.call(document.querySelectorAll('button,a,span,div,li'));"
+            "function f(re){return els.filter(function(e){return e.children.length===0&&re.test((e.textContent||'').trim());})[0];}"
+            "var lo=f(/^Log out$/i);if(lo){lo.click();return;}"
+            "var li=f(/^Login\\s*\\/\\s*Register$/i);if(li){li.click();clearInterval(t);return;}"
+            "if(n>40)clearInterval(t);},500);})()"));
     }
 
     void on_message(wxWebViewEvent& evt)
@@ -305,6 +308,9 @@ bool PelagicAccount::show_web_login(wxWindow* parent)
 
 bool PelagicAccount::show_login(wxWindow* parent)
 {
+    // The web sign-in already offers password, SMS and Google/Apple: open it directly.
+    if (FlashforgePrinterAgent::plugin_available())
+        return show_web_login(parent);
     if (!FlashforgePrinterAgent::plugin_available()) {
         wxMessageBox(PT("O plugin oficial da Flashforge não está disponível neste app:\n") + wxString::FromUTF8(FlashforgePrinterAgent::plugin_error()),
                      PT("Conta Flashforge"), wxOK | wxICON_WARNING, parent);

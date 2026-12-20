@@ -1,6 +1,7 @@
 #include "FlashforgePrinterAgent.hpp"
 
 #include "NetworkAgentFactory.hpp"
+#include "FlashforgeAccount.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -464,6 +465,8 @@ void FlashforgePrinterAgent::stop_poll()
     m_wake.notify_all();
     if (m_poll_thread.joinable())
         m_poll_thread.join();
+    cloud_teardown();
+    m_wan_mode = false;
 }
 
 bool FlashforgePrinterAgent::is_connected() const
@@ -763,6 +766,11 @@ void FlashforgePrinterAgent::command_loop()
     const char* code = c.code.c_str();                                 \
     (void) ip; (void) sn; (void) code;
 #define FF_RET(rc) return (rc) == 0 ? BAMBU_NETWORK_SUCCESS : BAMBU_NETWORK_ERR_CONNECT_FAILED
+// Same control, LAN or cloud: T = FNET_CONN_WRITE_*, D = the struct pointer the cloud message carries.
+#define FF_CTRL(T, D, LAN) \
+    if (c.cloud)           \
+        return cloud_send((T), (D)); \
+    FF_RET(LAN)
 
 int FlashforgePrinterAgent::set_temperatures(double bed, double nozzle, double chamber)
 {
@@ -775,14 +783,14 @@ int FlashforgePrinterAgent::set_temperatures(double bed, double nozzle, double c
     t.chamberTemp  = chamber >= 0 ? chamber : st.chamber_target;
     t.nozzlesTemp  = nullptr;
     t.nozzlesCnt   = 0;
-    FF_RET(api->ctrlLanDevTemp(ip, c.port, sn, code, &t, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_TEMP_CTRL, &t, api->ctrlLanDevTemp(ip, c.port, sn, code, &t, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::set_light(bool on)
 {
     FF_PREP();
     fnet_light_ctrl_t l{on ? "open" : "close"};
-    FF_RET(api->ctrlLanDevLight(ip, c.port, sn, code, &l, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_LIGHT_CTRL, &l, api->ctrlLanDevLight(ip, c.port, sn, code, &l, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::set_air_filter(int internal_fan, int external_fan)
@@ -792,14 +800,14 @@ int FlashforgePrinterAgent::set_air_filter(int internal_fan, int external_fan)
     const bool in  = internal_fan < 0 ? st.internal_fan_on : internal_fan > 0;
     const bool out = external_fan < 0 ? st.external_fan_on : external_fan > 0;
     fnet_air_filter_ctrl_t a{in ? "open" : "close", out ? "open" : "close"};
-    FF_RET(api->ctrlLanDevAirFilter(ip, c.port, sn, code, &a, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_AIR_FILTER_CTRL, &a, api->ctrlLanDevAirFilter(ip, c.port, sn, code, &a, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::set_clear_fan(bool on)
 {
     FF_PREP();
     fnet_clear_fan_ctrl_t f{on ? "open" : "close"};
-    FF_RET(api->ctrlLanDevClearFan(ip, c.port, sn, code, &f, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_CLEAR_FAN_CTRL, &f, api->ctrlLanDevClearFan(ip, c.port, sn, code, &f, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::set_print_adjust(bool has_z, double z_offset, double speed_percent, double fan_cooling, double fan_aux, double fan_chamber)
@@ -812,7 +820,7 @@ int FlashforgePrinterAgent::set_print_adjust(bool has_z, double z_offset, double
     p.coolingFanSpeed     = fan_cooling >= 0 ? fan_cooling : st.fan_cooling;
     p.coolingFanLeftSpeed = fan_aux >= 0 ? fan_aux : st.fan_aux;
     p.chamberFanSpeed     = fan_chamber >= 0 ? fan_chamber : st.fan_chamber;
-    FF_RET(api->ctrlLanDevPrint(ip, c.port, sn, code, &p, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_PRINT_CTRL, &p, api->ctrlLanDevPrint(ip, c.port, sn, code, &p, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::job_action(const std::string& action)
@@ -820,14 +828,14 @@ int FlashforgePrinterAgent::job_action(const std::string& action)
     FF_PREP();
     const std::string job = status().job_id;
     fnet_job_ctrl_t   j{job.c_str(), action.c_str()};
-    FF_RET(api->ctrlLanDevJob(ip, c.port, sn, code, &j, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_JOB_CTRL, &j, api->ctrlLanDevJob(ip, c.port, sn, code, &j, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::clear_platform()
 {
     FF_PREP();
     fnet_state_ctrl_t s{"setClearPlatform"};
-    FF_RET(api->ctrlLanDevState(ip, c.port, sn, code, &s, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_STATE_CTRL, &s, api->ctrlLanDevState(ip, c.port, sn, code, &s, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::clear_error()
@@ -835,21 +843,21 @@ int FlashforgePrinterAgent::clear_error()
     FF_PREP();
     const std::string err = status().error_code;
     fnet_error_code_ctrl_t e{"clearErrorCode", err.c_str()};
-    FF_RET(api->ctrlLanDevErrorCode(ip, c.port, sn, code, &e, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_ERROR_CODE_CTRL, &e, api->ctrlLanDevErrorCode(ip, c.port, sn, code, &e, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::plate_detect(bool continue_print)
 {
     FF_PREP();
     fnet_plate_detect_ctrl_t d{continue_print ? "continue" : "stop"};
-    FF_RET(api->ctrlLanDevPlateDetect(ip, c.port, sn, code, &d, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_PLATE_DETECT_CTRL, &d, api->ctrlLanDevPlateDetect(ip, c.port, sn, code, &d, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::first_layer_detect(bool continue_print)
 {
     FF_PREP();
     fnet_first_layer_detect_ctrl_t d{continue_print ? "continue" : "stop"};
-    FF_RET(api->ctrlLanDevFirstLayerDetect(ip, c.port, sn, code, &d, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_FIRST_LAYER_DETECT_CTRL, &d, api->ctrlLanDevFirstLayerDetect(ip, c.port, sn, code, &d, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::move_axis(const std::string& axis, double delta_mm)
@@ -857,48 +865,48 @@ int FlashforgePrinterAgent::move_axis(const std::string& axis, double delta_mm)
     FF_PREP();
     std::string a = boost::algorithm::to_lower_copy(axis);
     fnet_move_ctrl_t m{a.c_str(), delta_mm};
-    FF_RET(api->ctrlLanDevMove(ip, c.port, sn, code, &m, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_MOVE_CTRL, &m, api->ctrlLanDevMove(ip, c.port, sn, code, &m, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::extrude(double delta_mm)
 {
     FF_PREP();
     fnet_extrude_ctrl_t e{"e", delta_mm};
-    FF_RET(api->ctrlLanDevExtrude(ip, c.port, sn, code, &e, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_EXTRUDE_CTRL, &e, api->ctrlLanDevExtrude(ip, c.port, sn, code, &e, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::home_all()
 {
     FF_PREP();
-    FF_RET(api->ctrlLanDevHoming(ip, c.port, sn, code, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_HOMING_CTRL, nullptr, api->ctrlLanDevHoming(ip, c.port, sn, code, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::station_load(int slot, bool unload)
 {
     FF_PREP();
     fnet_matl_station_ctrl_t m{slot, unload ? 1 : 0};
-    FF_RET(api->ctrlLanDevMatlStation(ip, c.port, sn, code, &m, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_MATL_STATION_CTRL, &m, api->ctrlLanDevMatlStation(ip, c.port, sn, code, &m, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::station_configure(int slot, const std::string& material, const std::string& color)
 {
     FF_PREP();
     fnet_matl_station_config_t m{slot, material.c_str(), color.c_str()};
-    FF_RET(api->configLanDevMatlStation(ip, c.port, sn, code, &m, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_MATL_STATION_CONFIG, &m, api->configLanDevMatlStation(ip, c.port, sn, code, &m, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::indep_load(bool unload)
 {
     FF_PREP();
     fnet_indep_matl_ctrl_t m{unload ? 1 : 0};
-    FF_RET(api->ctrlLanDevIndepMatl(ip, c.port, sn, code, &m, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_INDEP_MATL_CTRL, &m, api->ctrlLanDevIndepMatl(ip, c.port, sn, code, &m, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::indep_configure(const std::string& material, const std::string& color)
 {
     FF_PREP();
     fnet_indep_matl_config_t m{material.c_str(), color.c_str()};
-    FF_RET(api->configLanDevIndepMatl(ip, c.port, sn, code, &m, kTimeoutShort));
+    FF_CTRL(FNET_CONN_WRITE_INDEP_MATL_CONFIG, &m, api->configLanDevIndepMatl(ip, c.port, sn, code, &m, kTimeoutShort));
 }
 
 int FlashforgePrinterAgent::list_files(std::vector<FlashforgeFileInfo>& out)
@@ -906,7 +914,19 @@ int FlashforgePrinterAgent::list_files(std::vector<FlashforgeFileInfo>& out)
     FF_PREP();
     fnet_gcode_data_t* list = nullptr;
     int                cnt  = 0;
-    const int rc = api->getLanDevGcodeList(ip, c.port, sn, code, &list, &cnt, kTimeoutLong);
+    int rc = 0;
+    if (c.cloud) {
+        std::string access, cid, dev;
+        if (!FlashforgeAccount::get().access_token(access, cid).empty())
+            return BAMBU_NETWORK_ERR_CONNECT_FAILED;
+        {
+            std::lock_guard<std::mutex> l(m_mqtt_mutex);
+            dev = m_wan_dev_id;
+        }
+        rc = api->getWanDevGcodeList(cid.c_str(), access.c_str(), dev.c_str(), &list, &cnt, kTimeoutLong);
+    } else {
+        rc = api->getLanDevGcodeList(ip, c.port, sn, code, &list, &cnt, kTimeoutLong);
+    }
     if (rc != 0)
         return BAMBU_NETWORK_ERR_CONNECT_FAILED;
     for (int i = 0; list && i < cnt; ++i) {
@@ -930,6 +950,8 @@ int FlashforgePrinterAgent::list_files(std::vector<FlashforgeFileInfo>& out)
 int FlashforgePrinterAgent::file_thumbnail(const std::string& file_name, std::string& png_bytes)
 {
     FF_PREP();
+    if (c.cloud)
+        return BAMBU_NETWORK_ERR_CONNECT_FAILED; // cloud thumbnails are URLs, not served over this call
     fnet_file_data_t* fd = nullptr;
     const int         rc = api->getLanDevGcodeThumb(ip, c.port, sn, code, file_name.c_str(), &fd, kTimeoutLong);
     if (rc != 0 || !fd)
@@ -963,7 +985,251 @@ int FlashforgePrinterAgent::start_stored_file(const std::string& file_name, cons
     j.useMatlStation       = opt.use_station;
     j.gcodeToolCnt         = static_cast<int>(maps.size());
     j.materialMappings     = maps.empty() ? nullptr : maps.data();
-    FF_RET(api->lanDevStartJob(ip, c.port, sn, code, &j, kTimeoutLong));
+    FF_CTRL(FNET_CONN_WRITE_START_JOB, &j, api->lanDevStartJob(ip, c.port, sn, code, &j, kTimeoutLong));
+}
+
+// ------------------------------------------------------------------------------------------
+// Cloud (MQTT) transport: the same account Flash Studio uses; no LAN access code involved.
+// ------------------------------------------------------------------------------------------
+namespace {
+long long steady_ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+}
+
+void FlashforgePrinterAgent::cloud_read_cb(fnet_conn_read_data_t* rd, void* self) { static_cast<FlashforgePrinterAgent*>(self)->on_cloud_read(rd); }
+void FlashforgePrinterAgent::cloud_status_cb(fnet_conn_status_t status, void*)
+{
+    BOOST_LOG_TRIVIAL(info) << "FlashforgePrinterAgent: cloud link " << (status == FNET_CONN_STATUS_CONNECTED ? "connected" : "disconnected");
+}
+int FlashforgePrinterAgent::cloud_update_cb(const char** client_id, void* self)
+{
+    auto* a   = static_cast<FlashforgePrinterAgent*>(self);
+    auto* api = Plugin::get().api();
+    if (!api)
+        return 1;
+    std::string cid;
+    {
+        std::lock_guard<std::mutex> l(a->m_mqtt_mutex);
+        cid = a->m_wan_client_id;
+    }
+    *client_id = api->allocString(cid.c_str(), static_cast<int>(cid.size()));
+    return *client_id ? 0 : 1;
+}
+
+void FlashforgePrinterAgent::on_cloud_read(fnet_conn_read_data_t* rd)
+{
+    auto* api = Plugin::get().api();
+    if (!api || !rd)
+        return;
+    const std::string topic = rd->topic ? rd->topic : "";
+    if (rd->topic)
+        api->freeString(rd->topic);
+    switch (rd->type) {
+    case FNET_CONN_READ_DEVICE_DETAIL: {
+        auto* detail = static_cast<fnet_dev_detail_t*>(rd->data);
+        if (!detail)
+            return;
+        std::string want, dev;
+        {
+            std::lock_guard<std::mutex> l(m_mqtt_mutex);
+            want = m_wan_topic;
+            dev  = m_wan_dev_id;
+        }
+        if (!m_wan_mode || (!want.empty() && !topic.empty() && topic != want)) {
+            api->freeDevDetail(detail);
+            return;
+        }
+#ifdef __APPLE__
+        if (malloc_size(detail) < sizeof(fnet_dev_detail_t)) {
+            api->freeDevDetail(detail);
+            return;
+        }
+#endif
+        FlashforgeStatus st = convert_detail(*detail);
+        api->freeDevDetail(detail);
+        m_wan_last_detail = steady_ms();
+        {
+            std::lock_guard<std::mutex> l(m_mutex);
+            st.cap_chamber_temp = m_status.cap_chamber_temp;
+            m_status            = st;
+            m_connected         = true;
+        }
+        if (!m_wan_announced.exchange(true)) {
+            dispatch_connect(ConnectStatusOk, dev, "0");
+            dispatch_printer_connected(dev);
+        }
+        dispatch_message(dev, build_push_status(st, true).dump());
+        break;
+    }
+    case FNET_CONN_READ_SYS_NOTIFY:
+    case FNET_CONN_READ_DEVICE_KEEP_ALIVE:
+        if (rd->data)
+            api->freeString(static_cast<char*>(rd->data));
+        break;
+    case FNET_CONN_READ_SYNC_LOGIN:
+        if (rd->data)
+            api->freeSyncLoginInfo(static_cast<fnet_sync_login_info_t*>(rd->data));
+        break;
+    case FNET_CONN_READ_SYNC_BIND_DEVICE:
+    case FNET_CONN_READ_SYNC_UNBIND_DEVICE:
+        if (rd->data)
+            api->freeSyncBindInfo(static_cast<fnet_sync_bind_info_t*>(rd->data));
+        break;
+    case FNET_CONN_READ_SYNC_ONLINE:
+    case FNET_CONN_READ_SYNC_OFFLINE:
+        if (rd->data)
+            api->freeSyncOnlineInfo(static_cast<fnet_sync_online_info_t*>(rd->data));
+        break;
+    default: break;
+    }
+}
+
+int FlashforgePrinterAgent::cloud_send(fnet_conn_write_data_type_t type, const void* data)
+{
+    auto* api = Plugin::get().api();
+    std::lock_guard<std::mutex> l(m_mqtt_mutex);
+    if (!api || !m_mqtt)
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
+    fnet_conn_write_data_t w{type, data, m_wan_topic.c_str(), 1};
+    return api->connectionSend(m_mqtt, &w) == 0 ? BAMBU_NETWORK_SUCCESS : BAMBU_NETWORK_ERR_CONNECT_FAILED;
+}
+
+void FlashforgePrinterAgent::cloud_teardown()
+{
+    auto* api = Plugin::get().api();
+    std::lock_guard<std::mutex> l(m_mqtt_mutex);
+    if (m_mqtt && api) {
+        api->connectionStop(m_mqtt);
+        api->freeConnection(m_mqtt);
+    }
+    m_mqtt = nullptr;
+}
+
+int FlashforgePrinterAgent::connect_cloud(const CloudTarget& t)
+{
+    if (!plugin_available() || t.dev_id.empty() || t.topic.empty())
+        return BAMBU_NETWORK_ERR_CONNECT_FAILED;
+    stop_poll();
+    Conn c;
+    c.dev_id = t.dev_id;
+    c.serial = t.serial;
+    c.cloud  = true;
+    const int gen = ++m_generation;
+    {
+        std::lock_guard<std::mutex> l(m_mutex);
+        m_conn      = c;
+        m_connected = false;
+        m_status    = FlashforgeStatus{};
+    }
+    {
+        std::lock_guard<std::mutex> l(m_mqtt_mutex);
+        m_wan_topic  = t.topic;
+        m_wan_dev_id = t.dev_id;
+        m_wan_name   = t.name;
+    }
+    m_wan_announced   = false;
+    m_wan_last_detail = 0;
+    m_wan_mode        = true;
+    m_poll_thread     = std::thread([this, gen] { cloud_loop(gen); });
+    return BAMBU_NETWORK_SUCCESS;
+}
+
+void FlashforgePrinterAgent::cloud_loop(int generation)
+{
+    auto*       api = Plugin::get().api();
+    std::string dev, topic;
+    {
+        std::lock_guard<std::mutex> l(m_mqtt_mutex);
+        dev   = m_wan_dev_id;
+        topic = m_wan_topic;
+    }
+    auto fail = [&](const char* why) {
+        BOOST_LOG_TRIVIAL(error) << "FlashforgePrinterAgent: cloud connect failed: " << why;
+        dispatch_connect(ConnectStatusFailed, dev, "5");
+    };
+    if (!api)
+        return;
+    std::string access, cid;
+    if (const std::string err = FlashforgeAccount::get().access_token(access, cid); !err.empty() || cid.empty())
+        return fail("no account session");
+    {
+        std::lock_guard<std::mutex> l(m_mqtt_mutex);
+        m_wan_client_id = cid;
+    }
+    fnet_mqtt_config_t* cfg = nullptr;
+    if (api->getMqttConfig(cid.c_str(), access.c_str(), &cfg, kTimeoutLong) != 0 || !cfg)
+        return fail("mqtt config");
+    std::vector<std::string> topics;
+    if (cfg->userTopic)
+        topics.push_back(cfg->userTopic);
+    for (int i = 0; i < cfg->commonTopicCnt; ++i)
+        if (cfg->commonTopics && cfg->commonTopics[i])
+            topics.push_back(cfg->commonTopics[i]);
+    const std::string user_topic = cfg->userTopic ? cfg->userTopic : "";
+    api->freeMqttConfig(cfg);
+    if (generation != m_generation.load())
+        return;
+
+    fnet_conn_settings_t st{};
+    st.clientId           = cid.c_str();
+    st.statusCallback     = &FlashforgePrinterAgent::cloud_status_cb;
+    st.statusCallbackData = this;
+    st.updateCallback     = &FlashforgePrinterAgent::cloud_update_cb;
+    st.updateCallbackData = this;
+    st.readCallback       = &FlashforgePrinterAgent::cloud_read_cb;
+    st.readCallbackData   = this;
+    void* conn            = nullptr;
+    if (api->createConnection(&conn, &st) != 0 || !conn)
+        return fail("create connection");
+    {
+        std::lock_guard<std::mutex> l(m_mqtt_mutex);
+        m_mqtt = conn;
+    }
+    auto subscribe = [&](const std::vector<std::string>& ts) {
+        std::vector<const char*> p;
+        for (auto& x : ts)
+            p.push_back(x.c_str());
+        fnet_conn_subscribe_data_t sd{p.data(), static_cast<int>(p.size())};
+        for (int i = 0; i < 3 && generation == m_generation.load(); ++i) {
+            std::lock_guard<std::mutex> l(m_mqtt_mutex);
+            if (m_mqtt && api->connectionSubscribe(m_mqtt, &sd) == 0)
+                return true;
+        }
+        return false;
+    };
+    auto send_to = [&](fnet_conn_write_data_type_t type, const void* data, const std::string& tp) {
+        std::lock_guard<std::mutex> l(m_mqtt_mutex);
+        if (!m_mqtt)
+            return false;
+        fnet_conn_write_data_t w{type, data, tp.c_str(), 1};
+        return api->connectionSend(m_mqtt, &w) == 0;
+    };
+    if (!topics.empty())
+        subscribe(topics);
+    if (!user_topic.empty())
+        send_to(FNET_CONN_WRITE_SYNC_LOGIN, cid.c_str(), user_topic);
+    subscribe({topic});
+
+    const long long t0 = steady_ms();
+    while (generation == m_generation.load()) {
+        send_to(FNET_CONN_WRITE_UPDATE_DETAIL, nullptr, topic);
+        std::unique_lock<std::mutex> lk(m_wake_mutex);
+        m_wake.wait_for(lk, std::chrono::milliseconds(4000), [this, generation] { return generation != m_generation.load(); });
+        if (generation != m_generation.load())
+            break;
+        const long long last = m_wan_last_detail.load();
+        if (!m_wan_announced && steady_ms() - t0 > 25000) {
+            fail("no answer from the printer (offline?)");
+            return;
+        }
+        if (m_wan_announced && last && steady_ms() - last > 30000) {
+            {
+                std::lock_guard<std::mutex> l(m_mutex);
+                m_connected = false;
+            }
+            dispatch_connect(ConnectStatusLost, dev, "0");
+            m_wan_last_detail = 0;
+        }
+    }
 }
 
 // ------------------------------------------------------------------------------------------

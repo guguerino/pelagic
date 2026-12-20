@@ -57,7 +57,13 @@ private:
     wxStaticText *m_found_hint{}, *m_account_lbl{};
     wxButton *    m_connect{}, *m_login2{};
     PelagicMachineView* m_view{};
-    std::vector<std::string> m_ids;
+    struct Entry
+    {
+        bool        cloud = false;
+        std::string id, serial, topic, name;
+        bool        operator==(const Entry& o) const { return cloud == o.cloud && id == o.id && name == o.name; }
+    };
+    std::vector<Entry> m_entries;
 
     std::string m_last_brand;
     bool        m_forced_list{false};

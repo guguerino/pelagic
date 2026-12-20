@@ -13,6 +13,7 @@
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "libslic3r/PresetBundle.hpp"
 
+#include <set>
 #include <wx/button.h>
 #include <wx/listbox.h>
 #include <wx/msgdlg.h>
@@ -131,7 +132,7 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
             return;
         }
     });
-    m_ff_login->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_login(this); refresh(); });
+    m_ff_login->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_web_login(this); refresh(); });
     b1->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_stock = true; m_forced_list = false; });
     b2->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_stock = true; m_forced_list = false; });
     add->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { add_printer(); });
@@ -195,7 +196,7 @@ wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
     p->SetSizer(v);
 
     back->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_forced_list = true; });
-    m_login2->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_login(this); refresh(); });
+    m_login2->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_web_login(this); refresh(); });
     m_connect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { connect_selected(); });
     m_found->Bind(wxEVT_LISTBOX_DCLICK, [this](wxCommandEvent&) { connect_selected(); });
     again->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { search(); });
@@ -248,19 +249,37 @@ void PelagicDeviceHub::search()
 void PelagicDeviceHub::connect_selected()
 {
     int i = m_found->GetSelection();
-    if (i == wxNOT_FOUND || i >= (int) m_ids.size())
+    if (i == wxNOT_FOUND || i >= (int) m_entries.size())
         return;
-    const std::string id  = m_ids[i];
-    auto*             dev = wxGetApp().getDeviceManager();
+    const Entry e = m_entries[i];
+
+    if (e.cloud) {
+        // Through the account: no LAN access code.
+        std::shared_ptr<FlashforgePrinterAgent> ag;
+        if (auto* na = wxGetApp().getAgent())
+            ag = std::dynamic_pointer_cast<FlashforgePrinterAgent>(na->get_printer_agent());
+        if (!ag) {
+            wxMessageBox(PT("Selecione uma impressora Flashforge no seletor de impressoras da aba Prepare para usar o controle pela conta."),
+                         PT("Flashforge"), wxOK | wxICON_INFORMATION, this);
+            return;
+        }
+        m_connect->Enable(false);
+        m_found_hint->SetLabel(PT("Conectando pela conta Flashforge…"));
+        FlashforgePrinterAgent::CloudTarget t{e.id, e.serial, e.topic, e.name};
+        ag->post_task([ag, t] { ag->connect_cloud(t); });
+        return;
+    }
+
+    auto* dev = wxGetApp().getDeviceManager();
     if (!dev)
         return;
     MachineObject* obj = nullptr;
     for (auto& kv : dev->get_local_machinelist())
-        if (kv.first == id)
+        if (kv.first == e.id)
             obj = kv.second;
     if (!obj)
         return;
-    // Orca only lists a LAN printer as usable once it has an access code, so ask for it the first time.
+    // LAN mode: Orca only lists a LAN printer as usable once it has an access code, so ask for it the first time.
     if (obj->get_access_code().empty()) {
         wxPasswordEntryDialog dlg(this,
                                   PT("Digite o código de acesso que aparece na tela da impressora\n(Configurações → Rede → Código de acesso)."),
@@ -275,7 +294,7 @@ void PelagicDeviceHub::connect_selected()
     m_connect->Enable(false);
     m_found_hint->SetLabel(PT("Conectando…"));
     wxCommandEvent evt(wxEVT_COMMAND_CHOICE_SELECTED);
-    evt.SetString(wxString::FromUTF8(id));
+    evt.SetString(wxString::FromUTF8(e.id));
     wxPostEvent(m_monitor, evt);
 }
 
@@ -311,25 +330,43 @@ void PelagicDeviceHub::refresh()
         m_ff_book->SetSelection(connected ? 1 : 0);
 
     if (!connected) {
-        std::vector<std::string> ids;
-        wxArrayString            names;
+        std::vector<Entry> entries;
+        std::set<std::string> cloud_serials;
+        for (auto& d : acc.devices()) {
+            Entry e;
+            e.cloud  = true;
+            e.id     = d.id;
+            e.serial = d.serial;
+            e.topic  = d.topic;
+            e.name   = d.name.empty() ? d.model : d.name;
+            e.name += "   ·   " + std::string("conta") + (d.status.empty() ? "" : "   ·   " + d.status);
+            cloud_serials.insert(d.serial);
+            entries.push_back(e);
+        }
         if (auto* dev = wxGetApp().getDeviceManager()) {
             for (auto& kv : dev->get_local_machinelist()) {
                 MachineObject* o = kv.second;
-                if (!o)
-                    continue;
-                ids.push_back(kv.first);
-                names.Add(wxString::FromUTF8(o->get_dev_name()) + wxString::FromUTF8("   ·   ") + wxString::FromUTF8(o->get_dev_ip()));
+                if (!o || cloud_serials.count(kv.first))
+                    continue; // already offered through the account
+                Entry e;
+                e.id   = kv.first;
+                e.name = o->get_dev_name() + "   ·   " + o->get_dev_ip() + "   ·   rede local (precisa do código)";
+                entries.push_back(e);
             }
         }
-        if (ids != m_ids) {
-            m_ids = ids;
+        if (!(entries == m_entries)) {
+            m_entries = entries;
+            wxArrayString names;
+            for (auto& e : entries)
+                names.Add(wxString::FromUTF8(e.name));
             m_found->Set(names);
-            if (!ids.empty())
+            if (!entries.empty())
                 m_found->SetSelection(0);
         }
-        m_connect->Enable(!ids.empty());
-        m_found_hint->SetLabel(ids.empty() ? PT("Procurando impressoras na rede… (ligada e na mesma rede)") : PT("Escolha a impressora e clique em Conectar."));
+        m_connect->Enable(!entries.empty());
+        m_found_hint->SetLabel(entries.empty() ? (in ? PT("Nenhuma impressora na conta nem na rede. Vincule uma na aba Conta do painel.")
+                                                      : PT("Entre na conta Flashforge para controlar suas impressoras de qualquer lugar, ou ligue uma na rede local."))
+                                               : PT("Escolha a impressora e clique em Conectar."));
     }
     Layout();
 }

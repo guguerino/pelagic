@@ -305,6 +305,16 @@ void FlashforgeAccount::keeper_loop()
     }
 }
 
+std::string FlashforgeAccount::access_token(std::string& access, std::string& client_id)
+{
+    std::string err = ensure_token(access);
+    if (!err.empty())
+        return err;
+    std::lock_guard<std::mutex> l(m_mutex);
+    client_id = m_client_id;
+    return {};
+}
+
 std::string FlashforgeAccount::refresh_devices()
 {
     auto* api = FlashforgePrinterAgent::plugin_api();
