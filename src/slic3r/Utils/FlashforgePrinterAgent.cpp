@@ -6,6 +6,7 @@
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Utils.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/MainFrame.hpp"
 #include "slic3r/GUI/DeviceCore/DevStorage.h"
 
 #include <boost/algorithm/string.hpp>
@@ -1180,6 +1181,13 @@ int FlashforgePrinterAgent::send_file(PrintParams& params, bool print_now, OnUpd
     }
     if (update_fn)
         update_fn(PrintingStageFinished, 100, "");
+    if (print_now) {
+        // Pelagic: after sending a job, show this machine's control view (progress, temperatures, pause/cancel).
+        GUI::wxGetApp().CallAfter([]() {
+            if (GUI::wxGetApp().mainframe)
+                GUI::wxGetApp().mainframe->select_tab(TAB_ID_MONITOR);
+        });
+    }
     return BAMBU_NETWORK_SUCCESS;
 }
 

@@ -140,36 +140,46 @@ void PelagicMachineFrame::show_or_raise(wxWindow* parent, bool account_tab)
     if (g_frame && *g_frame) {
         (*g_frame)->Show();
         (*g_frame)->Raise();
-        if (account_tab && (*g_frame)->m_nb)
-            (*g_frame)->m_nb->SetSelection((*g_frame)->m_nb->GetPageCount() - 1);
+        if (account_tab && (*g_frame)->m_view)
+            (*g_frame)->m_view->show_account_tab();
         return;
     }
     auto* f = new PelagicMachineFrame(parent);
     delete g_frame;
     g_frame = new wxWeakRef<PelagicMachineFrame>(f);
-    if (account_tab && f->m_nb)
-        f->m_nb->SetSelection(f->m_nb->GetPageCount() - 1);
+    if (account_tab)
+        f->m_view->show_account_tab();
     f->Show();
 }
 
 PelagicMachineFrame::PelagicMachineFrame(wxWindow* parent)
     : wxFrame(parent, wxID_ANY, PT("Pelagic — Máquina Flashforge"), wxDefaultPosition, wxSize(860, 760),
-              wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT),
-      m_timer(this)
+              wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT)
 {
-    build_ui();
-    Bind(wxEVT_TIMER, &PelagicMachineFrame::on_timer, this);
-    m_timer.Start(1000);
-    Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent&) {
-        m_timer.Stop();
-        Destroy();
-    });
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    m_view  = new PelagicMachineView(this);
+    v->Add(m_view, 1, wxEXPAND);
+    SetSizer(v);
+    Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent&) { Destroy(); });
     CentreOnParent();
 }
 
-PelagicMachineFrame::~PelagicMachineFrame() { m_timer.Stop(); }
+void PelagicMachineView::show_account_tab()
+{
+    if (m_nb)
+        m_nb->SetSelection(m_nb->GetPageCount() - 1);
+}
 
-std::shared_ptr<FlashforgePrinterAgent> PelagicMachineFrame::agent() const
+PelagicMachineView::PelagicMachineView(wxWindow* parent) : wxPanel(parent), m_timer(this)
+{
+    build_ui();
+    Bind(wxEVT_TIMER, &PelagicMachineView::on_timer, this);
+    m_timer.Start(1000);
+}
+
+PelagicMachineView::~PelagicMachineView() { m_timer.Stop(); }
+
+std::shared_ptr<FlashforgePrinterAgent> PelagicMachineView::agent() const
 {
     auto* na = wxGetApp().getAgent();
     if (!na)
@@ -177,7 +187,7 @@ std::shared_ptr<FlashforgePrinterAgent> PelagicMachineFrame::agent() const
     return std::dynamic_pointer_cast<FlashforgePrinterAgent>(na->get_printer_agent());
 }
 
-void PelagicMachineFrame::build_ui()
+void PelagicMachineView::build_ui()
 {
     SetBackgroundColour(kAbyss);
     auto* root = new wxBoxSizer(wxVERTICAL);
@@ -231,7 +241,7 @@ static void style_page(wxPanel* p)
     p->SetForegroundColour(kFoam);
 }
 
-wxPanel* PelagicMachineFrame::build_status_page(wxWindow* parent)
+wxPanel* PelagicMachineView::build_status_page(wxWindow* parent)
 {
     auto* p = new wxPanel(parent);
     style_page(p);
@@ -285,7 +295,7 @@ wxPanel* PelagicMachineFrame::build_status_page(wxWindow* parent)
     return p;
 }
 
-wxPanel* PelagicMachineFrame::build_temps_page(wxWindow* parent)
+wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
 {
     auto* p = new wxPanel(parent);
     style_page(p);
@@ -377,7 +387,7 @@ wxPanel* PelagicMachineFrame::build_temps_page(wxWindow* parent)
     return p;
 }
 
-wxPanel* PelagicMachineFrame::build_motion_page(wxWindow* parent)
+wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
 {
     auto* p = new wxPanel(parent);
     style_page(p);
@@ -435,7 +445,7 @@ wxPanel* PelagicMachineFrame::build_motion_page(wxWindow* parent)
     return p;
 }
 
-wxPanel* PelagicMachineFrame::build_material_page(wxWindow* parent)
+wxPanel* PelagicMachineView::build_material_page(wxWindow* parent)
 {
     auto* p = new wxPanel(parent);
     style_page(p);
@@ -464,7 +474,7 @@ wxPanel* PelagicMachineFrame::build_material_page(wxWindow* parent)
     return p;
 }
 
-wxPanel* PelagicMachineFrame::build_files_page(wxWindow* parent)
+wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
 {
     auto* p = new wxPanel(parent);
     style_page(p);
@@ -498,13 +508,13 @@ wxPanel* PelagicMachineFrame::build_files_page(wxWindow* parent)
 }
 
 // ---------------------------------------------------------------------------------------------
-void PelagicMachineFrame::set_note(const wxString& text)
+void PelagicMachineView::set_note(const wxString& text)
 {
     if (m_note)
         m_note->SetLabel(text);
 }
 
-void PelagicMachineFrame::run(const wxString& what, std::function<int(FlashforgePrinterAgent&)> fn)
+void PelagicMachineView::run(const wxString& what, std::function<int(FlashforgePrinterAgent&)> fn)
 {
     auto ag = agent();
     if (!ag || !ag->is_connected()) {
@@ -512,7 +522,7 @@ void PelagicMachineFrame::run(const wxString& what, std::function<int(Flashforge
         return;
     }
     set_note(what + PT("…"));
-    wxWeakRef<PelagicMachineFrame> self(this);
+    wxWeakRef<PelagicMachineView> self(this);
     ag->post_task([ag, fn, what, self]() {
         const int rc = fn(*ag);
         wxTheApp->CallAfter([self, what, rc]() {
@@ -522,7 +532,7 @@ void PelagicMachineFrame::run(const wxString& what, std::function<int(Flashforge
     });
 }
 
-void PelagicMachineFrame::on_timer(wxTimerEvent&)
+void PelagicMachineView::on_timer(wxTimerEvent&)
 {
     auto ag = agent();
     if (!ag) {
@@ -532,7 +542,7 @@ void PelagicMachineFrame::on_timer(wxTimerEvent&)
     refresh_from(ag->status(), ag->is_connected());
 }
 
-void PelagicMachineFrame::refresh_from(const FlashforgeStatus& s, bool connected)
+void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
 {
     m_last = s;
     if (!connected || !s.valid) {
@@ -578,7 +588,7 @@ void PelagicMachineFrame::refresh_from(const FlashforgeStatus& s, bool connected
     refresh_slots(s);
 }
 
-void PelagicMachineFrame::refresh_slots(const FlashforgeStatus& s)
+void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
 {
     std::string sig = s.has_station ? "S" : "N";
     for (const auto& sl : s.slots)
@@ -626,7 +636,7 @@ void PelagicMachineFrame::refresh_slots(const FlashforgeStatus& s)
                                              wxString::FromUTF8(s.indep_color)));
 }
 
-void PelagicMachineFrame::edit_slot(int slot_id, const wxString& material, const wxString& color)
+void PelagicMachineView::edit_slot(int slot_id, const wxString& material, const wxString& color)
 {
     wxString m = material, c = color;
     if (edit_material_dialog(this, wxString::Format(PT("Slot %d"), slot_id), m, c)) {
@@ -635,7 +645,7 @@ void PelagicMachineFrame::edit_slot(int slot_id, const wxString& material, const
     }
 }
 
-void PelagicMachineFrame::edit_independent(const wxString& material, const wxString& color)
+void PelagicMachineView::edit_independent(const wxString& material, const wxString& color)
 {
     wxString m = material, c = color;
     if (edit_material_dialog(this, PT("Carretel independente"), m, c)) {
@@ -644,7 +654,7 @@ void PelagicMachineFrame::edit_independent(const wxString& material, const wxStr
     }
 }
 
-void PelagicMachineFrame::reload_files()
+void PelagicMachineView::reload_files()
 {
     auto ag = agent();
     if (!ag || !ag->is_connected()) {
@@ -652,7 +662,7 @@ void PelagicMachineFrame::reload_files()
         return;
     }
     set_note(PT("Lendo arquivos…"));
-    wxWeakRef<PelagicMachineFrame> self(this);
+    wxWeakRef<PelagicMachineView> self(this);
     ag->post_task([ag, self]() {
         auto list = std::make_shared<std::vector<FlashforgeFileInfo>>();
         const int rc = ag->list_files(*list);
@@ -677,7 +687,7 @@ void PelagicMachineFrame::reload_files()
     });
 }
 
-void PelagicMachineFrame::start_selected_file()
+void PelagicMachineView::start_selected_file()
 {
     const long sel = m_files->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
     if (sel < 0 || sel >= static_cast<long>(m_file_infos.size())) {

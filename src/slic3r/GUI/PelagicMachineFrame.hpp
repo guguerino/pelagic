@@ -5,6 +5,7 @@
 // control the official plugin exposes is reachable (the stock Device tab only knows the Bambu-shaped subset).
 
 #include <wx/frame.h>
+#include <wx/panel.h>
 #include <wx/timer.h>
 #include <memory>
 #include <vector>
@@ -26,15 +27,15 @@ class wxScrolledWindow;
 
 namespace Slic3r { namespace GUI {
 
-class PelagicMachineFrame : public wxFrame
+// The control UI itself: embedded in the Device tab, or hosted by PelagicMachineFrame.
+class PelagicMachineView : public wxPanel
 {
 public:
-    // Opens the panel, or brings the existing one to the front.
-    static void show_or_raise(wxWindow* parent, bool account_tab = false);
+    explicit PelagicMachineView(wxWindow* parent);
+    ~PelagicMachineView() override;
+    void show_account_tab();
 
 private:
-    explicit PelagicMachineFrame(wxWindow* parent);
-    ~PelagicMachineFrame() override;
 
     std::shared_ptr<FlashforgePrinterAgent> agent() const;
     void                                    build_ui();
@@ -87,6 +88,18 @@ private:
     wxCheckBox *m_opt_level{}, *m_opt_flow{}, *m_opt_first{}, *m_opt_timelapse{};
 
     bool m_updating_controls{false};
+};
+
+// Stand-alone window around the view (Help menu).
+class PelagicMachineFrame : public wxFrame
+{
+public:
+    // Opens the panel, or brings the existing one to the front.
+    static void show_or_raise(wxWindow* parent, bool account_tab = false);
+
+private:
+    explicit PelagicMachineFrame(wxWindow* parent);
+    PelagicMachineView* m_view{};
 };
 
 }} // namespace Slic3r::GUI

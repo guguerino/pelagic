@@ -379,6 +379,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/MainFrame.cpp
     GUI/PelagicMachineFrame.cpp
     GUI/PelagicAccount.cpp
+    GUI/PelagicDeviceHub.cpp
+    GUI/PelagicDeviceHub.hpp
     GUI/PelagicMachineFrame.hpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp
