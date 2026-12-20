@@ -24,11 +24,15 @@ for i in 0 1 2 3 4 5; do
   ID=$(swift /tmp/pelagic_wid.swift 2>/dev/null | head -1)
   [ -n "$ID" ] && screencapture -x -o -l "$ID" "$OUT/${names[$i]}.png" && echo "ok ${names[$i]}"
 done
-# painel da maquina (modo demonstracao): 6 paginas
+# painel da maquina (modo demonstracao): espera o titulo da janela indicar a pagina antes de capturar
+titles=("Visão geral" "Temperaturas" "Movimento" "Filamentos" "Arquivos" "Conta")
 pages=(visao-geral temperaturas movimento filamentos arquivos conta)
-sleep 9
 for i in 0 1 2 3 4 5; do
-  ID=$(swift /tmp/pelagic_wid.swift quina 2>/dev/null | head -1)
-  [ -n "$ID" ] && screencapture -x -o -l "$ID" "$OUT/maquina_${pages[$i]}.png" && echo "ok maquina_${pages[$i]}"
-  sleep 7
+  ID=""
+  for try in $(seq 1 40); do
+    ID=$(swift /tmp/pelagic_wid.swift "Flashforge — ${titles[$i]}" 2>/dev/null | head -1)
+    [ -n "$ID" ] && break
+    sleep 1
+  done
+  if [ -n "$ID" ]; then sleep 2; screencapture -x -o -l "$ID" "$OUT/maquina_${pages[$i]}.png" && echo "ok maquina_${pages[$i]}"; fi
 done

@@ -379,16 +379,20 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     v->Add(m_who, 0, wxALL, 12);
 
     auto* top = new wxBoxSizer(wxHORIZONTAL);
-    m_login  = new wxButton(this, wxID_ANY, PT("Entrar…"));
-    m_logout = new wxButton(this, wxID_ANY, PT("Sair da conta"));
-    m_reload = new wxButton(this, wxID_ANY, PT("Atualizar lista"));
+    m_login  = new pelagic_ui::Button(this, PT("Entrar…"), pelagic_ui::Button::Primary);
+    m_logout = new pelagic_ui::Button(this, PT("Sair da conta"), pelagic_ui::Button::Secondary);
+    m_reload = new pelagic_ui::Button(this, PT("Atualizar lista"), pelagic_ui::Button::Secondary);
     for (auto* b : {m_login, m_logout, m_reload})
         top->Add(b, 0, wxRIGHT, 8);
     v->Add(top, 0, wxLEFT | wxRIGHT, 12);
 
-    auto* h = new wxStaticText(this, wxID_ANY, PT("Impressoras vinculadas à conta"));
-    h->SetForegroundColour(kMist);
-    v->Add(h, 0, wxTOP | wxLEFT, 14);
+    m_hint = new wxStaticText(this, wxID_ANY, PT("Entre com a sua conta Flashforge para controlar suas impressoras de qualquer lugar, sem precisar do código de acesso da rede local."));
+    m_hint->SetForegroundColour(kMist);
+    m_hint->Wrap(560);
+    v->Add(m_hint, 0, wxALL, 14);
+    m_hdr = new wxStaticText(this, wxID_ANY, PT("Impressoras vinculadas à conta"));
+    m_hdr->SetForegroundColour(kMist);
+    v->Add(m_hdr, 0, wxTOP | wxLEFT, 14);
     m_list = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(-1, 220), wxLC_REPORT | wxLC_SINGLE_SEL);
     m_list->SetBackgroundColour(kDeep);
     m_list->SetForegroundColour(kFoam);
@@ -399,8 +403,8 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     v->Add(m_list, 1, wxEXPAND | wxALL, 12);
 
     auto* bot = new wxBoxSizer(wxHORIZONTAL);
-    m_bind   = new wxButton(this, wxID_ANY, PT("Vincular a impressora conectada"));
-    m_unbind = new wxButton(this, wxID_ANY, PT("Desvincular selecionada"));
+    m_bind   = new pelagic_ui::Button(this, PT("Vincular a impressora conectada"));
+    m_unbind = new pelagic_ui::Button(this, PT("Desvincular selecionada"), pelagic_ui::Button::Danger);
     bot->Add(m_bind, 0, wxRIGHT, 8);
     bot->Add(m_unbind, 0);
     v->Add(bot, 0, wxLEFT | wxRIGHT, 12);
@@ -459,9 +463,13 @@ void PelagicAccountPanel::refresh()
     }
     m_login->Show(!in);
     m_logout->Show(in);
-    m_reload->Enable(in);
-    m_bind->Enable(in);
-    m_unbind->Enable(in);
+    m_reload->Show(in);
+    m_bind->Show(in);
+    m_unbind->Show(in);
+    m_hdr->Show(in);
+    m_list->Show(in);
+    m_hint->Show(!in);
+    Layout();
     m_list->DeleteAllItems();
     if (in) {
         for (const auto& d : acc.devices()) {

@@ -5,6 +5,9 @@
 #include <wx/dcclient.h>
 #include <wx/event.h>
 #include <algorithm>
+#include <cmath>
+#include <memory>
+#include <wx/spinctrl.h>
 
 namespace Slic3r { namespace GUI { namespace pelagic_ui {
 
@@ -298,6 +301,181 @@ wxPanel* make_card(wxWindow* parent)
         gc->DrawRoundedRectangle(0.5, 0.5, r.width - 1, r.height - 1, p->FromDIP(12));
     });
     return p;
+}
+
+
+// ------------------------------------------------------------------------------------------------ Slider
+Slider::Slider(wxWindow* parent, int value, int lo, int hi) : wxControl(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE), m_lo(lo), m_hi(hi), m_value(value)
+{
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    SetCursor(wxCursor(wxCURSOR_HAND));
+    Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+        wxAutoBufferedPaintDC dc(this);
+        wxWindow* p = GetParent();
+        dc.SetBackground(wxBrush(p ? p->GetBackgroundColour() : kAbyss));
+        dc.Clear();
+        std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+        if (!gc) return;
+        const wxRect r = GetClientRect();
+        const double pad = FromDIP(10), cy = r.height / 2.0, th = FromDIP(6);
+        const double w = r.width - 2 * pad;
+        const double t = m_hi > m_lo ? double(m_value - m_lo) / (m_hi - m_lo) : 0.0;
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        gc->SetBrush(wxBrush(kCardEdge));
+        gc->DrawRoundedRectangle(pad, cy - th / 2, w, th, th / 2);
+        gc->SetBrush(wxBrush(IsEnabled() ? kOcean : kTide));
+        gc->DrawRoundedRectangle(pad, cy - th / 2, w * t, th, th / 2);
+        const double rr = FromDIP(8);
+        gc->SetPen(wxPen(kAbyss, 2));
+        gc->SetBrush(wxBrush(IsEnabled() ? kCyan : kTide));
+        gc->DrawEllipse(pad + w * t - rr, cy - rr, 2 * rr, 2 * rr);
+    });
+    Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) { if (!IsEnabled()) return; m_drag = true; CaptureMouse(); set_from_x(e.GetX()); });
+    Bind(wxEVT_MOTION, [this](wxMouseEvent& e) { if (m_drag) set_from_x(e.GetX()); });
+    Bind(wxEVT_LEFT_UP, [this](wxMouseEvent&) { if (HasCapture()) ReleaseMouse(); m_drag = false; });
+    Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent&) { m_drag = false; });
+}
+
+void Slider::SetValue(int v)
+{
+    m_value = std::max(m_lo, std::min(m_hi, v));
+    Refresh();
+}
+
+void Slider::set_from_x(int x)
+{
+    const double pad = FromDIP(10), w = GetClientSize().x - 2 * pad;
+    const int v = m_lo + int(std::lround((x - pad) / std::max(1.0, w) * (m_hi - m_lo)));
+    const int old = m_value;
+    SetValue(v);
+    if (old != m_value) {
+        wxCommandEvent ev(wxEVT_SLIDER, GetId());
+        ev.SetEventObject(this);
+        ev.SetInt(m_value);
+        GetEventHandler()->ProcessEvent(ev);
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ Toggle
+Toggle::Toggle(wxWindow* parent, const wxString& label) : wxControl(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE)
+{
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    wxControl::SetLabel(label);
+    SetCursor(wxCursor(wxCURSOR_HAND));
+    Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+        wxAutoBufferedPaintDC dc(this);
+        wxWindow* p = GetParent();
+        dc.SetBackground(wxBrush(p ? p->GetBackgroundColour() : kAbyss));
+        dc.Clear();
+        std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+        if (!gc) return;
+        const wxRect r = GetClientRect();
+        const double w = FromDIP(36), h = FromDIP(20), y = (r.height - h) / 2.0;
+        gc->SetPen(wxPen(m_on ? kOcean : kCardEdge, 1));
+        gc->SetBrush(wxBrush(m_on ? kOcean : kCard));
+        gc->DrawRoundedRectangle(0.5, y, w, h, h / 2);
+        const double kr = h / 2 - FromDIP(3);
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        gc->SetBrush(wxBrush(m_on ? kFoam : kTide));
+        gc->DrawEllipse(m_on ? w - kr * 2 - FromDIP(3) : FromDIP(3), y + FromDIP(3), kr * 2, kr * 2);
+        dc.SetFont(GetFont());
+        dc.SetTextForeground(m_hover ? kFoam : kMist);
+        const wxSize t = dc.GetTextExtent(GetLabel());
+        dc.DrawText(GetLabel(), int(w) + FromDIP(10), (r.height - t.y) / 2);
+    });
+    Bind(wxEVT_ENTER_WINDOW, [this](wxMouseEvent&) { m_hover = true; Refresh(); });
+    Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent&) { m_hover = false; Refresh(); });
+    Bind(wxEVT_LEFT_UP, [this](wxMouseEvent&) {
+        if (!IsEnabled()) return;
+        m_on = !m_on;
+        Refresh();
+        wxCommandEvent ev(wxEVT_CHECKBOX, GetId());
+        ev.SetEventObject(this);
+        ev.SetInt(m_on ? 1 : 0);
+        GetEventHandler()->ProcessEvent(ev);
+    });
+}
+
+wxSize Toggle::DoGetBestSize() const
+{
+    wxClientDC dc(const_cast<Toggle*>(this));
+    dc.SetFont(GetFont());
+    const wxSize t = dc.GetTextExtent(GetLabel());
+    return wxSize(FromDIP(36 + 10) + t.x + FromDIP(8), std::max(t.y, FromDIP(20)) + FromDIP(8));
+}
+
+// ------------------------------------------------------------------------------------------------ Stepper
+Stepper::Stepper(wxWindow* parent, double lo, double hi, double val, double inc, int digits, const wxString& unit)
+    : wxControl(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE), m_lo(lo), m_hi(hi), m_value(val), m_inc(inc), m_digits(digits), m_unit(unit)
+{
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+        wxAutoBufferedPaintDC dc(this);
+        wxWindow* p = GetParent();
+        dc.SetBackground(wxBrush(p ? p->GetBackgroundColour() : kAbyss));
+        dc.Clear();
+        std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+        if (!gc) return;
+        const wxRect r = GetClientRect();
+        gc->SetPen(wxPen(kCardEdge, 1));
+        gc->SetBrush(wxBrush(kCard));
+        gc->DrawRoundedRectangle(0.5, 0.5, r.width - 1, r.height - 1, FromDIP(8));
+        const int bw = r.height;
+        dc.SetFont(font_of(this, 2, true));
+        for (int dir : {-1, 1}) {
+            const int x0 = dir < 0 ? 0 : r.width - bw;
+            if (m_hover == dir) {
+                gc->SetPen(*wxTRANSPARENT_PEN);
+                gc->SetBrush(wxBrush(kDeep));
+                gc->DrawRoundedRectangle(x0 + 2, 2, bw - 4, r.height - 4, FromDIP(6));
+            }
+            dc.SetTextForeground(IsEnabled() ? kCyan : kTide);
+            const wxString s = dir < 0 ? wxString(L"\u2212") : wxString("+");
+            const wxSize t = dc.GetTextExtent(s);
+            dc.DrawText(s, x0 + (bw - t.x) / 2, (r.height - t.y) / 2);
+        }
+        dc.SetFont(GetFont());
+        dc.SetTextForeground(kFoam);
+        const wxString txt = wxString::Format("%.*f", m_digits, m_value) + (m_unit.empty() ? wxString() : wxString(" ") + m_unit);
+        const wxSize t = dc.GetTextExtent(txt);
+        dc.DrawText(txt, (r.width - t.x) / 2, (r.height - t.y) / 2);
+    });
+    Bind(wxEVT_MOTION, [this](wxMouseEvent& e) {
+        const int h = e.GetX() < GetClientSize().y ? -1 : (e.GetX() > GetClientSize().x - GetClientSize().y ? 1 : 0);
+        if (h != m_hover) { m_hover = h; Refresh(); }
+    });
+    Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent&) { m_hover = 0; Refresh(); });
+    Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) {
+        if (!IsEnabled()) return;
+        const int bw = GetClientSize().y;
+        if (e.GetX() < bw) step(-1);
+        else if (e.GetX() > GetClientSize().x - bw) step(1);
+    });
+    Bind(wxEVT_MOUSEWHEEL, [this](wxMouseEvent& e) { if (IsEnabled() && e.GetWheelRotation() != 0) step(e.GetWheelRotation() > 0 ? 1 : -1); });
+}
+
+void Stepper::SetValue(double v)
+{
+    m_value = std::max(m_lo, std::min(m_hi, v));
+    Refresh();
+}
+
+void Stepper::SetRange(double lo, double hi)
+{
+    m_lo = lo;
+    m_hi = hi;
+    SetValue(m_value);
+}
+
+void Stepper::step(int dir)
+{
+    const double old = m_value;
+    SetValue(std::round((m_value + dir * m_inc) / m_inc) * m_inc);
+    if (old != m_value) {
+        wxCommandEvent ev(wxEVT_SPINCTRLDOUBLE, GetId());
+        ev.SetEventObject(this);
+        GetEventHandler()->ProcessEvent(ev);
+    }
 }
 
 }}} // namespace Slic3r::GUI::pelagic_ui

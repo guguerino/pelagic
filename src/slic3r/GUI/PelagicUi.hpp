@@ -21,6 +21,7 @@ public:
     Button(wxWindow* parent, const wxString& label, Kind kind = Secondary);
     bool Enable(bool enable = true) override;
     void SetLabel(const wxString& label) override;
+    void SetKind(Kind k) { m_kind = k; Refresh(); }
 
 protected:
     wxSize DoGetBestSize() const override;
@@ -76,6 +77,58 @@ private:
     int  hit(const wxPoint& p) const;
     std::vector<wxString> m_items;
     int m_sel{0}, m_hover{-1};
+};
+
+// Horizontal slider (emits wxEVT_SLIDER).
+class Slider : public wxControl
+{
+public:
+    Slider(wxWindow* parent, int value, int lo, int hi);
+    int  GetValue() const { return m_value; }
+    void SetValue(int v);
+
+protected:
+    wxSize DoGetBestSize() const override { return wxSize(FromDIP(260), FromDIP(28)); }
+
+private:
+    void set_from_x(int x);
+    int  m_lo, m_hi, m_value;
+    bool m_drag{false};
+};
+
+// Switch with a label (emits wxEVT_CHECKBOX).
+class Toggle : public wxControl
+{
+public:
+    Toggle(wxWindow* parent, const wxString& label);
+    bool GetValue() const { return m_on; }
+    void SetValue(bool v) { m_on = v; Refresh(); }
+
+protected:
+    wxSize DoGetBestSize() const override;
+
+private:
+    bool m_on{false}, m_hover{false};
+};
+
+// Numeric stepper: [-] value [+] (emits wxEVT_SPINCTRLDOUBLE).
+class Stepper : public wxControl
+{
+public:
+    Stepper(wxWindow* parent, double lo, double hi, double val, double inc, int digits = 0, const wxString& unit = wxEmptyString);
+    double GetValue() const { return m_value; }
+    void   SetValue(double v);
+    void   SetRange(double lo, double hi);
+
+protected:
+    wxSize DoGetBestSize() const override { return wxSize(FromDIP(148), FromDIP(34)); }
+
+private:
+    void   step(int dir);
+    double m_lo, m_hi, m_value, m_inc;
+    int    m_digits;
+    wxString m_unit;
+    int    m_hover{0}; // -1 minus, +1 plus
 };
 
 // Panel with a rounded border and the card background; children should use kCard as background.

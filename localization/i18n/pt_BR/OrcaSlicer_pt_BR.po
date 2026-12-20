@@ -2288,7 +2288,7 @@ msgid "new or open project file is not allowed during the slicing process!"
 msgstr "criar ou abrir um arquivo de projeto novo não é permitido durante o processo de fatiamento!"
 
 msgid "Open Project"
-msgstr "Abrir Projeto"
+msgstr "Abrir projeto"
 
 msgid "The version of Orca Slicer is too low and needs to be updated to the latest version before it can be used normally."
 msgstr "Esta versão do OrcaSlicer é muito antiga e precisa ser atualizada para a versão mais recente antes de poder ser usada normalmente."
@@ -7035,7 +7035,7 @@ msgid "Print plate"
 msgstr "Imprimir placa"
 
 msgid "Export plate sliced file"
-msgstr "Exportar arquivo de placa fatiada"
+msgstr "Exportar G-code da placa"
 
 msgid "Export all sliced file"
 msgstr "Exportar todos os arquivos fatiados"
@@ -7057,7 +7057,7 @@ msgid "Send to Multi-device"
 msgstr "Enviar para multi-dispositivo"
 
 msgid "Slice plate"
-msgstr "Fatiar Placa"
+msgstr "Fatiar"
 
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de Teclado"
@@ -12054,7 +12054,7 @@ msgid "Sending failed, please try again!"
 msgstr "Falha no envio, tente novamente!"
 
 msgid "Slice complete"
-msgstr "Fatiamento completado"
+msgstr "Fatiamento concluído"
 
 msgid "View all Daily tips"
 msgstr "Ver todas as dicas diárias"
@@ -34973,10 +34973,10 @@ msgid "Please set up your printer connection to view the device."
 msgstr "Configure a conexão da sua impressora para visualizar o dispositivo."
 
 msgid "No model information"
-msgstr "Sem informação do modelo"
+msgstr "Nenhum detalhe do projeto ainda"
 
 msgid "Edit Project Info"
-msgstr "Editar Info do Projeto"
+msgstr "Editar detalhes"
 
 msgid "Model Information"
 msgstr "Informações do Modelo"
@@ -35480,10 +35480,10 @@ msgid "Bambu Network plug-in not detected. Click <a>here</a> to install it."
 msgstr "Bambu Network plug-in não detectado. Clique <a>aqui</a> para instalar isto."
 
 msgid "Create new project"
-msgstr "Criar Novo Projeto"
+msgstr "Comece do zero"
 
 msgid "Recently opened"
-msgstr "Aberto Recentemente"
+msgstr "Abertos recentemente"
 
 # AI Translated
 msgid "Forward"

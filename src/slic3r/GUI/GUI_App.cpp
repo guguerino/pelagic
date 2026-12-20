@@ -3851,7 +3851,7 @@ bool GUI_App::on_init_inner()
             const int base = start + 6 * gap;
             wxCallLater(base - 2000, [this] { PelagicMachineFrame::show_or_raise(mainframe, false); });
             for (int pg = 0; pg < 6; ++pg)
-                wxCallLater(base + pg * 7000, [pg] { PelagicMachineFrame::tour_select(pg); });
+                wxCallLater(base + pg * 12000, [pg] { PelagicMachineFrame::tour_select(pg); });
         }
     }
 

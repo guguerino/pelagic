@@ -1161,3 +1161,6 @@ body.cloud-mode #LeftBoard
 }
 .EmptyRecentTitle { font-size: 16px; font-weight: 600; color: #F2FFFD; margin-bottom: 6px; }
 .EmptyRecentText  { font-size: 13px; line-height: 1.5; color: #8FB8BC; }
+
+/*---- Pelagic: the upstream cloud account row is not used ----*/
+#OrcaAccount { display: none !important; }

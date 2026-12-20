@@ -1,4 +1,5 @@
 #include "PelagicMachineFrame.hpp"
+#include <wx/toplevel.h>
 #include "PelagicCamera.hpp"
 #include "PelagicUi.hpp"
 
@@ -139,11 +140,9 @@ wxStaticText* heading(wxWindow* p, const wxString& text)
     return t;
 }
 
-wxSpinCtrlDouble* spin(wxWindow* p, double lo, double hi, double val, double inc, int digits = 0)
+ui::Stepper* spin(wxWindow* p, double lo, double hi, double val, double inc, int digits = 0, const wxString& unit = wxEmptyString)
 {
-    auto* s = new wxSpinCtrlDouble(p, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(90, -1), wxSP_ARROW_KEYS, lo, hi, val, inc);
-    s->SetDigits(digits);
-    return s;
+    return new ui::Stepper(p, lo, hi, val, inc, digits, unit);
 }
 
 // Demonstration data (PELAGIC_DEMO=1): lets the panel be shown and reviewed without a printer or an account.
@@ -208,11 +207,21 @@ void PelagicMachineFrame::tour_select(int page)
         (*g_frame)->m_view->show_page(page);
 }
 
+static void title_for_page(wxWindow* w, int index)
+{
+    static const char* names[] = {"Visão geral", "Temperaturas", "Movimento", "Filamentos", "Arquivos", "Conta"};
+    if (index < 0 || index > 5) return;
+    if (auto* top = wxGetTopLevelParent(w))
+        if (auto* f = dynamic_cast<wxTopLevelWindow*>(top))
+            f->SetTitle(wxString::FromUTF8("Pelagic — Máquina Flashforge — ") + wxString::FromUTF8(names[index]));
+}
+
 void PelagicMachineView::show_page(int index)
 {
     if (!m_nav || !m_book) return;
     m_nav->Select(index, false);
     m_book->ChangeSelection(index);
+    title_for_page(this, index);
 }
 
 void PelagicMachineView::show_account_tab()
@@ -281,6 +290,7 @@ void PelagicMachineView::build_ui()
     body->Add(m_book, 1, wxEXPAND);
     m_nav->Bind(wxEVT_LISTBOX, [this](wxCommandEvent& e) {
         m_book->ChangeSelection(e.GetInt());
+        title_for_page(this, e.GetInt());
         if (auto* c = wxGetApp().app_config)
             c->set("pelagic_machine_page", std::to_string(e.GetInt()));
         if (e.GetInt() == 4 && m_files && m_files->GetItemCount() == 0)
@@ -439,11 +449,11 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     v->Add(heading(p, PT("Temperaturas")), 0, wxALL, 10);
 
     auto* g = new wxFlexGridSizer(4, 8, 14);
-    auto  row = [&](const wxString& name, wxStaticText*& now, wxSpinCtrlDouble*& set, double max, std::function<int(FlashforgePrinterAgent&, double)> apply) {
+    auto  row = [&](const wxString& name, wxStaticText*& now, ui::Stepper*& set, double max, std::function<int(FlashforgePrinterAgent&, double)> apply) {
         g->Add(new wxStaticText(p, wxID_ANY, name), 0, wxALIGN_CENTER_VERTICAL);
         now = new wxStaticText(p, wxID_ANY, PT("—"));
         g->Add(now, 0, wxALIGN_CENTER_VERTICAL);
-        set = spin(p, 0, max, 0, 5);
+        set = spin(p, 0, max, 0, 5, 0, wxString::FromUTF8("°C"));
         g->Add(set, 0);
         auto* b = new ui::Button(p, PT("Aplicar"));
         auto* s = set;
@@ -472,9 +482,9 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     v->Add(heading(p, PT("Ajustes durante a impressão")), 0, wxALL, 10);
     auto* a = new wxFlexGridSizer(3, 8, 14);
-    auto  slider = [&](const wxString& name, wxSlider*& s, int lo, int hi, int val) {
+    auto  slider = [&](const wxString& name, ui::Slider*& s, int lo, int hi, int val) {
         a->Add(new wxStaticText(p, wxID_ANY, name), 0, wxALIGN_CENTER_VERTICAL);
-        s = new wxSlider(p, wxID_ANY, val, lo, hi, wxDefaultPosition, wxSize(260, -1));
+        s = new ui::Slider(p, val, lo, hi);
         a->Add(s, 1, wxEXPAND);
         auto* lbl = new wxStaticText(p, wxID_ANY, wxString::Format("%d%%", val), wxDefaultPosition, wxSize(48, -1));
         a->Add(lbl, 0, wxALIGN_CENTER_VERTICAL);
@@ -485,7 +495,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     slider(PT("Ventoinha auxiliar"), m_fan_aux, 0, 100, 0);
     slider(PT("Ventoinha da câmara"), m_fan_chamber, 0, 100, 0);
     a->Add(new wxStaticText(p, wxID_ANY, PT("Compensação Z (mm)")), 0, wxALIGN_CENTER_VERTICAL);
-    m_z_off = spin(p, -2.0, 2.0, 0.0, 0.01, 2);
+    m_z_off = spin(p, -2.0, 2.0, 0.0, 0.01, 2, "mm");
     a->Add(m_z_off, 0);
     a->AddSpacer(1);
     v->Add(a, 0, wxLEFT | wxRIGHT, 14);
@@ -500,8 +510,8 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     v->Add(heading(p, PT("Acessórios")), 0, wxALL, 10);
     auto* acc = new wxGridSizer(2, 4, 8, 8);
-    auto  chk = [&](const wxString& name, wxCheckBox*& c, std::function<int(FlashforgePrinterAgent&, bool)> fn) {
-        c = new wxCheckBox(p, wxID_ANY, name);
+    auto  chk = [&](const wxString& name, ui::Toggle*& c, std::function<int(FlashforgePrinterAgent&, bool)> fn) {
+        c = new ui::Toggle(p, name);
         auto* cc = c;
         c->Bind(wxEVT_CHECKBOX, [this, name, cc, fn](wxCommandEvent&) {
             if (m_updating_controls)
@@ -531,11 +541,20 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
     auto* v = new wxBoxSizer(wxVERTICAL);
     v->Add(heading(p, PT("Movimento dos eixos")), 0, wxALL, 10);
     auto* top = new wxBoxSizer(wxHORIZONTAL);
-    top->Add(new wxStaticText(p, wxID_ANY, PT("Passo (mm)")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-    m_step = new wxComboBox(p, wxID_ANY, "10", wxDefaultPosition, wxSize(90, -1));
-    for (auto* s : {"0.1", "1", "10", "50"})
-        m_step->Append(s);
-    top->Add(m_step, 0, wxRIGHT, 14);
+    top->Add(new wxStaticText(p, wxID_ANY, PT("Passo (mm)")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
+    for (const char* sv : {"0.1", "1", "10", "50"}) {
+        auto* chip = new ui::Button(p, sv, std::string(sv) == "10" ? ui::Button::Primary : ui::Button::Ghost);
+        const double val = std::atof(sv);
+        chip->Bind(wxEVT_BUTTON, [this, chip, val](wxCommandEvent&) {
+            m_step_mm = val;
+            for (auto* c : m_step_chips)
+                c->SetKind(c == chip ? ui::Button::Primary : ui::Button::Ghost);
+            set_note(wxString::Format(PT("Passo: %g mm"), val));
+        });
+        m_step_chips.push_back(chip);
+        top->Add(chip, 0, wxRIGHT, 6);
+    }
+    top->AddSpacer(10);
     auto* home = new ui::Button(p, PT("Home (todos os eixos)"));
     home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Home"), [](auto& a) { return a.home_all(); }); });
     top->Add(home, 0);
@@ -545,12 +564,12 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
     auto  move = [&](const wxString& label, const char* axis, int sign) {
         auto* b = new ui::Button(p, label);
         b->Bind(wxEVT_BUTTON, [this, label, axis, sign](wxCommandEvent&) {
-            double step = 10;
-            m_step->GetValue().ToDouble(&step);
+            const double step = m_step_mm;
             const std::string ax = axis;
             run(label, [ax, sign, step](auto& a) { return a.move_axis(ax, sign * step); });
         });
         g->Add(b, 0, wxEXPAND);
+        m_motion_btns.push_back(b);
     };
     move(PT("X −"), "x", -1);
     move("X +", "x", +1);
@@ -561,7 +580,7 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
     g->AddSpacer(1);
     g->AddSpacer(1);
     v->Add(g, 0, wxLEFT | wxRIGHT, 14);
-    auto* note = new wxStaticText(p, wxID_ANY, PT("O sentido de Z ainda não foi validado em todos os modelos: teste com passo pequeno."));
+    auto* note = new wxStaticText(p, wxID_ANY, PT("Os botões de movimento ficam desativados durante a impressão."));
     note->SetForegroundColour(kTide);
     v->Add(note, 0, wxALL, 14);
 
@@ -577,6 +596,8 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
     rt->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { const double l = m_extrude_len->GetValue(); run(PT("Retrair"), [l](auto& a) { return a.extrude(-l); }); });
     e->Add(ex, 0, wxRIGHT, 8);
     e->Add(rt, 0);
+    m_motion_btns.push_back(ex);
+    m_motion_btns.push_back(rt);
     v->Add(e, 0, wxLEFT | wxRIGHT, 14);
     p->SetSizer(v);
     return p;
@@ -620,16 +641,18 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     auto* v = new wxBoxSizer(wxVERTICAL);
     v->Add(heading(p, PT("Arquivos na impressora")), 0, wxALL, 10);
     m_files = new wxListCtrl(p, wxID_ANY, wxDefaultPosition, wxSize(-1, 260), wxLC_REPORT | wxLC_SINGLE_SEL);
+    m_files->SetBackgroundColour(ui::kCard);
+    m_files->SetForegroundColour(kFoam);
     m_files->AppendColumn(PT("Nome"), wxLIST_FORMAT_LEFT, 380);
     m_files->AppendColumn(PT("Tempo"), wxLIST_FORMAT_LEFT, 90);
     m_files->AppendColumn(PT("Peso (g)"), wxLIST_FORMAT_LEFT, 80);
     m_files->AppendColumn(PT("IFS"), wxLIST_FORMAT_LEFT, 60);
     v->Add(m_files, 1, wxEXPAND | wxLEFT | wxRIGHT, 14);
     auto* opts = new wxBoxSizer(wxHORIZONTAL);
-    m_opt_level     = new wxCheckBox(p, wxID_ANY, PT("Nivelar antes"));
-    m_opt_flow      = new wxCheckBox(p, wxID_ANY, PT("Calibrar fluxo"));
-    m_opt_first     = new wxCheckBox(p, wxID_ANY, PT("Inspecionar 1ª camada"));
-    m_opt_timelapse = new wxCheckBox(p, wxID_ANY, "Time-lapse");
+    m_opt_level     = new ui::Toggle(p, PT("Nivelar antes"));
+    m_opt_flow      = new ui::Toggle(p, PT("Calibrar fluxo"));
+    m_opt_first     = new ui::Toggle(p, PT("Inspecionar 1ª camada"));
+    m_opt_timelapse = new ui::Toggle(p, "Time-lapse");
     m_opt_level->SetValue(true);
     for (auto* c : {m_opt_level, m_opt_flow, m_opt_first, m_opt_timelapse})
         opts->Add(c, 0, wxRIGHT, 14);
@@ -740,7 +763,11 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     m_ambient->SetLabel(wxString::Format(PT("Porta: %s   •   TVOC %.2f   •   espaço livre %.1f GB   •   horas impressas %.1f h   •   auto-desligar: %s"),
                                          s.door_open ? PT("aberta") : PT("fechada"), s.tvoc, s.disk_free_gb, s.total_print_minutes / 60.0,
                                          s.auto_shutdown ? PT("ligado") : PT("desligado")));
-    m_nozzle_set->Enable(true);
+    if (s.nozzle_target != m_seen_nozzle_t) { m_seen_nozzle_t = s.nozzle_target; m_nozzle_set->SetValue(s.nozzle_target); }
+    if (s.bed_target != m_seen_bed_t) { m_seen_bed_t = s.bed_target; m_bed_set->SetValue(s.bed_target); }
+    if (s.chamber_target != m_seen_chamber_t) { m_seen_chamber_t = s.chamber_target; m_chamber_set->SetValue(temp_ok(s.chamber) ? s.chamber_target : 0); }
+    for (auto* b : m_motion_btns)
+        b->Enable(!printing);
     refresh_slots(s);
 }
 
@@ -764,14 +791,17 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
             auto* sw  = new wxPanel(m_slots_panel, wxID_ANY, wxDefaultPosition, wxSize(26, 26));
             sw->SetBackgroundColour(sl.has ? parse_color(sl.color) : kDeep);
             row->Add(sw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
-            wxString label = wxString::Format(PT("Slot %d  •  %s  •  %s"), sl.id,
-                                              wxString::FromUTF8(sl.material.empty() ? std::string("—") : sl.material),
-                                              sl.has ? PT("com filamento") : PT("vazio"));
-            if (sl.id == s.station_current)
-                label += PT("  •  em uso");
-            auto* t = new wxStaticText(m_slots_panel, wxID_ANY, label);
+            auto* colv = new wxBoxSizer(wxVERTICAL);
+            auto* t = new wxStaticText(m_slots_panel, wxID_ANY,
+                                       wxString::Format(PT("Slot %d  %s"), sl.id, wxString::FromUTF8(sl.has && !sl.material.empty() ? sl.material : std::string())));
             t->SetForegroundColour(kFoam);
-            row->Add(t, 1, wxALIGN_CENTER_VERTICAL);
+            t->SetFont(ui::font_of(t, 1, true));
+            const bool in_use = sl.id == s.station_current;
+            auto* st = new wxStaticText(m_slots_panel, wxID_ANY, in_use ? PT("● em uso") : (sl.has ? PT("com filamento") : PT("vazio")));
+            st->SetForegroundColour(in_use ? kCyan : (sl.has ? kMist : kTide));
+            colv->Add(t, 0);
+            colv->Add(st, 0);
+            row->Add(colv, 1, wxALIGN_CENTER_VERTICAL);
             auto* l = new ui::Button(m_slots_panel, PT("Carregar"));
             auto* u = new ui::Button(m_slots_panel, PT("Descarregar"));
             auto* e = new ui::Button(m_slots_panel, PT("Editar…"));
@@ -788,8 +818,7 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
         m_slots_panel->Layout();
         m_slots_panel->GetParent()->Layout();
     }
-    m_indep_label->SetLabel(wxString::Format(PT("%s  •  %s"), wxString::FromUTF8(s.indep_material.empty() ? std::string("—") : s.indep_material),
-                                             wxString::FromUTF8(s.indep_color)));
+    m_indep_label->SetLabel(wxString::FromUTF8(s.indep_material.empty() ? std::string("—") : s.indep_material));
 }
 
 void PelagicMachineView::edit_slot(int slot_id, const wxString& material, const wxString& color)

@@ -15,6 +15,10 @@ ditto "$SRC" "$DST"
 xattr -dr com.apple.quarantine "$DST" 2>/dev/null || true
 # o catalogo de traducao e carregado como "Pelagic" (SLIC3R_APP_KEY); os .mo vem nomeados OrcaSlicer.mo
 for d in "$DST"/Contents/Resources/i18n/*/; do [ -f "$d/OrcaSlicer.mo" ] && cp "$d/OrcaSlicer.mo" "$d/Pelagic.mo"; done
+# pt_BR: recompila a partir do .po do repositorio (traducoes ajustadas do Pelagic)
+if command -v msgfmt >/dev/null && [ -f "$ROOT/localization/i18n/pt_BR/OrcaSlicer_pt_BR.po" ]; then
+  msgfmt -o "$DST/Contents/Resources/i18n/pt_BR/Pelagic.mo" "$ROOT/localization/i18n/pt_BR/OrcaSlicer_pt_BR.po" 2>/dev/null || true
+fi
 # Assinatura estavel (pelagic/scripts/setup-signing.sh): mantem o "Permitir sempre" do Chaveiro entre instalacoes.
 if security find-identity -p codesigning 2>/dev/null | grep -q "Pelagic Local Signing"; then
   codesign --force --deep --sign "Pelagic Local Signing" "$DST" >/dev/null 2>&1 \

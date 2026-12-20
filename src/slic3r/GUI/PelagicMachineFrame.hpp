@@ -5,6 +5,7 @@
 // control the official plugin exposes is reachable (the stock Device tab only knows the Bambu-shaped subset).
 
 #include <wx/frame.h>
+#include "PelagicUi.hpp"
 #include <wx/panel.h>
 #include <wx/timer.h>
 #include <memory>
@@ -13,12 +14,9 @@
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 
 class wxButton;
-class wxCheckBox;
 class wxGauge;
 class wxListCtrl;
 class wxSimplebook;
-class wxSlider;
-class wxSpinCtrlDouble;
 class wxStaticText;
 class wxTextCtrl;
 class wxComboBox;
@@ -73,16 +71,18 @@ private:
 
     // temperatures
     wxStaticText *m_nozzle_now{}, *m_bed_now{}, *m_chamber_now{};
-    wxSpinCtrlDouble *m_nozzle_set{}, *m_bed_set{}, *m_chamber_set{};
+    pelagic_ui::Stepper *m_nozzle_set{}, *m_bed_set{}, *m_chamber_set{};
     // print adjust
-    wxSpinCtrlDouble* m_z_off{};
-    wxSlider *m_speed{}, *m_fan_cool{}, *m_fan_aux{}, *m_fan_chamber{};
+    pelagic_ui::Stepper* m_z_off{};
+    pelagic_ui::Slider *m_speed{}, *m_fan_cool{}, *m_fan_aux{}, *m_fan_chamber{};
     // accessories
-    wxCheckBox *m_light{}, *m_fan_int{}, *m_fan_ext{}, *m_fan_clear{};
+    pelagic_ui::Toggle *m_light{}, *m_fan_int{}, *m_fan_ext{}, *m_fan_clear{};
     wxStaticText* m_ambient{};
     // motion
-    wxComboBox*       m_step{};
-    wxSpinCtrlDouble* m_extrude_len{};
+    double            m_step_mm{10};
+    std::vector<pelagic_ui::Button*> m_step_chips, m_motion_btns;
+    double            m_seen_nozzle_t{-999}, m_seen_bed_t{-999}, m_seen_chamber_t{-999};
+    pelagic_ui::Stepper* m_extrude_len{};
 
     // material station
     wxPanel*      m_slots_panel{};
@@ -93,7 +93,7 @@ private:
     // files
     wxListCtrl*                   m_files{};
     std::vector<FlashforgeFileInfo> m_file_infos;
-    wxCheckBox *m_opt_level{}, *m_opt_flow{}, *m_opt_first{}, *m_opt_timelapse{};
+    pelagic_ui::Toggle *m_opt_level{}, *m_opt_flow{}, *m_opt_first{}, *m_opt_timelapse{};
 
     bool m_updating_controls{false};
 };

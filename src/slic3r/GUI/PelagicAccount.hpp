@@ -5,6 +5,7 @@
 // The credentials are typed by the user and handed straight to the official plugin; see FlashforgeAccount.
 
 #include <wx/panel.h>
+#include "PelagicUi.hpp"
 
 class wxButton;
 class wxListCtrl;
@@ -36,7 +37,9 @@ private:
     wxStaticText* m_who{};
     wxStaticText* m_note{};
     wxListCtrl*   m_list{};
-    wxButton *m_login{}, *m_logout{}, *m_reload{}, *m_bind{}, *m_unbind{};
+    pelagic_ui::Button *m_login{}, *m_logout{}, *m_reload{}, *m_bind{}, *m_unbind{};
+    wxStaticText*       m_hdr{};
+    wxStaticText*       m_hint{};
 };
 
 }} // namespace Slic3r::GUI
