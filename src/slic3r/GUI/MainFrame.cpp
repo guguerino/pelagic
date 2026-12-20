@@ -156,6 +156,7 @@
 #include "slic3r/GUI/Widgets/SideButton.hpp"
 #include "slic3r/plugin/host/PluginPages.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
+#include "slic3r/GUI/PelagicMachineFrame.hpp"
 #include <wx/defs.h>
 #include <cassert>
 #include <wx/display.h>
@@ -2916,6 +2917,12 @@ wxMenu* MainFrame::generate_help_menu()
         [](wxCommandEvent&) { wxGetApp().keyboard_shortcuts(ShortcutContext::Global); });
     // Show Beginner's Tutorial
     append_menu_item(helpMenu, wxID_ANY, _L("Setup Wizard"), _L("Setup Wizard"), [](wxCommandEvent &) {wxGetApp().ShowUserGuide();});
+
+    helpMenu->AppendSeparator();
+
+    // Pelagic: full Flashforge machine control panel
+    append_menu_item(helpMenu, wxID_ANY, wxString::FromUTF8("Painel da máquina Flashforge…"), wxString::FromUTF8("Controle completo da impressora Flashforge"),
+        [this](wxCommandEvent&) { PelagicMachineFrame::show_or_raise(this); });
 
     helpMenu->AppendSeparator();
 

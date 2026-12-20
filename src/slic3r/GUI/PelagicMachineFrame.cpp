@@ -1,0 +1,703 @@
+#include "PelagicMachineFrame.hpp"
+
+#include "GUI_App.hpp"
+#include "MainFrame.hpp"
+#include "slic3r/Utils/NetworkAgent.hpp"
+
+#include <wx/app.h>
+#include <wx/button.h>
+#include <wx/checkbox.h>
+#include <wx/colordlg.h>
+#include <wx/combobox.h>
+#include <wx/dialog.h>
+#include <wx/gauge.h>
+#include <wx/image.h>
+#include <wx/listctrl.h>
+#include <wx/msgdlg.h>
+#include <wx/notebook.h>
+#include <wx/panel.h>
+#include <wx/scrolwin.h>
+#include <wx/sizer.h>
+#include <wx/slider.h>
+#include <wx/spinctrl.h>
+#include <wx/statbmp.h>
+#include <wx/stattext.h>
+#include <wx/statline.h>
+#include <wx/sstream.h>
+#include <wx/weakref.h>
+#include <wx/wfstream.h>
+#include <wx/mstream.h>
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+
+namespace Slic3r { namespace GUI {
+
+namespace {
+
+// Pelagic palette (pelagic/branding/BRAND.md)
+const wxColour kAbyss(0x04, 0x14, 0x1D), kDeep(0x0B, 0x3B, 0x4D), kCyan(0x5B, 0xE6, 0xD6), kOcean(0x0F, 0x9B, 0xB0),
+    kFoam(0xF2, 0xFF, 0xFD), kMist(0x9F, 0xD9, 0xD3), kTide(0x5F, 0x8F, 0x96);
+
+wxString PT(const char* utf8) { return wxString::FromUTF8(utf8); }
+
+wxString state_text(const std::string& s)
+{
+    if (s == "ready") return PT("Pronta");
+    if (s == "busy") return PT("Ocupada");
+    if (s == "calibrate_doing") return PT("Calibrando");
+    if (s == "error") return PT("Erro");
+    if (s == "heating") return PT("Aquecendo");
+    if (s == "printing") return PT("Imprimindo");
+    if (s == "pausing") return PT("Pausando");
+    if (s == "pause") return PT("Pausada");
+    if (s == "canceling") return PT("Cancelando");
+    if (s == "cancel") return PT("Cancelada");
+    if (s == "completed") return PT("Concluída");
+    return s.empty() ? PT("—") : wxString::FromUTF8(s);
+}
+
+wxString hms(double seconds)
+{
+    const long t = std::lround(std::max(0.0, seconds));
+    return wxString::Format("%ld:%02ld:%02ld", t / 3600, (t / 60) % 60, t % 60);
+}
+
+wxColour parse_color(const std::string& c)
+{
+    wxColour col;
+    if (!c.empty() && col.Set(wxString::FromUTF8(c)))
+        return col;
+    return wxColour(90, 100, 105);
+}
+
+std::string to_hex(const wxColour& c) { return std::string(c.GetAsString(wxC2S_HTML_SYNTAX).ToUTF8().data()); }
+
+const char* const kMaterials[] = {"PLA", "PLA-CF", "PLA Silk", "PETG", "PETG-CF", "ABS", "ASA", "TPU", "PA", "PA-CF", "PC", "PVA", "HIPS", "PET-CF"};
+
+// Material + colour editor used by the station slots and the independent spool.
+bool edit_material_dialog(wxWindow* parent, const wxString& title, wxString& material, wxString& color_hex)
+{
+    wxDialog dlg(parent, wxID_ANY, title);
+    auto*    v   = new wxBoxSizer(wxVERTICAL);
+    auto*    row = new wxBoxSizer(wxHORIZONTAL);
+    auto*    mat = new wxComboBox(&dlg, wxID_ANY, material, wxDefaultPosition, wxSize(160, -1));
+    for (auto* m : kMaterials)
+        mat->Append(m);
+    wxColour col = parse_color(std::string(color_hex.ToUTF8().data()));
+    auto*    sw  = new wxButton(&dlg, wxID_ANY, PT("Cor…"));
+    sw->SetBackgroundColour(col);
+    sw->Bind(wxEVT_BUTTON, [&](wxCommandEvent&) {
+        wxColourData cd;
+        cd.SetColour(col);
+        wxColourDialog cdlg(&dlg, &cd);
+        if (cdlg.ShowModal() == wxID_OK) {
+            col = cdlg.GetColourData().GetColour();
+            sw->SetBackgroundColour(col);
+            sw->Refresh();
+        }
+    });
+    row->Add(new wxStaticText(&dlg, wxID_ANY, PT("Material")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    row->Add(mat, 1, wxRIGHT, 12);
+    row->Add(sw, 0);
+    v->Add(row, 0, wxALL | wxEXPAND, 14);
+    v->Add(dlg.CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxALL | wxALIGN_RIGHT, 10);
+    dlg.SetSizerAndFit(v);
+    if (dlg.ShowModal() != wxID_OK)
+        return false;
+    material  = mat->GetValue();
+    color_hex = wxString::FromUTF8(to_hex(col));
+    return true;
+}
+
+wxStaticText* heading(wxWindow* p, const wxString& text)
+{
+    auto* t = new wxStaticText(p, wxID_ANY, text);
+    auto  f = t->GetFont();
+    f.SetWeight(wxFONTWEIGHT_BOLD);
+    f.SetPointSize(f.GetPointSize() + 2);
+    t->SetFont(f);
+    t->SetForegroundColour(kOcean);
+    return t;
+}
+
+wxSpinCtrlDouble* spin(wxWindow* p, double lo, double hi, double val, double inc, int digits = 0)
+{
+    auto* s = new wxSpinCtrlDouble(p, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(90, -1), wxSP_ARROW_KEYS, lo, hi, val, inc);
+    s->SetDigits(digits);
+    return s;
+}
+
+wxWeakRef<PelagicMachineFrame>* g_frame = nullptr;
+
+} // namespace
+
+// ---------------------------------------------------------------------------------------------
+void PelagicMachineFrame::show_or_raise(wxWindow* parent)
+{
+    if (g_frame && *g_frame) {
+        (*g_frame)->Show();
+        (*g_frame)->Raise();
+        return;
+    }
+    auto* f = new PelagicMachineFrame(parent);
+    delete g_frame;
+    g_frame = new wxWeakRef<PelagicMachineFrame>(f);
+    f->Show();
+}
+
+PelagicMachineFrame::PelagicMachineFrame(wxWindow* parent)
+    : wxFrame(parent, wxID_ANY, PT("Pelagic — Máquina Flashforge"), wxDefaultPosition, wxSize(860, 760),
+              wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT),
+      m_timer(this)
+{
+    build_ui();
+    Bind(wxEVT_TIMER, &PelagicMachineFrame::on_timer, this);
+    m_timer.Start(1000);
+    Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent&) {
+        m_timer.Stop();
+        Destroy();
+    });
+    CentreOnParent();
+}
+
+PelagicMachineFrame::~PelagicMachineFrame() { m_timer.Stop(); }
+
+std::shared_ptr<FlashforgePrinterAgent> PelagicMachineFrame::agent() const
+{
+    auto* na = wxGetApp().getAgent();
+    if (!na)
+        return nullptr;
+    return std::dynamic_pointer_cast<FlashforgePrinterAgent>(na->get_printer_agent());
+}
+
+void PelagicMachineFrame::build_ui()
+{
+    SetBackgroundColour(kAbyss);
+    auto* root = new wxBoxSizer(wxVERTICAL);
+
+    // Header
+    auto* head = new wxPanel(this);
+    head->SetBackgroundColour(kDeep);
+    auto* hs = new wxBoxSizer(wxHORIZONTAL);
+    auto* ht = new wxBoxSizer(wxVERTICAL);
+    m_title  = new wxStaticText(head, wxID_ANY, PT("Nenhuma impressora Flashforge conectada"));
+    auto f   = m_title->GetFont();
+    f.SetPointSize(f.GetPointSize() + 5);
+    f.SetWeight(wxFONTWEIGHT_BOLD);
+    m_title->SetFont(f);
+    m_title->SetForegroundColour(kFoam);
+    m_sub = new wxStaticText(head, wxID_ANY, wxEmptyString);
+    m_sub->SetForegroundColour(kMist);
+    ht->Add(m_title, 0, wxBOTTOM, 2);
+    ht->Add(m_sub, 0);
+    m_state = new wxStaticText(head, wxID_ANY, wxEmptyString);
+    auto sf = m_state->GetFont();
+    sf.SetPointSize(sf.GetPointSize() + 4);
+    sf.SetWeight(wxFONTWEIGHT_BOLD);
+    m_state->SetFont(sf);
+    m_state->SetForegroundColour(kCyan);
+    hs->Add(ht, 1, wxALL | wxALIGN_CENTER_VERTICAL, 14);
+    hs->Add(m_state, 0, wxALL | wxALIGN_CENTER_VERTICAL, 14);
+    head->SetSizer(hs);
+    root->Add(head, 0, wxEXPAND);
+
+    auto* nb = new wxNotebook(this, wxID_ANY);
+    nb->SetBackgroundColour(kAbyss);
+    nb->AddPage(build_status_page(nb), PT("Status"));
+    nb->AddPage(build_temps_page(nb), PT("Temperaturas e ajustes"));
+    nb->AddPage(build_motion_page(nb), PT("Movimento"));
+    nb->AddPage(build_material_page(nb), PT("Filamentos (IFS)"));
+    nb->AddPage(build_files_page(nb), PT("Arquivos"));
+    root->Add(nb, 1, wxEXPAND | wxALL, 6);
+
+    m_note = new wxStaticText(this, wxID_ANY, wxEmptyString);
+    m_note->SetForegroundColour(kMist);
+    root->Add(m_note, 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
+    SetSizer(root);
+}
+
+static void style_page(wxPanel* p)
+{
+    p->SetBackgroundColour(kAbyss);
+    p->SetForegroundColour(kFoam);
+}
+
+wxPanel* PelagicMachineFrame::build_status_page(wxWindow* parent)
+{
+    auto* p = new wxPanel(parent);
+    style_page(p);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+
+    v->Add(heading(p, PT("Trabalho atual")), 0, wxALL, 10);
+    m_job = new wxStaticText(p, wxID_ANY, PT("—"));
+    v->Add(m_job, 0, wxLEFT | wxRIGHT, 14);
+    m_progress = new wxGauge(p, wxID_ANY, 100, wxDefaultPosition, wxSize(-1, 18));
+    v->Add(m_progress, 0, wxEXPAND | wxALL, 14);
+    m_times  = new wxStaticText(p, wxID_ANY, wxEmptyString);
+    m_layers = new wxStaticText(p, wxID_ANY, wxEmptyString);
+    v->Add(m_times, 0, wxLEFT | wxRIGHT, 14);
+    v->Add(m_layers, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
+
+    auto* row = new wxBoxSizer(wxHORIZONTAL);
+    m_pause  = new wxButton(p, wxID_ANY, PT("Pausar"));
+    m_resume = new wxButton(p, wxID_ANY, PT("Continuar"));
+    m_cancel = new wxButton(p, wxID_ANY, PT("Cancelar impressão"));
+    m_pause->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Pausar"), [](auto& a) { return a.job_action("pause"); }); });
+    m_resume->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Continuar"), [](auto& a) { return a.job_action("continue"); }); });
+    m_cancel->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        if (wxMessageBox(PT("Cancelar a impressão em andamento? Isso não pode ser desfeito."), PT("Cancelar impressão"), wxYES_NO | wxICON_WARNING, this) == wxYES)
+            run(PT("Cancelar"), [](auto& a) { return a.job_action("cancel"); });
+    });
+    row->Add(m_pause, 0, wxRIGHT, 8);
+    row->Add(m_resume, 0, wxRIGHT, 8);
+    row->Add(m_cancel, 0);
+    v->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
+
+    v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    v->Add(heading(p, PT("Ações da impressora")), 0, wxALL, 10);
+    auto* g = new wxGridSizer(2, 4, 8, 8);
+    auto  add = [&](const wxString& label, std::function<int(FlashforgePrinterAgent&)> fn) {
+        auto* b = new wxButton(p, wxID_ANY, label);
+        b->Bind(wxEVT_BUTTON, [this, label, fn](wxCommandEvent&) { run(label, fn); });
+        g->Add(b, 0, wxEXPAND);
+    };
+    add(PT("Liberar a mesa (limpa)"), [](auto& a) { return a.clear_platform(); });
+    add(PT("Limpar código de erro"), [](auto& a) { return a.clear_error(); });
+    add(PT("Detecção de mesa: continuar"), [](auto& a) { return a.plate_detect(true); });
+    add(PT("Detecção de mesa: parar"), [](auto& a) { return a.plate_detect(false); });
+    add(PT("1ª camada: continuar"), [](auto& a) { return a.first_layer_detect(true); });
+    add(PT("1ª camada: parar"), [](auto& a) { return a.first_layer_detect(false); });
+    v->Add(g, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+
+    m_extra = new wxStaticText(p, wxID_ANY, wxEmptyString);
+    m_extra->SetForegroundColour(kMist);
+    v->Add(m_extra, 0, wxALL, 14);
+    p->SetSizer(v);
+    return p;
+}
+
+wxPanel* PelagicMachineFrame::build_temps_page(wxWindow* parent)
+{
+    auto* p = new wxPanel(parent);
+    style_page(p);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    v->Add(heading(p, PT("Temperaturas")), 0, wxALL, 10);
+
+    auto* g = new wxFlexGridSizer(4, 8, 14);
+    auto  row = [&](const wxString& name, wxStaticText*& now, wxSpinCtrlDouble*& set, double max, std::function<int(FlashforgePrinterAgent&, double)> apply) {
+        g->Add(new wxStaticText(p, wxID_ANY, name), 0, wxALIGN_CENTER_VERTICAL);
+        now = new wxStaticText(p, wxID_ANY, PT("—"));
+        g->Add(now, 0, wxALIGN_CENTER_VERTICAL);
+        set = spin(p, 0, max, 0, 5);
+        g->Add(set, 0);
+        auto* b = new wxButton(p, wxID_ANY, PT("Aplicar"));
+        auto* s = set;
+        b->Bind(wxEVT_BUTTON, [this, name, s, apply](wxCommandEvent&) {
+            const double val = s->GetValue();
+            run(name, [apply, val](auto& a) { return apply(a, val); });
+        });
+        g->Add(b, 0);
+    };
+    row(PT("Bico"), m_nozzle_now, m_nozzle_set, 320, [](auto& a, double t) { return a.set_temperatures(-1, t, -1); });
+    row(PT("Mesa"), m_bed_now, m_bed_set, 130, [](auto& a, double t) { return a.set_temperatures(t, -1, -1); });
+    row(PT("Câmara"), m_chamber_now, m_chamber_set, 80, [](auto& a, double t) { return a.set_temperatures(-1, -1, t); });
+    v->Add(g, 0, wxLEFT | wxRIGHT, 14);
+
+    auto* presets = new wxBoxSizer(wxHORIZONTAL);
+    struct Preset { const char* name; double nozzle, bed; };
+    for (const Preset& pr : {Preset{"PLA", 210, 60}, Preset{"PETG", 240, 80}, Preset{"ABS", 260, 100}, Preset{"TPU", 225, 50}, Preset{"Desligar", 0, 0}}) {
+        auto* b = new wxButton(p, wxID_ANY, wxString::FromUTF8(pr.name));
+        b->Bind(wxEVT_BUTTON, [this, pr](wxCommandEvent&) {
+            run(wxString::FromUTF8(pr.name), [pr](auto& a) { return a.set_temperatures(pr.bed, pr.nozzle, -1); });
+        });
+        presets->Add(b, 0, wxRIGHT, 8);
+    }
+    v->Add(presets, 0, wxALL, 14);
+
+    v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    v->Add(heading(p, PT("Ajustes durante a impressão")), 0, wxALL, 10);
+    auto* a = new wxFlexGridSizer(3, 8, 14);
+    auto  slider = [&](const wxString& name, wxSlider*& s, int lo, int hi, int val) {
+        a->Add(new wxStaticText(p, wxID_ANY, name), 0, wxALIGN_CENTER_VERTICAL);
+        s = new wxSlider(p, wxID_ANY, val, lo, hi, wxDefaultPosition, wxSize(260, -1));
+        a->Add(s, 1, wxEXPAND);
+        auto* lbl = new wxStaticText(p, wxID_ANY, wxString::Format("%d%%", val), wxDefaultPosition, wxSize(48, -1));
+        a->Add(lbl, 0, wxALIGN_CENTER_VERTICAL);
+        s->Bind(wxEVT_SLIDER, [s, lbl](wxCommandEvent&) { lbl->SetLabel(wxString::Format("%d%%", s->GetValue())); });
+    };
+    slider(PT("Velocidade"), m_speed, 50, 200, 100);
+    slider(PT("Ventoinha de resfriamento"), m_fan_cool, 0, 100, 0);
+    slider(PT("Ventoinha auxiliar"), m_fan_aux, 0, 100, 0);
+    slider(PT("Ventoinha da câmara"), m_fan_chamber, 0, 100, 0);
+    a->Add(new wxStaticText(p, wxID_ANY, PT("Compensação Z (mm)")), 0, wxALIGN_CENTER_VERTICAL);
+    m_z_off = spin(p, -2.0, 2.0, 0.0, 0.01, 2);
+    a->Add(m_z_off, 0);
+    a->AddSpacer(1);
+    v->Add(a, 0, wxLEFT | wxRIGHT, 14);
+    auto* apply = new wxButton(p, wxID_ANY, PT("Aplicar ajustes"));
+    apply->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        const double z = m_z_off->GetValue(), sp = m_speed->GetValue(), fc = m_fan_cool->GetValue(), fa = m_fan_aux->GetValue(),
+                     fh = m_fan_chamber->GetValue();
+        run(PT("Ajustes"), [=](auto& ag) { return ag.set_print_adjust(true, z, sp, fc, fa, fh); });
+    });
+    v->Add(apply, 0, wxALL, 14);
+
+    v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    v->Add(heading(p, PT("Acessórios")), 0, wxALL, 10);
+    auto* acc = new wxGridSizer(2, 4, 8, 8);
+    auto  chk = [&](const wxString& name, wxCheckBox*& c, std::function<int(FlashforgePrinterAgent&, bool)> fn) {
+        c = new wxCheckBox(p, wxID_ANY, name);
+        auto* cc = c;
+        c->Bind(wxEVT_CHECKBOX, [this, name, cc, fn](wxCommandEvent&) {
+            if (m_updating_controls)
+                return;
+            const bool on = cc->GetValue();
+            run(name, [fn, on](auto& a) { return fn(a, on); });
+        });
+        acc->Add(c, 0, wxEXPAND);
+    };
+    chk(PT("Luz da câmara"), m_light, [](auto& a, bool on) { return a.set_light(on); });
+    chk(PT("Filtro de ar interno"), m_fan_int, [](auto& a, bool on) { return a.set_air_filter(on, -1); });
+    chk(PT("Filtro de ar externo"), m_fan_ext, [](auto& a, bool on) { return a.set_air_filter(-1, on); });
+    chk(PT("Ventoinha de limpeza"), m_fan_clear, [](auto& a, bool on) { return a.set_clear_fan(on); });
+    v->Add(acc, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    m_ambient = new wxStaticText(p, wxID_ANY, wxEmptyString);
+    m_ambient->SetForegroundColour(kMist);
+    v->Add(m_ambient, 0, wxALL, 14);
+    p->SetSizer(v);
+    return p;
+}
+
+wxPanel* PelagicMachineFrame::build_motion_page(wxWindow* parent)
+{
+    auto* p = new wxPanel(parent);
+    style_page(p);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    v->Add(heading(p, PT("Movimento dos eixos")), 0, wxALL, 10);
+    auto* top = new wxBoxSizer(wxHORIZONTAL);
+    top->Add(new wxStaticText(p, wxID_ANY, PT("Passo (mm)")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    m_step = new wxComboBox(p, wxID_ANY, "10", wxDefaultPosition, wxSize(90, -1));
+    for (auto* s : {"0.1", "1", "10", "50"})
+        m_step->Append(s);
+    top->Add(m_step, 0, wxRIGHT, 14);
+    auto* home = new wxButton(p, wxID_ANY, PT("Home (todos os eixos)"));
+    home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Home"), [](auto& a) { return a.home_all(); }); });
+    top->Add(home, 0);
+    v->Add(top, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
+
+    auto* g = new wxGridSizer(3, 4, 8, 8);
+    auto  move = [&](const wxString& label, const char* axis, int sign) {
+        auto* b = new wxButton(p, wxID_ANY, label);
+        b->Bind(wxEVT_BUTTON, [this, label, axis, sign](wxCommandEvent&) {
+            double step = 10;
+            m_step->GetValue().ToDouble(&step);
+            const std::string ax = axis;
+            run(label, [ax, sign, step](auto& a) { return a.move_axis(ax, sign * step); });
+        });
+        g->Add(b, 0, wxEXPAND);
+    };
+    move(PT("X −"), "x", -1);
+    move("X +", "x", +1);
+    move(PT("Y −"), "y", -1);
+    move("Y +", "y", +1);
+    move(PT("Z −"), "z", -1);
+    move("Z +", "z", +1);
+    g->AddSpacer(1);
+    g->AddSpacer(1);
+    v->Add(g, 0, wxLEFT | wxRIGHT, 14);
+    auto* note = new wxStaticText(p, wxID_ANY, PT("O sentido de Z ainda não foi validado em todos os modelos: teste com passo pequeno."));
+    note->SetForegroundColour(kTide);
+    v->Add(note, 0, wxALL, 14);
+
+    v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    v->Add(heading(p, PT("Extrusora")), 0, wxALL, 10);
+    auto* e = new wxBoxSizer(wxHORIZONTAL);
+    e->Add(new wxStaticText(p, wxID_ANY, PT("Comprimento (mm)")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    m_extrude_len = spin(p, 1, 200, 10, 5);
+    e->Add(m_extrude_len, 0, wxRIGHT, 14);
+    auto* ex = new wxButton(p, wxID_ANY, PT("Extrudir"));
+    auto* rt = new wxButton(p, wxID_ANY, PT("Retrair"));
+    ex->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { const double l = m_extrude_len->GetValue(); run(PT("Extrudir"), [l](auto& a) { return a.extrude(l); }); });
+    rt->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { const double l = m_extrude_len->GetValue(); run(PT("Retrair"), [l](auto& a) { return a.extrude(-l); }); });
+    e->Add(ex, 0, wxRIGHT, 8);
+    e->Add(rt, 0);
+    v->Add(e, 0, wxLEFT | wxRIGHT, 14);
+    p->SetSizer(v);
+    return p;
+}
+
+wxPanel* PelagicMachineFrame::build_material_page(wxWindow* parent)
+{
+    auto* p = new wxPanel(parent);
+    style_page(p);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    v->Add(heading(p, PT("Estação de filamentos (IFS)")), 0, wxALL, 10);
+    m_slots_panel = new wxPanel(p);
+    m_slots_panel->SetBackgroundColour(kAbyss);
+    m_slots_panel->SetSizer(new wxBoxSizer(wxVERTICAL));
+    v->Add(m_slots_panel, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    v->Add(new wxStaticLine(p), 0, wxEXPAND | wxALL, 14);
+    v->Add(heading(p, PT("Carretel independente")), 0, wxALL, 10);
+    m_indep_label = new wxStaticText(p, wxID_ANY, PT("—"));
+    v->Add(m_indep_label, 0, wxLEFT | wxRIGHT, 14);
+    auto* r = new wxBoxSizer(wxHORIZONTAL);
+    auto* l = new wxButton(p, wxID_ANY, PT("Carregar"));
+    auto* u = new wxButton(p, wxID_ANY, PT("Descarregar"));
+    auto* c = new wxButton(p, wxID_ANY, PT("Material e cor…"));
+    l->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Carregar"), [](auto& a) { return a.indep_load(false); }); });
+    u->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Descarregar"), [](auto& a) { return a.indep_load(true); }); });
+    c->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { edit_independent(wxString::FromUTF8(m_last.indep_material), wxString::FromUTF8(m_last.indep_color)); });
+    r->Add(l, 0, wxRIGHT, 8);
+    r->Add(u, 0, wxRIGHT, 8);
+    r->Add(c, 0);
+    v->Add(r, 0, wxALL, 14);
+    p->SetSizer(v);
+    return p;
+}
+
+wxPanel* PelagicMachineFrame::build_files_page(wxWindow* parent)
+{
+    auto* p = new wxPanel(parent);
+    style_page(p);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    v->Add(heading(p, PT("Arquivos na impressora")), 0, wxALL, 10);
+    m_files = new wxListCtrl(p, wxID_ANY, wxDefaultPosition, wxSize(-1, 260), wxLC_REPORT | wxLC_SINGLE_SEL);
+    m_files->AppendColumn(PT("Nome"), wxLIST_FORMAT_LEFT, 380);
+    m_files->AppendColumn(PT("Tempo"), wxLIST_FORMAT_LEFT, 90);
+    m_files->AppendColumn(PT("Peso (g)"), wxLIST_FORMAT_LEFT, 80);
+    m_files->AppendColumn(PT("IFS"), wxLIST_FORMAT_LEFT, 60);
+    v->Add(m_files, 1, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    auto* opts = new wxBoxSizer(wxHORIZONTAL);
+    m_opt_level     = new wxCheckBox(p, wxID_ANY, PT("Nivelar antes"));
+    m_opt_flow      = new wxCheckBox(p, wxID_ANY, PT("Calibrar fluxo"));
+    m_opt_first     = new wxCheckBox(p, wxID_ANY, PT("Inspecionar 1ª camada"));
+    m_opt_timelapse = new wxCheckBox(p, wxID_ANY, "Time-lapse");
+    m_opt_level->SetValue(true);
+    for (auto* c : {m_opt_level, m_opt_flow, m_opt_first, m_opt_timelapse})
+        opts->Add(c, 0, wxRIGHT, 14);
+    v->Add(opts, 0, wxALL, 14);
+    auto* row = new wxBoxSizer(wxHORIZONTAL);
+    auto* refresh = new wxButton(p, wxID_ANY, PT("Atualizar lista"));
+    auto* start   = new wxButton(p, wxID_ANY, PT("Imprimir selecionado…"));
+    refresh->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { reload_files(); });
+    start->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { start_selected_file(); });
+    row->Add(refresh, 0, wxRIGHT, 8);
+    row->Add(start, 0);
+    v->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
+    p->SetSizer(v);
+    return p;
+}
+
+// ---------------------------------------------------------------------------------------------
+void PelagicMachineFrame::set_note(const wxString& text)
+{
+    if (m_note)
+        m_note->SetLabel(text);
+}
+
+void PelagicMachineFrame::run(const wxString& what, std::function<int(FlashforgePrinterAgent&)> fn)
+{
+    auto ag = agent();
+    if (!ag || !ag->is_connected()) {
+        set_note(PT("Sem conexão: selecione a impressora Flashforge e conecte (aba Dispositivo)."));
+        return;
+    }
+    set_note(what + PT("…"));
+    wxWeakRef<PelagicMachineFrame> self(this);
+    ag->post_task([ag, fn, what, self]() {
+        const int rc = fn(*ag);
+        wxTheApp->CallAfter([self, what, rc]() {
+            if (self)
+                self->set_note(rc == 0 ? what + PT(": ok") : what + PT(": a impressora recusou ou não respondeu"));
+        });
+    });
+}
+
+void PelagicMachineFrame::on_timer(wxTimerEvent&)
+{
+    auto ag = agent();
+    if (!ag) {
+        refresh_from(FlashforgeStatus{}, false);
+        return;
+    }
+    refresh_from(ag->status(), ag->is_connected());
+}
+
+void PelagicMachineFrame::refresh_from(const FlashforgeStatus& s, bool connected)
+{
+    m_last = s;
+    if (!connected || !s.valid) {
+        std::string why = FlashforgePrinterAgent::plugin_available() ? std::string() : FlashforgePrinterAgent::plugin_error();
+        m_title->SetLabel(PT("Nenhuma impressora Flashforge conectada"));
+        m_sub->SetLabel(why.empty() ? PT("Selecione um perfil Flashforge, informe IP, número de série e código de acesso, e conecte pela aba Dispositivo.")
+                                    : wxString::FromUTF8(why));
+        m_state->SetLabel(wxEmptyString);
+        return;
+    }
+    m_title->SetLabel(wxString::FromUTF8(s.name.empty() ? s.model_pid_hex : s.name));
+    m_sub->SetLabel(wxString::Format(PT("%s  •  fw %s  •  %s  •  plugin %s"), wxString::FromUTF8(s.model_pid_hex), wxString::FromUTF8(s.firmware),
+                                     wxString::FromUTF8(s.ip), wxString::FromUTF8(FlashforgePrinterAgent::plugin_version())));
+    m_state->SetLabel(state_text(s.status));
+
+    m_job->SetLabel(s.file_name.empty() ? PT("Nenhum trabalho") : wxString::FromUTF8(s.file_name));
+    m_progress->SetValue(static_cast<int>(std::lround(s.progress * 100)));
+    m_times->SetLabel(PT("Decorrido ") + hms(s.print_seconds) + PT("   •   Restante ") + hms(s.estimated_seconds - s.print_seconds) +
+                      wxString::Format(PT("   •   %.0f%%"), s.progress * 100));
+    m_layers->SetLabel(wxString::Format(PT("Camada %d / %d   •   preenchimento %.0f%%   •   %.0f mm/s"), s.layer, s.target_layer, s.fill_percent, s.speed_now));
+
+    const bool printing = s.is_printing();
+    m_pause->Enable(s.status == "printing");
+    m_resume->Enable(s.is_paused());
+    m_cancel->Enable(printing);
+    std::string extra = "Falha: " + s.error_code;
+    m_extra->SetLabel(s.error_code.empty() || s.error_code == "0" ? wxString() : wxString::FromUTF8(extra));
+
+    m_nozzle_now->SetLabel(wxString::Format(PT("%.0f / %.0f °C"), s.nozzle, s.nozzle_target));
+    m_bed_now->SetLabel(wxString::Format(PT("%.0f / %.0f °C"), s.bed, s.bed_target));
+    m_chamber_now->SetLabel(wxString::Format(PT("%.0f / %.0f °C"), s.chamber, s.chamber_target));
+
+    m_updating_controls = true;
+    m_light->SetValue(s.light_on);
+    m_fan_int->SetValue(s.internal_fan_on);
+    m_fan_ext->SetValue(s.external_fan_on);
+    m_fan_clear->SetValue(s.clear_fan_on);
+    m_updating_controls = false;
+    m_ambient->SetLabel(wxString::Format(PT("Porta: %s   •   TVOC %.2f   •   espaço livre %.1f GB   •   horas impressas %.1f h   •   auto-desligar: %s"),
+                                         s.door_open ? PT("aberta") : PT("fechada"), s.tvoc, s.disk_free_gb, s.total_print_minutes / 60.0,
+                                         s.auto_shutdown ? PT("ligado") : PT("desligado")));
+    m_nozzle_set->Enable(true);
+    refresh_slots(s);
+}
+
+void PelagicMachineFrame::refresh_slots(const FlashforgeStatus& s)
+{
+    std::string sig = s.has_station ? "S" : "N";
+    for (const auto& sl : s.slots)
+        sig += "|" + std::to_string(sl.id) + sl.material + sl.color + (sl.has ? "1" : "0");
+    sig += "|c" + std::to_string(s.station_current) + "a" + std::to_string(s.station_action) + "." + std::to_string(s.station_step);
+    if (sig != m_slots_signature) {
+        m_slots_signature = sig;
+        auto* sz = m_slots_panel->GetSizer();
+        sz->Clear(true);
+        if (!s.has_station) {
+            auto* t = new wxStaticText(m_slots_panel, wxID_ANY, PT("Esta impressora não tem estação de filamentos."));
+            t->SetForegroundColour(kMist);
+            sz->Add(t, 0, wxBOTTOM, 6);
+        }
+        for (const auto& sl : s.slots) {
+            auto* row = new wxBoxSizer(wxHORIZONTAL);
+            auto* sw  = new wxPanel(m_slots_panel, wxID_ANY, wxDefaultPosition, wxSize(26, 26));
+            sw->SetBackgroundColour(sl.has ? parse_color(sl.color) : kDeep);
+            row->Add(sw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
+            wxString label = wxString::Format(PT("Slot %d  •  %s  •  %s"), sl.id,
+                                              wxString::FromUTF8(sl.material.empty() ? std::string("—") : sl.material),
+                                              sl.has ? PT("com filamento") : PT("vazio"));
+            if (sl.id == s.station_current)
+                label += PT("  •  em uso");
+            auto* t = new wxStaticText(m_slots_panel, wxID_ANY, label);
+            t->SetForegroundColour(kFoam);
+            row->Add(t, 1, wxALIGN_CENTER_VERTICAL);
+            auto* l = new wxButton(m_slots_panel, wxID_ANY, PT("Carregar"));
+            auto* u = new wxButton(m_slots_panel, wxID_ANY, PT("Descarregar"));
+            auto* e = new wxButton(m_slots_panel, wxID_ANY, PT("Editar…"));
+            const int id = sl.id;
+            const wxString mat = wxString::FromUTF8(sl.material), col = wxString::FromUTF8(sl.color);
+            l->Bind(wxEVT_BUTTON, [this, id](wxCommandEvent&) { run(PT("Carregar"), [id](auto& a) { return a.station_load(id, false); }); });
+            u->Bind(wxEVT_BUTTON, [this, id](wxCommandEvent&) { run(PT("Descarregar"), [id](auto& a) { return a.station_load(id, true); }); });
+            e->Bind(wxEVT_BUTTON, [this, id, mat, col](wxCommandEvent&) { edit_slot(id, mat, col); });
+            row->Add(l, 0, wxRIGHT, 6);
+            row->Add(u, 0, wxRIGHT, 6);
+            row->Add(e, 0);
+            sz->Add(row, 0, wxEXPAND | wxBOTTOM, 8);
+        }
+        m_slots_panel->Layout();
+        m_slots_panel->GetParent()->Layout();
+    }
+    m_indep_label->SetLabel(wxString::Format(PT("%s  •  %s"), wxString::FromUTF8(s.indep_material.empty() ? std::string("—") : s.indep_material),
+                                             wxString::FromUTF8(s.indep_color)));
+}
+
+void PelagicMachineFrame::edit_slot(int slot_id, const wxString& material, const wxString& color)
+{
+    wxString m = material, c = color;
+    if (edit_material_dialog(this, wxString::Format(PT("Slot %d"), slot_id), m, c)) {
+        const std::string ms = std::string(m.ToUTF8().data()), cs = std::string(c.ToUTF8().data());
+        run(PT("Configurar slot"), [slot_id, ms, cs](auto& a) { return a.station_configure(slot_id, ms, cs); });
+    }
+}
+
+void PelagicMachineFrame::edit_independent(const wxString& material, const wxString& color)
+{
+    wxString m = material, c = color;
+    if (edit_material_dialog(this, PT("Carretel independente"), m, c)) {
+        const std::string ms = std::string(m.ToUTF8().data()), cs = std::string(c.ToUTF8().data());
+        run(PT("Configurar carretel"), [ms, cs](auto& a) { return a.indep_configure(ms, cs); });
+    }
+}
+
+void PelagicMachineFrame::reload_files()
+{
+    auto ag = agent();
+    if (!ag || !ag->is_connected()) {
+        set_note(PT("Sem conexão."));
+        return;
+    }
+    set_note(PT("Lendo arquivos…"));
+    wxWeakRef<PelagicMachineFrame> self(this);
+    ag->post_task([ag, self]() {
+        auto list = std::make_shared<std::vector<FlashforgeFileInfo>>();
+        const int rc = ag->list_files(*list);
+        wxTheApp->CallAfter([self, list, rc]() {
+            if (!self)
+                return;
+            if (rc != 0) {
+                self->set_note(PT("Não consegui ler a lista de arquivos."));
+                return;
+            }
+            self->m_file_infos = *list;
+            self->m_files->DeleteAllItems();
+            for (size_t i = 0; i < list->size(); ++i) {
+                const auto& f = (*list)[i];
+                long idx = self->m_files->InsertItem(static_cast<long>(i), wxString::FromUTF8(f.name));
+                self->m_files->SetItem(idx, 1, hms(f.seconds));
+                self->m_files->SetItem(idx, 2, wxString::Format("%.1f", f.weight_g));
+                self->m_files->SetItem(idx, 3, f.uses_station ? PT("sim") : PT("não"));
+            }
+            self->set_note(wxString::Format(PT("%zu arquivos"), list->size()));
+        });
+    });
+}
+
+void PelagicMachineFrame::start_selected_file()
+{
+    const long sel = m_files->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    if (sel < 0 || sel >= static_cast<long>(m_file_infos.size())) {
+        set_note(PT("Selecione um arquivo."));
+        return;
+    }
+    const auto& f = m_file_infos[sel];
+    wxString    msg = wxString::Format(PT("Iniciar a impressão de “%s” agora?\n\nTempo estimado %s, %.1f g."), wxString::FromUTF8(f.name),
+                                       hms(f.seconds), f.weight_g);
+    if (f.uses_station && !f.tools.empty()) {
+        msg += PT("\n\nFilamentos (ferramenta → slot):");
+        for (const auto& t : f.tools)
+            msg += wxString::Format(PT("\n  T%d → %d  (%s)"), t.tool_id, t.slot_id > 0 ? t.slot_id : t.tool_id + 1, wxString::FromUTF8(t.material));
+    }
+    if (wxMessageBox(msg, PT("Iniciar impressão"), wxYES_NO | wxICON_QUESTION, this) != wxYES)
+        return;
+
+    FlashforgePrinterAgent::StartOptions opt;
+    opt.leveling               = m_opt_level->GetValue();
+    opt.flow_cali              = m_opt_flow->GetValue();
+    opt.first_layer_inspection = m_opt_first->GetValue();
+    opt.timelapse              = m_opt_timelapse->GetValue();
+    opt.use_station            = f.uses_station;
+    for (const auto& t : f.tools)
+        opt.tool_to_slot.push_back({t.tool_id, t.slot_id > 0 ? t.slot_id : t.tool_id + 1});
+    const std::string name = f.name;
+    run(PT("Iniciar impressão"), [name, opt](auto& a) { return a.start_stored_file(name, opt); });
+}
+
+}} // namespace Slic3r::GUI
