@@ -35,7 +35,7 @@ PelagicCameraPanel::PelagicCameraPanel(wxWindow* parent) : wxPanel(parent)
     auto* v = new wxBoxSizer(wxVERTICAL);
     m_surface = new wxPanel(this);
     m_surface->SetBackgroundColour(wxColour(0x06, 0x18, 0x20));
-    m_surface->SetMinSize(wxSize(480, 270));
+    m_surface->SetMinSize(wxSize(320, 180));
     m_surface->SetBackgroundStyle(wxBG_STYLE_PAINT);
     m_surface->Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
         wxAutoBufferedPaintDC dc(m_surface);
@@ -109,7 +109,7 @@ void PelagicCameraPanel::update(const FlashforgeStatus& st, const std::shared_pt
     }
     if (st.camera_url.empty()) {
         stop();
-        m_msg->SetLabel(wxString::FromUTF8("Esta impressora não informou endereço de câmera (ou ela está desligada)."));
+        m_msg->SetLabel(wxString::FromUTF8("Câmera indisponível (sem endereço ou desligada)"));
         // some models only publish the address after the stream is requested
         static long long last = 0;
         if (agent && now_ms() - last > 8000) {

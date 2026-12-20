@@ -339,7 +339,7 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     cam_card->SetSizer(cs);
     auto* left = new wxBoxSizer(wxVERTICAL);
     left->Add(cam_card, 0, wxEXPAND | wxBOTTOM, 12);
-    h->Add(left, 3, wxEXPAND | wxALL, 8);
+    h->Add(left, 1, wxEXPAND | wxALL, 8);
 
     // Right column
     auto* col = new wxBoxSizer(wxVERTICAL);
@@ -439,13 +439,13 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
             r->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
         as->Add(r, 0, wxEXPAND | wxBOTTOM, 10);
     };
-    group(PT("Detecção da mesa"), PT("Retoma ou desliga a checagem de mesa limpa"),
+    group(PT("Detecção da mesa"), PT("Checa se a mesa está limpa"),
           {mkbtn(PT("Retomar"), [](auto& a) { return a.plate_detect(true); }),
            mkbtn(PT("Desligar"), [](auto& a) { return a.plate_detect(false); })});
-    group(PT("Inspeção da 1ª camada"), PT("Retoma ou desliga a checagem da primeira camada"),
+    group(PT("Inspeção da 1ª camada"), PT("Confere a primeira camada"),
           {mkbtn(PT("Retomar"), [](auto& a) { return a.first_layer_detect(true); }),
            mkbtn(PT("Desligar"), [](auto& a) { return a.first_layer_detect(false); })});
-    group(PT("Manutenção"), PT("Confirma a mesa vazia ou apaga o erro mostrado"),
+    group(PT("Manutenção"), PT("Mesa vazia / apagar erro"),
           {mkbtn(PT("Liberar a mesa"), [](auto& a) { return a.clear_platform(); }),
            mkbtn(PT("Limpar erro"), [](auto& a) { return a.clear_error(); })});
     auto* ap = new wxBoxSizer(wxVERTICAL);
@@ -453,7 +453,7 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     ac->SetSizer(ap);
     left->Add(ac, 0, wxEXPAND);
 
-    h->Add(col, 2, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, 8);
+    h->Add(col, 1, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, 8);
     p->SetSizer(h);
     return p;
 }
