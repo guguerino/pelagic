@@ -93,7 +93,7 @@ private:
             fnet_log_settings_t log{};
             log.fileDir     = log_dir_s.c_str();
             log.expireHours = 24 * 7;
-            log.level       = FNET_LOG_LEVEL_WARN;
+            log.level       = std::getenv("PELAGIC_FNET_DEBUG") ? FNET_LOG_LEVEL_DEBUG : FNET_LOG_LEVEL_WARN;
 
             auto api = std::make_unique<fnet::FlashNetworkIntfc>(lib.c_str(), dat.c_str(), log);
             if (!api->isOk()) {
@@ -1015,72 +1015,59 @@ int FlashforgePrinterAgent::cloud_update_cb(const char** client_id, void* self)
     return *client_id ? 0 : 1;
 }
 
+// The read-type numbers of plugin 3.6.0 differ from the public 3.0.0 header (new entries were inserted: update notify,
+// slicer sync, ...). Values found by disassembling ConnDataProc::str2ReadData / getDevStatus / getSyncLoginInfo.
+namespace {
+constexpr int kReadDeviceDetail36 = 9;
+}
+
 void FlashforgePrinterAgent::on_cloud_read(fnet_conn_read_data_t* rd)
 {
     auto* api = Plugin::get().api();
     if (!api || !rd)
         return;
+    const int type = static_cast<int>(rd->type);
+    if (type != kReadDeviceDetail36) {
+        // Other message kinds (sync, notifications, keep-alive) carry structures whose layout we do not rely on.
+        return;
+    }
     const std::string topic = rd->topic ? rd->topic : "";
     if (rd->topic)
         api->freeString(rd->topic);
-    switch (rd->type) {
-    case FNET_CONN_READ_DEVICE_DETAIL: {
-        auto* detail = static_cast<fnet_dev_detail_t*>(rd->data);
-        if (!detail)
-            return;
-        std::string want, dev;
-        {
-            std::lock_guard<std::mutex> l(m_mqtt_mutex);
-            want = m_wan_topic;
-            dev  = m_wan_dev_id;
-        }
-        if (!m_wan_mode || (!want.empty() && !topic.empty() && topic != want)) {
-            api->freeDevDetail(detail);
-            return;
-        }
+    auto* detail = static_cast<fnet_dev_detail_t*>(rd->data);
+    if (!detail)
+        return;
+    std::string want, dev;
+    {
+        std::lock_guard<std::mutex> l(m_mqtt_mutex);
+        want = m_wan_topic;
+        dev  = m_wan_dev_id;
+    }
 #ifdef __APPLE__
-        if (malloc_size(detail) < sizeof(fnet_dev_detail_t)) {
-            api->freeDevDetail(detail);
-            return;
-        }
-#endif
-        FlashforgeStatus st = convert_detail(*detail);
+    if (malloc_size(detail) < sizeof(fnet_dev_detail_t)) {
         api->freeDevDetail(detail);
-        m_wan_last_detail = steady_ms();
-        {
-            std::lock_guard<std::mutex> l(m_mutex);
-            st.cap_chamber_temp = m_status.cap_chamber_temp;
-            m_status            = st;
-            m_connected         = true;
-        }
-        if (!m_wan_announced.exchange(true)) {
-            dispatch_connect(ConnectStatusOk, dev, "0");
-            dispatch_printer_connected(dev);
-        }
-        dispatch_message(dev, build_push_status(st, true).dump());
-        break;
+        return;
     }
-    case FNET_CONN_READ_SYS_NOTIFY:
-    case FNET_CONN_READ_DEVICE_KEEP_ALIVE:
-        if (rd->data)
-            api->freeString(static_cast<char*>(rd->data));
-        break;
-    case FNET_CONN_READ_SYNC_LOGIN:
-        if (rd->data)
-            api->freeSyncLoginInfo(static_cast<fnet_sync_login_info_t*>(rd->data));
-        break;
-    case FNET_CONN_READ_SYNC_BIND_DEVICE:
-    case FNET_CONN_READ_SYNC_UNBIND_DEVICE:
-        if (rd->data)
-            api->freeSyncBindInfo(static_cast<fnet_sync_bind_info_t*>(rd->data));
-        break;
-    case FNET_CONN_READ_SYNC_ONLINE:
-    case FNET_CONN_READ_SYNC_OFFLINE:
-        if (rd->data)
-            api->freeSyncOnlineInfo(static_cast<fnet_sync_online_info_t*>(rd->data));
-        break;
-    default: break;
+#endif
+    const bool mine = m_wan_mode && ((!want.empty() && topic == want) || (detail->devId && dev == detail->devId));
+    if (!mine) {
+        api->freeDevDetail(detail);
+        return;
     }
+    FlashforgeStatus st = convert_detail(*detail);
+    api->freeDevDetail(detail);
+    m_wan_last_detail = steady_ms();
+    {
+        std::lock_guard<std::mutex> l(m_mutex);
+        st.cap_chamber_temp = m_status.cap_chamber_temp;
+        m_status            = st;
+        m_connected         = true;
+    }
+    if (!m_wan_announced.exchange(true)) {
+        dispatch_connect(ConnectStatusOk, dev, "0");
+        dispatch_printer_connected(dev);
+    }
+    dispatch_message(dev, build_push_status(st, true).dump());
 }
 
 int FlashforgePrinterAgent::cloud_send(fnet_conn_write_data_type_t type, const void* data)
@@ -1192,7 +1179,9 @@ void FlashforgePrinterAgent::cloud_loop(int generation)
         fnet_conn_subscribe_data_t sd{p.data(), static_cast<int>(p.size())};
         for (int i = 0; i < 3 && generation == m_generation.load(); ++i) {
             std::lock_guard<std::mutex> l(m_mqtt_mutex);
-            if (m_mqtt && api->connectionSubscribe(m_mqtt, &sd) == 0)
+            const int rc = m_mqtt ? api->connectionSubscribe(m_mqtt, &sd) : -99;
+            BOOST_LOG_TRIVIAL(info) << "FlashforgePrinterAgent: cloud subscribe " << ts.size() << " topic(s) (" << ts.front() << ") rc=" << rc;
+            if (rc == 0)
                 return true;
         }
         return false;
@@ -1203,7 +1192,9 @@ void FlashforgePrinterAgent::cloud_loop(int generation)
             return false;
         fnet_conn_write_data_t w{};
         w.type = type; w.data = data; w.topic = tp.c_str(); w.qos = 1;
-        return api->connectionSend(m_mqtt, &w) == 0;
+        const int rc = api->connectionSend(m_mqtt, &w);
+        BOOST_LOG_TRIVIAL(info) << "FlashforgePrinterAgent: cloud send type=" << static_cast<int>(type) << " topic=" << tp << " rc=" << rc;
+        return rc == 0;
     };
     if (!topics.empty())
         subscribe(topics);
