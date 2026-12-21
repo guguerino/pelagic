@@ -294,6 +294,18 @@ wxPanel* PelagicDeviceHub::build_brand_page(wxWindow* parent)
     m_brand_title = text(bar, wxEmptyString, kFoam, 3, true);
     bs->Add(m_brand_title, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
     bs->AddStretchSpacer();
+    m_model_search = new wxTextCtrl(bar, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(220, -1));
+    m_model_search->SetHint(PT("Buscar modelo…"));
+    m_model_search->SetBackgroundColour(pelagic_ui::kCard);
+    m_model_search->SetForegroundColour(kFoam);
+    m_model_search->Bind(wxEVT_TEXT, [this](wxCommandEvent& e) {
+        e.Skip();
+        if (m_model_filter == m_model_search->GetValue()) return;
+        m_model_filter = m_model_search->GetValue();
+        const std::string cur = m_brand_open;
+        if (!cur.empty()) CallAfter([this, cur] { open_brand(cur); });
+    });
+    bs->Add(m_model_search, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 14);
     m_brand_sub = text(bar, wxEmptyString, kMist);
     bs->Add(m_brand_sub, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 14);
     bar->SetSizer(bs);
@@ -319,7 +331,9 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
 {
     const ui::BrandInfo* b = ui::find_brand(vendor);
     if (!b) return;
+    if (m_brand_open != vendor) { m_model_filter.clear(); if (m_model_search) m_model_search->ChangeValue(wxEmptyString); }
     m_brand_open = vendor;
+    if (m_model_search) m_model_search->Show(b->models.size() > 12);
     m_model_grid->Clear();
     m_brand_title->SetLabel(wxString::FromUTF8(b->name));
     m_brand_sub->SetLabel(wxString::Format(PT("%d modelos · do mais recente ao mais antigo · %s"), (int) b->models.size(), b->cloud ? PT("nuvem + rede local") : PT("controle pela rede local")));
@@ -328,7 +342,11 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
     int last_year = -1;
     int recent_cut = 0; // "Novo" = released in the last 6 months
     { const wxDateTime now = wxDateTime::Now(); int y = now.GetYear(), mo = (int) now.GetMonth() + 1 - 6; if (mo < 1) { mo += 12; --y; } recent_cut = y * 100 + mo; }
+    const wxString flt = m_model_filter.Lower();
+    int shown = 0;
     for (auto& m : b->models) {
+        if (!flt.empty() && !wxString::FromUTF8(m.name).Lower().Contains(flt)) continue;
+        ++shown;
         const int year = m.release / 100;
         if (year != last_year) {
             last_year = year;
@@ -339,7 +357,7 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
             h->SetBackgroundColour(kAbyss);
             h->SetMinSize(wxSize(-1, h->GetBestSize().y + 6));
         }
-        auto* t = new ui::Tile(m_model_grid, wxSize(236, 214));
+        auto* t = new ui::Tile(m_model_grid, wxSize(236, 196));
         std::vector<ui::Badge> badges;
         // what is the same for the whole brand is said once in the header, only what differs is shown per model
         if (m.cloud && !uni_cloud) badges.push_back({PT("Nuvem"), kCyan});
@@ -355,6 +373,12 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
         t->Bind(wxEVT_BUTTON, handler);
         t->Bind(wxEVT_MENU, handler);
         
+    }
+    if (!flt.empty() && shown == 0) {
+        auto* h = new wxStaticText(m_model_grid, wxID_ANY, PT("Nenhum modelo encontrado para essa busca."));
+        h->SetName("flow-break");
+        h->SetForegroundColour(kMist);
+        h->SetBackgroundColour(kAbyss);
     }
     m_model_grid->Relayout();
     m_brand_scroll->Scroll(0, 0);

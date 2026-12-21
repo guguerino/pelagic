@@ -84,6 +84,8 @@ private:
     pelagic_ui::Flow*      m_model_grid{};
     wxStaticText*     m_brand_title{};
     wxStaticText*     m_brand_sub{};
+    wxTextCtrl*       m_model_search{};
+    wxString          m_model_filter;
     std::string       m_brand_open;
     std::string       m_pending_connect_id;
     bool              m_pending_stock{false};

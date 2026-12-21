@@ -1185,3 +1185,26 @@ body.cloud-mode #LeftBoard
 .EmptyRecent { margin-right: 32px !important; }
 .EmptyRecent { margin-right: 0 !important; box-sizing: border-box; width: 100%; }
 .EmptyRecent { width: calc(100% - 31px) !important; }
+
+.PrinterCard{display:flex;align-items:center;gap:18px;margin:18px 24px 4px;padding:16px 20px;border-radius:14px;cursor:pointer;
+  background:#0A222E;border:1px solid #143C4B;transition:border-color .15s,background .15s}
+.PrinterCard:hover{border-color:#5BE6D6;background:#0D2A38}
+.PcDot{width:12px;height:12px;border-radius:50%;background:#6BE59B;flex:none}
+.PcDot.busy{background:#5BE6D6;box-shadow:0 0 0 4px rgba(91,230,214,.18)}
+.PcDot.err{background:#FF6B6B}
+.PcMain{flex:1;min-width:0}
+.PcName{font-size:17px;font-weight:600;color:#F2FFFD}
+.PcSub{font-size:13px;color:#9FD9D3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.PcBar{height:6px;border-radius:3px;background:#143C4B;margin-top:10px;overflow:hidden}
+.PcFill{height:100%;background:#5BE6D6;border-radius:3px;transition:width .4s}
+.PcTemps{font-size:13px;color:#9FD9D3;white-space:nowrap}
+.PcGo{font-size:13px;color:#5BE6D6;white-space:nowrap}
+
+.TipsRow{margin:18px 0 10px;width:100%;box-sizing:border-box}
+.TipsTitle{font-size:15px;font-weight:600;color:#F2FFFD;margin-bottom:12px}
+.TipsGrid{display:flex;gap:16px;flex-wrap:wrap}
+.Tip{flex:1 1 200px;min-width:0;box-sizing:border-box;background:#0A222E;border:1px solid #143C4B;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.Tip b{color:#5BE6D6;font-size:14px}
+.Tip span{color:#9FD9D3;font-size:13px;line-height:1.45}
+
+#RecentFileArea{flex:0 0 auto;min-height:300px}

@@ -191,7 +191,7 @@ void PelagicMachineFrame::show_or_raise(wxWindow* parent, bool account_tab)
 }
 
 PelagicMachineFrame::PelagicMachineFrame(wxWindow* parent)
-    : wxFrame(parent, wxID_ANY, PT("Pelagic — Máquina Flashforge"), wxDefaultPosition, wxSize(1200, 820),
+    : wxFrame(parent, wxID_ANY, PT("Pelagic — Máquina Flashforge"), wxDefaultPosition, wxSize(1200, 730),
               wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT)
 {
     auto* v = new wxBoxSizer(wxVERTICAL);
@@ -720,24 +720,40 @@ wxPanel* PelagicMachineView::build_material_page(wxWindow* parent)
     m_slots_panel->SetBackgroundColour(kAbyss);
     m_slots_panel->SetSizer(new wxBoxSizer(wxVERTICAL));
     m_slots_panel->SetMinSize(wxSize(FromDIP(680), -1));
-    v->Add(m_slots_panel, 0, wxLEFT | wxRIGHT, 14);
-    v->Add(new wxStaticLine(p), 0, wxEXPAND | wxALL, 14);
+    v->Add(m_slots_panel, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     v->Add(heading(p, PT("Carretel independente")), 0, wxALL, 10);
-    m_indep_label = new wxStaticText(p, wxID_ANY, PT("—"));
-    v->Add(m_indep_label, 0, wxLEFT | wxRIGHT, 14);
+    auto* icard = ui::make_card(p);
+    icard->SetMinSize(wxSize(FromDIP(680), -1));
     auto* r = new wxBoxSizer(wxHORIZONTAL);
-    auto* l = new ui::Button(p, PT("Carregar"));
-    auto* u = new ui::Button(p, PT("Descarregar"));
-    auto* c = new ui::Button(p, PT("Material e cor…"));
+    auto* swo = new wxPanel(icard, wxID_ANY, wxDefaultPosition, wxSize(30, 30));
+    swo->SetBackgroundColour(kTide);
+    m_indep_sw = new wxPanel(swo, wxID_ANY, wxPoint(2, 2), wxSize(26, 26));
+    m_indep_sw->SetBackgroundColour(ui::kCard);
+    r->Add(swo, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
+    auto* colv = new wxBoxSizer(wxVERTICAL);
+    m_indep_label = new wxStaticText(icard, wxID_ANY, PT("—"));
+    m_indep_label->SetForegroundColour(kFoam);
+    m_indep_label->SetFont(ui::font_of(m_indep_label, 1, true));
+    auto* isub = new wxStaticText(icard, wxID_ANY, PT("Carretel externo, sem passar pela estação"));
+    isub->SetForegroundColour(kMist);
+    colv->Add(m_indep_label, 0);
+    colv->Add(isub, 0);
+    r->Add(colv, 1, wxALIGN_CENTER_VERTICAL);
+    auto* l = new ui::Button(icard, PT("Carregar"));
+    auto* u = new ui::Button(icard, PT("Descarregar"));
+    auto* c = new ui::Button(icard, PT("Editar…"));
     l->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Carregar"), [](auto& a) { return a.indep_load(false); }); });
     u->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Descarregar"), [](auto& a) { return a.indep_load(true); }); });
     c->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { edit_independent(wxString::FromUTF8(m_last.indep_material), wxString::FromUTF8(m_last.indep_color)); });
     m_lock_ctrls.push_back(l);
     m_lock_ctrls.push_back(u);
-    r->Add(l, 0, wxRIGHT, 8);
-    r->Add(u, 0, wxRIGHT, 8);
+    r->Add(l, 0, wxRIGHT, 6);
+    r->Add(u, 0, wxRIGHT, 6);
     r->Add(c, 0);
-    v->Add(r, 0, wxALL, 14);
+    auto* ipad = new wxBoxSizer(wxVERTICAL);
+    ipad->Add(r, 0, wxEXPAND | wxALL, 10);
+    icard->SetSizer(ipad);
+    v->Add(icard, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
     p->SetSizer(v);
     return p;
 }
@@ -929,8 +945,10 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     for (auto* w : m_chamber_row)
         w->Show(temp_ok(s.chamber));
     if (m_chamber_row.size() && m_chamber_row[0]->GetContainingSizer()) m_chamber_row[0]->GetParent()->Layout();
-    for (auto* w : m_lock_ctrls)
+    for (auto* w : m_lock_ctrls) {
         w->Enable(!printing);
+        w->SetToolTip(printing ? PT("Bloqueado durante a impressão") : wxString());
+    }
     m_last_printing = printing;
     sync_banner();
     refresh_slots(s);
@@ -965,7 +983,7 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
             t->SetForegroundColour(kFoam);
             t->SetFont(ui::font_of(t, 1, true));
             const bool in_use = sl.id == s.station_current;
-            auto* st = new wxStaticText(card, wxID_ANY, in_use ? PT("● em uso") : (sl.has ? PT("com filamento") : PT("vazio")));
+            auto* st = new wxStaticText(card, wxID_ANY, in_use ? PT("● em uso") : (sl.has ? PT("com filamento") : PT("vazio — insira um filamento")));
             st->SetForegroundColour(in_use ? kCyan : (sl.has ? kMist : kTide));
             colv->Add(t, 0);
             colv->Add(st, 0);
@@ -991,7 +1009,9 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
         m_slots_panel->Layout();
         m_slots_panel->GetParent()->Layout();
     }
-    m_indep_label->SetLabel(wxString::FromUTF8(s.indep_material.empty() ? std::string("—") : s.indep_material));
+    m_indep_label->SetLabel(s.indep_material.empty() ? PT("Carretel independente: vazio") : wxString::FromUTF8(s.indep_material));
+    m_indep_sw->SetBackgroundColour(s.indep_material.empty() ? ui::kCard : parse_color(s.indep_color));
+    m_indep_sw->Refresh();
 }
 
 void PelagicMachineView::edit_slot(int slot_id, const wxString& material, const wxString& color)

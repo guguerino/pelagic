@@ -5721,6 +5721,28 @@ std::string GUI_App::handle_web_request(std::string cmd)
                         home->set_cloud_mode(false);
                 });
             }
+            else if (command_str.compare("pelagic_printer_get") == 0) {
+                CallAfter([this] {
+                    auto* na = getAgent();
+                    auto  ag = na ? std::dynamic_pointer_cast<FlashforgePrinterAgent>(na->get_printer_agent()) : nullptr;
+                    std::string js;
+                    if (ag && ag->is_connected()) {
+                        const auto   st = ag->status();
+                        auto         esc = [](std::string v) {
+                            std::string o;
+                            for (char c : v) { if (c == '"' || c == '\\') o += '\\'; if (c == '\n' || c == '\r') continue; o += c; }
+                            return o;
+                        };
+                        char buf[64];
+                        snprintf(buf, sizeof buf, "%.0f", st.progress * 100.0);
+                        js = "HandleStudio({command:'pelagic_printer',data:{on:true,name:\"" + esc(st.name) + "\",status:\"" + esc(st.status) +
+                             "\",file:\"" + esc(st.file_name) + "\",progress:" + buf + ",nozzle:" + std::to_string((int) st.nozzle) +
+                             ",bed:" + std::to_string((int) st.bed) + ",left:" + std::to_string((int) (std::max(0.0, st.estimated_seconds - st.print_seconds) / 60.0)) + "}});";
+                    } else
+                        js = "HandleStudio({command:'pelagic_printer',data:{on:false}});";
+                    run_script(wxString::FromUTF8(js));
+                });
+            }
             else if (command_str.compare("get_recent_projects") == 0) {
                 if (mainframe) {
                     if (WebViewPanel* home = WebViewPanel::if_built()) {

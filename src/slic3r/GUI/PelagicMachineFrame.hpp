@@ -98,6 +98,7 @@ private:
     // material station
     wxPanel*      m_slots_panel{};
     wxStaticText* m_indep_label{};
+    wxPanel*      m_indep_sw{};
     std::string   m_slots_signature;
     FlashforgeStatus m_last;
 

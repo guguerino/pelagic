@@ -109,7 +109,9 @@ function HandleStudio( pVal )
 {
 	let strCmd = pVal['command'];
 	
-	if (strCmd == "get_recent_projects") {
+	if (strCmd == "pelagic_printer") {
+    ShowPrinterCard(pVal["data"]);
+  } else if (strCmd == "get_recent_projects") {
     ShowRecentFileList(pVal["response"]);
   } else if (strCmd == "orca_userlogin") {
     SetOrcaLoginInfo(pVal["data"]["avatar"], pVal["data"]["name"], pVal["data"]["account"]);
@@ -691,3 +693,31 @@ function OpenOneStaffPickModel( ModelID )
 //---------------Global-----------------
 window.postMessage = HandleStudio;
 
+
+
+// Pelagic: live printer shortcut on the home page
+var PC_STATES = {ready:"Pronta", busy:"Ocupada", calibrate_doing:"Calibrando", error:"Erro", heating:"Aquecendo", printing:"Imprimindo",
+                 pausing:"Pausando", pause:"Pausada", canceling:"Cancelando", cancel:"Cancelada", completed:"Concluída"};
+function ShowPrinterCard(d)
+{
+	var c = document.getElementById("PrinterCard");
+	if (!c) return;
+	if (!d || !d.on) { c.style.display = "none"; return; }
+	c.style.display = "flex";
+	document.getElementById("PcName").textContent = d.name || "Impressora";
+	var busy = d.status == "printing" || d.status == "heating" || d.status == "pause" || d.status == "pausing";
+	var sub = PC_STATES[d.status] || d.status || "";
+	if (busy && d.file) sub += " · " + d.file;
+	if (busy && d.progress >= 0) sub += " · " + d.progress + "%" + (d.left > 0 ? " · faltam " + Math.floor(d.left/60) + "h" + ("0"+(d.left%60)).slice(-2) : "");
+	document.getElementById("PcSub").textContent = sub;
+	document.getElementById("PcFill").style.width = (busy ? d.progress : 0) + "%";
+	document.getElementById("PcTemps").textContent = "Bico " + d.nozzle + "°  ·  Mesa " + d.bed + "°";
+	document.getElementById("PcDot").className = "PcDot " + (d.status == "error" ? "err" : (busy ? "busy" : "ok"));
+}
+function PollPrinterCard()
+{
+	var t = {}; t['sequence_id'] = Math.round(new Date() / 1000); t['command'] = "pelagic_printer_get";
+	SendWXMessage(JSON.stringify(t));
+}
+setInterval(PollPrinterCard, 4000);
+setTimeout(PollPrinterCard, 800);
