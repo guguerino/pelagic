@@ -3855,6 +3855,7 @@ bool GUI_App::on_init_inner()
             });
             wxCallLater(start + gap - 3000, [this] { plater()->reslice(); });
         }
+        wxCallLater(start - 6000, [this] { mainframe->select_tab(wxString(TAB_ID_HOME)); }); // build the Home page early
         static const char* ids[] = {TAB_ID_PREPARE, TAB_ID_PREVIEW, TAB_ID_MONITOR, TAB_ID_MONITOR, TAB_ID_MONITOR, TAB_ID_HOME};
         for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
             const wxString id = wxString(ids[i]);

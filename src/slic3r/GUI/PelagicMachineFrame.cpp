@@ -495,9 +495,13 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     group(PT("Inspeção da 1ª camada"), PT("Confere a primeira camada"),
           {mkbtn(PT("Ligar"), [](auto& a) { return a.first_layer_detect(true); }),
            mkbtn(PT("Desligar"), [](auto& a) { return a.first_layer_detect(false); })});
-    group(PT("Manutenção"), PT("Mesa vazia / apagar erro"),
-          {mkbtn(PT("Liberar a mesa"), [](auto& a) { return a.clear_platform(); }),
-           mkbtn(PT("Limpar erro"), [](auto& a) { return a.clear_error(); })});
+    {
+        auto* b1 = mkbtn(PT("Liberar a mesa"), [](auto& a) { return a.clear_platform(); });
+        auto* b2 = mkbtn(PT("Limpar erro"), [](auto& a) { return a.clear_error(); });
+        m_lock_ctrls.push_back(b1); // marking the bed empty or clearing an error mid-print could ruin the job
+        m_lock_ctrls.push_back(b2);
+        group(PT("Manutenção"), PT("Mesa vazia / apagar erro (só com a impressora parada)"), {b1, b2});
+    }
     auto* ap = new wxBoxSizer(wxVERTICAL);
     ap->Add(as, 1, wxEXPAND | wxALL, 16);
     ac->SetSizer(ap);

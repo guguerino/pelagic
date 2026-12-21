@@ -106,6 +106,7 @@ WebViewPanel::WebViewPanel(wxWindow *parent)
     if (strlang != "")
         m_home_url += "?lang=" + strlang;
 
+    SetBackgroundColour(wxColour(0x04, 0x14, 0x1D)); // Pelagic Abyss: no grey flash while the page loads
     wxBoxSizer* topsizer = new wxBoxSizer(wxVERTICAL);
     
 #if !BBL_RELEASE_TO_PUBLIC

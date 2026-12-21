@@ -141,6 +141,7 @@ void PelagicRemoteView::update()
         wxString sub = wxString::FromUTF8(i.brand.c_str());
         const wxString name = wxString::FromUTF8(i.title.c_str()).Lower(), model = wxString::FromUTF8(i.model.c_str());
         if (!model.empty() && !name.Contains(model.Lower()) && !model.Lower().Contains(name)) sub = model;
+        if (i.brand == "Anycubic") sub += U("  \xC2\xB7  experimental");
         sub += U("  \xC2\xB7  ") + (i.live ? wxString(U("atualiza ao vivo")) : wxString(U("atualiza a cada 30 s")));
         m_sub->SetLabel(sub);
     }
@@ -150,7 +151,7 @@ void PelagicRemoteView::update()
     m_banner->SetLabel(!i.found ? U("   Impressora n\xC3\xA3o encontrada na conta.") : (offline ? U("   \xF0\x9F\x94\x92  Impressora desligada ou sem internet \xE2\x80\x94 os comandos ficam bloqueados.") : U("   ")));
     m_banner->SetBackgroundColour(offline ? wxColour(0x3A, 0x2E, 0x12) : kAbyss);
     const bool job = i.printing || i.paused;
-    m_file->SetLabel(job ? wxString::FromUTF8(i.file.empty() ? "Imprimindo" : i.file.c_str()) : (offline ? PT("Impressora indisponível") : PT("Pronta para imprimir")));
+    m_file->SetLabel(job ? wxString::FromUTF8(i.file.empty() ? "Imprimindo" : i.file.c_str()) : (offline ? PT("Impressora indisponível") : PT("Nenhum trabalho em andamento")));
     m_pct->SetLabel(job && i.progress >= 0 ? wxString::Format("%d%%", i.progress) : wxString(U("\xE2\x80\x94")));
     static_cast<ui::Bar*>(m_bar)->SetValue(job && i.progress > 0 ? i.progress : 0);
     if (job && i.left_seconds > 0)
@@ -158,7 +159,7 @@ void PelagicRemoteView::update()
     else
         m_left->SetLabel(wxEmptyString);
     auto temp = [](const wxString& n, double cur, double tgt) {
-        return tgt > 0 ? wxString::Format(PT("%s %.0f → %.0f °C"), n, cur, tgt) : wxString::Format(PT("%s %.0f °C · desligado"), n, cur);
+        return tgt > 0 ? wxString::Format(PT("%s %.0f °C · alvo %.0f °C"), n, cur, tgt) : wxString::Format(PT("%s %.0f °C · desligado"), n, cur);
     };
     m_temps->SetLabel(i.has_temps ? temp(PT("Bico"), i.nozzle, i.nozzle_target) + wxString("          ") + temp(PT("Mesa"), i.bed, i.bed_target)
                                   : PT("A nuvem desta marca não informa as temperaturas"));

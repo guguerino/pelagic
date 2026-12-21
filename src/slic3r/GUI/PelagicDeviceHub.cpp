@@ -385,16 +385,17 @@ void PelagicDeviceHub::rebuild_brands()
         std::vector<ui::Badge> badges;
         if (b.cloud) badges.push_back({PT("Nuvem"), kCyan});
         if (b.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
-        if (newest.camera) badges.push_back({PT("Câmera"), kMist});
+        if (newest.camera) badges.push_back({b.vendor == "Flashforge" || b.vendor == "BBL" ? PT("Câmera") : PT("Câmera local"), kMist});
         ui::Badge status;
         if (b.vendor == "Flashforge")
             status = acc.logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
         else if (b.vendor == "BBL")
-            status = NetworkAgent::is_network_module_loaded() ? ui::Badge{PT("Conta via plugin"), wxColour(0x84, 0xB4, 0xBA)} : ui::Badge{PT("Falta o plugin"), wxColour(0xF5, 0xB9, 0x4A)};
+            status = !NetworkAgent::is_network_module_loaded() ? ui::Badge{PT("Falta o plugin"), wxColour(0xF5, 0xB9, 0x4A)}
+                   : wxGetApp().is_user_login() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
         else if (b.vendor == "Creality")
             status = CrealityCloud::get().logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
         else if (b.vendor == "Anycubic")
-            status = AnycubicCloud::get().logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
+            status = ui::Badge{PT("Experimental"), wxColour(0xF5, 0xB9, 0x4A)};
         else
             status = ui::Badge{PT("Só rede local"), wxColour(0x84, 0xB4, 0xBA)};
         t->set(wxString::FromUTF8(b.name),
