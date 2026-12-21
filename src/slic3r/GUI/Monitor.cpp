@@ -58,6 +58,7 @@
 #include "slic3r/GUI/PelagicAccount.hpp"
 #include "slic3r/GUI/PelagicMachineFrame.hpp"
 #include "slic3r/GUI/PelagicDeviceHub.hpp"
+#include "slic3r/GUI/PelagicUi.hpp"
 #include "slic3r/Utils/FlashforgeAccount.hpp"
 #include <wx/button.h>
 #include <wx/listbox.h>
@@ -143,7 +144,36 @@ MonitorPanel::MonitorPanel(wxWindow* parent, wxWindowID id, const wxPoint& pos, 
 
     init_tabpanel();
 
-    m_main_sizer = new wxBoxSizer(wxHORIZONTAL);
+    m_main_sizer = new wxBoxSizer(wxVERTICAL);
+    {   // Pelagic: the Device tab is always the same; for brands without a dedicated Pelagic view the stock view sits
+        // under this bar, which takes the user back to the machine list.
+        auto* bar = new wxPanel(this);
+        bar->SetBackgroundColour(pelagic_ui::kCard);
+        auto* bs   = new wxBoxSizer(wxHORIZONTAL);
+        auto* back = new pelagic_ui::Button(bar, wxString::FromUTF8("\xE2\x86\x90 M\xC3\xA1quinas"), pelagic_ui::Button::Ghost);
+        bs->Add(back, 0, wxALL | wxALIGN_CENTER_VERTICAL, 8);
+        m_pelagic_bar_title = new wxStaticText(bar, wxID_ANY, wxEmptyString);
+        m_pelagic_bar_title->SetForegroundColour(pelagic_ui::kFoam);
+        m_pelagic_bar_title->SetFont(pelagic_ui::font_of(m_pelagic_bar_title, 3, true));
+        bs->Add(m_pelagic_bar_title, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
+        auto* web = new pelagic_ui::Button(bar, wxString::FromUTF8("Interface web da impressora"), pelagic_ui::Button::Ghost);
+        bs->Add(web, 0, wxALL | wxALIGN_CENTER_VERTICAL, 8);
+        bar->SetSizer(bs);
+        bar->Hide();
+        m_pelagic_bar = bar;
+        m_pelagic_web = web;
+        back->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            if (auto* h = static_cast<PelagicDeviceHub*>(m_pelagic_empty)) h->back_to_list();
+        });
+        web->Bind(wxEVT_BUTTON, [](wxCommandEvent&) {
+            if (!wxGetApp().preset_bundle) return;
+            std::string host = wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("print_host");
+            if (host.empty()) return;
+            if (host.find("://") == std::string::npos) host = "http://" + host;
+            wxLaunchDefaultBrowser(wxString::FromUTF8(host));
+        });
+        m_main_sizer->Add(bar, 0, wxEXPAND);
+    }
     m_main_sizer->Add(m_tabpanel, 1, wxEXPAND | wxLEFT, 0);
     m_pelagic_empty = new PelagicDeviceHub(this, this);
     m_pelagic_empty->Show(false);
@@ -316,6 +346,21 @@ void MonitorPanel::update_hub()
     const auto page = hub->decide(dev && dev->get_selected_machine() != nullptr);
     const bool show = page != PelagicDeviceHub::Page::Stock;
     hub->show_page(page);
+    if (m_pelagic_bar) {
+        const bool want_bar = !show;
+        std::string host;
+        std::string name;
+        if (want_bar) {
+            if (wxGetApp().preset_bundle)
+                host = wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("print_host");
+            if (dev && dev->get_selected_machine())
+                name = dev->get_selected_machine()->get_dev_name();
+            const wxString title = wxString::FromUTF8(name.empty() ? std::string("Impressora") : name);
+            if (m_pelagic_bar_title->GetLabel() != title) m_pelagic_bar_title->SetLabel(title);
+        }
+        if (m_pelagic_web->IsShown() != (want_bar && !host.empty())) { m_pelagic_web->Show(want_bar && !host.empty()); m_pelagic_bar->Layout(); }
+        if (m_pelagic_bar->IsShown() != want_bar) { m_pelagic_bar->Show(want_bar); m_main_sizer->Layout(); }
+    }
     if (hub->IsShown() != show || m_tabpanel->IsShown() == show) {
         hub->Show(show);
         m_tabpanel->Show(!show);

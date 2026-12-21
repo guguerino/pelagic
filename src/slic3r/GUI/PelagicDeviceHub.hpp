@@ -29,6 +29,7 @@ class PelagicMachineView;
 class PelagicDeviceHub : public wxPanel
 {
 public:
+    void back_to_list() { m_forced_list = true; }
     enum class Page { List, Flashforge, Stock };
     // 0 list, 1 Flashforge control, 2 brand models
 
@@ -71,6 +72,8 @@ private:
     // list page
     wxStaticText *m_ff_sub{}, *m_ff_hint{};
     pelagic_ui::Button *m_ff_login{};
+    wxStaticText      *m_acct_ff_lbl{}, *m_acct_bbl_lbl{};
+    pelagic_ui::Button *m_acct_ff_btn{}, *m_acct_bbl_btn{};
     wxScrolledWindow* m_list_scroll{};
     pelagic_ui::Flow*      m_machine_grid{};
     pelagic_ui::Flow*      m_brand_grid{};

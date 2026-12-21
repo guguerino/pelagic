@@ -82,6 +82,9 @@ private:
     Tabbook*		m_tabpanel{ nullptr };
     wxSizer*        m_main_sizer{ nullptr };
     void            update_hub();
+    wxWindow*       m_pelagic_bar{ nullptr };   // Pelagic: standard Device header over a brand-specific view
+    wxStaticText*   m_pelagic_bar_title{ nullptr };
+    wxWindow*       m_pelagic_web{ nullptr };
     wxPanel*        m_pelagic_empty{ nullptr }; // Pelagic: empty state when no printer is connected
 
     StatusPanel*        m_status_info_panel{ nullptr };

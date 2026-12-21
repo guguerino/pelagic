@@ -2,6 +2,7 @@
 #include "GUI_App.hpp"
 #include "MainFrame.hpp"
 #include "PelagicAccount.hpp"
+#include "slic3r/Utils/CloudProvider.hpp"
 #include "PelagicUi.hpp"
 #include "PelagicCatalog.hpp"
 #include "PelagicMachineFrame.hpp"
@@ -220,7 +221,52 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
     }
     col->Add(m_machine_empty, 0, wxEXPAND | wxBOTTOM, 6);
     m_ff_hint = text(p, wxEmptyString, kMist, 0, false, 700);
-    col->Add(m_ff_hint, 0, wxBOTTOM, 20);
+    col->Add(m_ff_hint, 0, wxBOTTOM, 14);
+
+    // accounts: one row per brand that has a cloud account, plus the honest LAN-only ones
+    col->Add(section_label(p, PT("CONTAS")), 0, wxBOTTOM, 10);
+    {
+        auto* card = ui::make_card(p);
+        auto* cv   = new wxBoxSizer(wxVERTICAL);
+        auto  row  = [&](const wxString& brand, const wxString& sub, wxStaticText** lbl, ui::Button** btn) {
+            auto* r  = new wxBoxSizer(wxHORIZONTAL);
+            auto* tv = new wxBoxSizer(wxVERTICAL);
+            tv->Add(text(card, brand, kFoam, 1, true), 0);
+            auto* st = text(card, sub, kMist);
+            if (lbl) *lbl = st;
+            tv->Add(st, 0);
+            r->Add(tv, 1, wxALIGN_CENTER_VERTICAL);
+            if (btn) {
+                *btn = new ui::Button(card, PT("Entrar…"), ui::Button::Primary);
+                r->Add(*btn, 0, wxALIGN_CENTER_VERTICAL);
+            }
+            cv->Add(r, 0, wxEXPAND | wxALL, 12);
+        };
+        row(wxString::FromUTF8("Flashforge"), PT("Sem conta"), &m_acct_ff_lbl, &m_acct_ff_btn);
+        row(wxString::FromUTF8("Bambu Lab"), PT("Sem conta"), &m_acct_bbl_lbl, &m_acct_bbl_btn);
+        row(wxString::FromUTF8("Creality  ·  Anycubic"), PT("Sem nuvem pública: o controle é pela rede local, sem conta."), nullptr, nullptr);
+        card->SetSizer(cv);
+        col->Add(card, 0, wxEXPAND | wxBOTTOM, 20);
+        m_acct_ff_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            auto& a = FlashforgeAccount::get();
+            if (a.logged_in()) {
+                if (wxMessageBox(PT("Sair da conta Flashforge neste computador?"), PT("Conta Flashforge"), wxYES_NO | wxICON_QUESTION, this) == wxYES)
+                    std::thread([] { FlashforgeAccount::get().logout(); }).detach();
+            } else {
+                PelagicAccount::show_web_login(this);
+            }
+            refresh();
+        });
+        m_acct_bbl_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            if (!wxGetApp().getAgent()) return;
+            if (wxGetApp().is_user_login(BBL_CLOUD_PROVIDER)) {
+                if (wxMessageBox(PT("Sair da conta Bambu Lab neste computador?"), PT("Conta Bambu Lab"), wxYES_NO | wxICON_QUESTION, this) == wxYES)
+                    wxGetApp().request_user_logout(BBL_CLOUD_PROVIDER, true);
+            } else {
+                wxGetApp().request_login(true, BBL_CLOUD_PROVIDER);
+            }
+        });
+    }
 
     // brands
     col->Add(section_label(p, PT("MARCAS COMPATÍVEIS")), 0, wxBOTTOM, 4);
@@ -269,7 +315,8 @@ void PelagicDeviceHub::rebuild_brands()
         else
             status = ui::Badge{PT("Só rede local"), wxColour(0x84, 0xB4, 0xBA)};
         t->set(wxString::FromUTF8(b.name),
-               wxString::Format(PT("%d modelos · até %d"), (int) b.models.size(), newest.release ? newest.release / 100 : 0),
+               newest.release ? wxString::Format(PT("%d modelos · mais recente %d"), (int) b.models.size(), newest.release / 100)
+                              : wxString::Format(PT("%d modelos"), (int) b.models.size()),
                ui::load_cover(hero_of(b).cover, 520), badges, status);
         const std::string vendor = b.vendor;
         t->Bind(wxEVT_BUTTON, [this, vendor](wxCommandEvent&) { open_brand(vendor); });
@@ -700,8 +747,25 @@ void PelagicDeviceHub::refresh()
         m_ff_account_in    = in;
         rebuild_brands();
     }
-    m_ff_login->Show(!in);
+    m_ff_login->Show(false);
     m_ff_hint->SetLabel(wxString());
+    {   // accounts card
+        m_acct_ff_lbl->SetLabel(in ? PT("Conectada: ") + wxString::FromUTF8(acc.profile().nickname.empty() ? acc.profile().email : acc.profile().nickname)
+                                   : PT("Sem conta — entre para controlar de qualquer lugar"));
+        m_acct_ff_btn->SetLabel(in ? PT("Sair") : PT("Entrar…"));
+        m_acct_ff_btn->SetKind(in ? ui::Button::Secondary : ui::Button::Primary);
+        bool bbl_in = false;
+        std::string bbl_name;
+        if (wxGetApp().getAgent()) {
+            try {
+                bbl_in = wxGetApp().is_user_login(BBL_CLOUD_PROVIDER);
+                if (bbl_in) bbl_name = wxGetApp().getAgent()->get_user_name(BBL_CLOUD_PROVIDER);
+            } catch (...) {}
+        }
+        m_acct_bbl_lbl->SetLabel(bbl_in ? PT("Conectada: ") + wxString::FromUTF8(bbl_name) : PT("Sem conta — precisa do plugin de rede da Bambu"));
+        m_acct_bbl_btn->SetLabel(bbl_in ? PT("Sair") : PT("Entrar…"));
+        m_acct_bbl_btn->SetKind(bbl_in ? ui::Button::Secondary : ui::Button::Primary);
+    }
 
     // flashforge page
     m_account_lbl->SetLabel(in ? wxString::FromUTF8(acc.profile().nickname.empty() ? acc.profile().email : acc.profile().nickname) : PT("Sem conta conectada"));

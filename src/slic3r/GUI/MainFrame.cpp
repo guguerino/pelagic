@@ -1681,7 +1681,7 @@ void MainFrame::show_device(bool should_use_native) {
     // show there, so the tab is hidden instead of sitting empty.
     const bool has_web_host = wxGetApp().preset_bundle != nullptr &&
                               !wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("print_host").empty();
-    const bool want_web_device_tab = use_printer_agents && wxGetApp().preset_bundle != nullptr &&
+    const bool want_web_device_tab = false /* Pelagic: one Device tab only; the printer web UI opens from the Device view */ && use_printer_agents && wxGetApp().preset_bundle != nullptr &&
                                      !wxGetApp().preset_bundle->use_bbl_device_tab() && has_web_host;
 
     // Remove the extra page before switching to any layout that shouldn't have it.
