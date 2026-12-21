@@ -225,11 +225,15 @@ wxWindow* make_steps_banner(wxWindow* parent, const std::vector<wxString>& lines
     auto* p = new wxPanel(parent);
     p->SetBackgroundColour(kDeep);
     auto* s = new wxBoxSizer(wxVERTICAL);
+    bool first = true;
     for (const auto& l : lines) {
         auto* t = new wxStaticText(p, wxID_ANY, l);
-        t->SetForegroundColour(kFoam);
+        // first line = what to do (bold); the rest is secondary and quieter
+        t->SetForegroundColour(first ? kFoam : wxColour(0xC8, 0xF0, 0xEA));
+        if (first) t->SetFont(pelagic_ui::font_of(t, 1, true));
         t->Wrap(parent->FromDIP(640));
         s->Add(t, 0, wxLEFT | wxRIGHT | wxTOP, 10);
+        first = false;
     }
     if (!warn.empty()) {
         auto* w = new wxStaticText(p, wxID_ANY, warn);
@@ -298,8 +302,11 @@ public:
         SetBackgroundColour(kAbyss);
         auto* v = new wxBoxSizer(wxVERTICAL);
         v->Add(make_steps_banner(this,
-                                 {PT("Entre com o e-mail e a senha da sua conta Flashforge, na janela de login abaixo. Quando terminar, esta janela fecha sozinha."),
-                                  PT("Se a janela de login não aparecer, clique em \"Login/Register\" no canto superior esquerdo da página (está em inglês).")},
+                                 {PT("Entre na sua conta Flashforge, na janela de login abaixo."),
+                                  PT("1.  Digite o e-mail e a senha."),
+                                  PT("2.  Marque a caixinha \"Read and Agree to Accept\" (aceitar os termos)."),
+                                  PT("3.  Clique em Login. Esta janela fecha sozinha."),
+                                  PT("A página está em inglês; ignore o resto dela. Se o login não aparecer, clique em \"Login/Register\" no canto superior esquerdo.")},
                                  wxEmptyString, "desktop.voxelshare.com", PT("VoxelShare, a nuvem oficial da Flashforge")),
                  0, wxEXPAND);
         const wxString url = wxString::FromUTF8("https://desktop.voxelshare.com/en/home-desktop");
@@ -441,12 +448,14 @@ public:
             auto* r  = new wxBoxSizer(wxHORIZONTAL);
             // "~text" is a note (info icon), anything else is something the user gets (check mark)
             const bool note = !p.empty() && p[0] == '~';
-            auto* ck = new wxStaticText(card, wxID_ANY, wxString::FromUTF8(note ? "\xE2\x84\xB9" : "\xE2\x9C\x93"));
-            ck->SetForegroundColour(note ? kTideC : kCyan);
+            auto* ck = new wxStaticText(card, wxID_ANY, wxString::FromUTF8(note ? "\xE2\x93\x98" : "\xE2\x9C\x93"));
+            ck->SetForegroundColour(note ? kMist : kCyan);
+            ck->SetFont(pelagic_ui::font_of(ck, 2, true));
+            ck->SetMinSize(wxSize(FromDIP(22), -1)); // same column for check and info, so the texts line up
             auto* t = new wxStaticText(card, wxID_ANY, note ? p.Mid(1) : p);
             t->SetForegroundColour(kFoam);
             t->Wrap(FromDIP(440));
-            r->Add(ck, 0, wxRIGHT, 10);
+            r->Add(ck, 0, wxRIGHT, 8);
             r->Add(t, 1);
             cv->Add(r, 0, wxEXPAND | wxBOTTOM, 8);
         }
@@ -491,12 +500,30 @@ protected:
         auto* l = new wxStaticText(this, wxID_ANY, label);
         l->SetForegroundColour(kMist);
         m_body->Add(l, 0, wxBOTTOM, 4);
-        auto* t = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(400), FromDIP(30)),
-                                 password ? (wxTE_PASSWORD | wxTE_PROCESS_ENTER) : wxTE_PROCESS_ENTER);
+        wxWindow* frame = nullptr;
+        auto*     t     = make_input(password, hint, frame);
+        m_body->Add(frame, 0, wxEXPAND | wxBOTTOM, 14);
+        return t;
+    }
+    // A text field inside a thin teal frame, so it reads as part of the palette instead of a grey system control.
+    wxTextCtrl* make_input(bool password, const wxString& hint, wxWindow*& frame)
+    {
+        auto* f = new wxPanel(this);
+        f->SetBackgroundColour(wxColour(0x2A, 0x6E, 0x7C));
+        auto* in = new wxPanel(f); // inner pad in the field colour, so the text sits in the middle of the box
+        in->SetBackgroundColour(kDeep);
+        auto* t = new wxTextCtrl(in, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(380), -1),
+                                 (password ? wxTE_PASSWORD : 0) | wxTE_PROCESS_ENTER | wxBORDER_NONE);
         t->SetHint(hint);
         t->SetBackgroundColour(kDeep);
         t->SetForegroundColour(kFoam);
-        m_body->Add(t, 0, wxEXPAND | wxBOTTOM, 14);
+        auto* is = new wxBoxSizer(wxVERTICAL);
+        is->Add(t, 1, wxEXPAND | wxALL, FromDIP(9));
+        in->SetSizer(is);
+        auto* fs = new wxBoxSizer(wxVERTICAL);
+        fs->Add(in, 1, wxEXPAND | wxALL, 1);
+        f->SetSizer(fs);
+        frame = f;
         return t;
     }
     void say(const wxString& text, const wxColour& colour)
@@ -530,22 +557,38 @@ public:
     explicit CrealitySheet(wxWindow* parent)
         : Sheet(parent, PT("Entrar na conta Creality"), PT("Entrar na conta Creality"),
                 PT("Use o mesmo e-mail e a mesma senha do aplicativo Creality Cloud no seu celular."),
-                {PT("Veja o estado e acompanhe a impressão ao vivo, de qualquer lugar."),
-                 PT("Pause, continue ou cancele a impressão e ligue a luz."),
+                {PT("Veja a impressão ao vivo, de qualquer lugar, e pause, continue ou cancele."),
                  PT("~A senha vai só para a Creality. O Pelagic não a guarda: guarda apenas uma permissão de acesso, protegida neste computador.")},
                 PT("Entrar"))
     {
         m_user = add_field(PT("E-mail da conta Creality"), PT("seu-email@exemplo.com"), false);
         m_pass = add_field(PT("Senha"), PT("Digite sua senha"), true);
+        m_pass_frame = m_pass->GetParent()->GetParent();
+        // Plain-text twin of the password field, swapped in by "Mostrar a senha" (a password style cannot be toggled in place).
+        m_plain = make_input(false, PT("Digite sua senha"), m_plain_frame);
+        m_body->Add(m_plain_frame, 0, wxEXPAND | wxBOTTOM, 14);
+        m_plain_frame->Hide();
+        m_show = new wxCheckBox(this, wxID_ANY, PT("Mostrar a senha"));
+        m_show->SetForegroundColour(kMist);
+        m_body->Add(m_show, 0, wxBOTTOM, 12);
+        m_show->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
+            const bool on = m_show->GetValue();
+            if (on) m_plain->ChangeValue(m_pass->GetValue()); else m_pass->ChangeValue(m_plain->GetValue());
+            m_pass_frame->Show(!on);
+            m_plain_frame->Show(on);
+            (on ? m_plain : m_pass)->SetFocus();
+            Layout();
+        });
+        m_plain->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { submit(); });
         m_china = new wxCheckBox(this, wxID_ANY, PT("Minha conta é da China (creality.cn)"));
-        m_china->SetForegroundColour(kTideC);
+        m_china->SetForegroundColour(kMist);
         m_body->Add(m_china, 0, wxBOTTOM, 2);
-        auto* hc = new wxStaticText(this, wxID_ANY, PT("Só marque se você criou a conta no site chinês da Creality. Para a maioria das pessoas, deixe desmarcado."));
-        hc->SetForegroundColour(kTideC);
+        auto* hc = new wxStaticText(this, wxID_ANY, PT("Só marque se criou a conta no site chinês da Creality."));
+        hc->SetForegroundColour(kMist);
         hc->Wrap(FromDIP(440));
         m_body->Add(hc, 0, wxLEFT | wxBOTTOM, 24);
         auto* hp = new wxStaticText(this, wxID_ANY, PT("Esqueceu a senha, ou entra na Creality com Google ou Apple? Crie ou recupere a senha no aplicativo Creality Cloud e volte aqui."));
-        hp->SetForegroundColour(kMist);
+        hp->SetForegroundColour(kFoam);
         hp->Wrap(FromDIP(480));
         m_body->Add(hp, 0, wxBOTTOM, 4);
         finish();
@@ -559,7 +602,8 @@ private:
     void submit()
     {
         if (m_busy) return;
-        const std::string a = m_user->GetValue().ToStdString(wxConvUTF8), pw = m_pass->GetValue().ToStdString(wxConvUTF8);
+        const std::string a = m_user->GetValue().ToStdString(wxConvUTF8),
+                          pw = (m_show->GetValue() ? m_plain : m_pass)->GetValue().ToStdString(wxConvUTF8);
         if (a.empty() || pw.empty()) {
             say(PT("Preencha o e-mail e a senha para continuar."), kWarnC);
             return;
@@ -576,6 +620,7 @@ private:
                 self->m_busy = false;
                 if (err.empty() || CrealityCloud::get().logged_in()) {
                     self->m_pass->Clear();
+                    self->m_plain->Clear();
                     self->EndModal(wxID_OK);
                     return;
                 }
@@ -587,6 +632,9 @@ private:
 
     wxTextCtrl* m_user{};
     wxTextCtrl* m_pass{};
+    wxTextCtrl* m_plain{};
+    wxWindow *  m_pass_frame{}, *m_plain_frame{};
+    wxCheckBox* m_show{};
     wxCheckBox* m_china{};
     bool        m_busy{false};
 };
@@ -604,8 +652,11 @@ public:
         SetBackgroundColour(kAbyss);
         auto* v = new wxBoxSizer(wxVERTICAL);
         v->Add(make_steps_banner(this,
-                                 {PT("A página da Anycubic está em inglês. Preencha o e-mail (Email) e a senha (Password) e clique em \"Sign In\" (Entrar), que fica ativo depois de preencher os dois campos. Quando terminar, esta janela fecha sozinha.")},
-                                 wxString::FromUTF8("\xE2\x9A\xA0 ") + PT("A Anycubic permite um login por vez: o app do celular pode pedir para entrar de novo."),
+                                 {PT("Entre na sua conta Anycubic, na página abaixo."),
+                                  PT("1.  Digite o e-mail (Email) e a senha (Password)."),
+                                  PT("2.  Se aparecer uma caixinha de termos, marque-a. Depois clique em \"Sign In\" (Entrar)."),
+                                  PT("Esta janela fecha sozinha. A página está em inglês; se ela demorar, clique em Recarregar.")},
+                                 wxString::FromUTF8("\xE2\x9A\xA0 ") + PT("Se você usa o app da Anycubic no celular, talvez precise entrar nele de novo."),
                                  "cloud-universe.anycubic.com", PT("página oficial da Anycubic")),
                  0, wxEXPAND);
         const wxString url = wxString::FromUTF8("https://cloud-universe.anycubic.com/");
@@ -623,14 +674,32 @@ public:
         if (!m_browser) {
             v->Add(new wxStaticText(this, wxID_ANY, PT("Não foi possível criar o navegador embutido.")), 1, wxALL, 20);
         } else {
+            // The manufacturer's page is kept out of sight while it loads (white page, spinner, copyright line): a calm
+            // Pelagic panel stands in until the form has drawn.
+            m_cover = new wxPanel(this);
+            m_cover->SetBackgroundColour(kAbyss);
+            auto* cs = new wxBoxSizer(wxVERTICAL);
+            m_cover_text = new wxStaticText(m_cover, wxID_ANY, PT("Abrindo a página da Anycubic…"), wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE_HORIZONTAL);
+            m_cover_text->SetForegroundColour(kMist);
+            m_cover_text->SetFont(pelagic_ui::font_of(m_cover_text, 2, false));
+            cs->AddStretchSpacer();
+            cs->Add(m_cover_text, 0, wxALIGN_CENTER_HORIZONTAL);
+            cs->AddStretchSpacer();
+            m_cover->SetSizer(cs);
+            v->Add(m_cover, 1, wxEXPAND);
             v->Add(m_browser, 1, wxEXPAND);
+            m_browser->Hide();
             m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &AnycubicLoginDialog::on_message, this);
             Bind(wxEVT_TIMER, [this](wxTimerEvent&) { poll(); });
             m_timer.Start(1500);
         }
         add_footer(this, v, m_status, PT("Carregando a página… isso pode levar alguns segundos."), [this] { m_polls = 0; if (m_browser) m_browser->Reload(); });
         if (m_browser)
-            m_browser->Bind(wxEVT_WEBVIEW_ERROR, [this](wxWebViewEvent& e) { load_state(m_status, 2, wxEmptyString); e.Skip(); });
+            m_browser->Bind(wxEVT_WEBVIEW_ERROR, [this](wxWebViewEvent& e) {
+                load_state(m_status, 2, wxEmptyString);
+                if (m_cover_text) { m_cover_text->SetLabel(PT("Não foi possível abrir a página da Anycubic.")); m_cover->Layout(); }
+                e.Skip();
+            });
         SetSizer(v);
         CentreOnParent();
         tour_autoclose(this);
@@ -638,12 +707,21 @@ public:
     ~AnycubicLoginDialog() override { m_timer.Stop(); }
 
 private:
+    void show_page()
+    {
+        if (!m_cover || !m_browser) return;
+        m_cover->Hide();
+        m_browser->Show();
+        Layout();
+        m_cover = nullptr;
+        m_cover_text = nullptr;
+    }
     void poll()
     {
-        if (++m_polls == 14 && !m_ready) load_state(m_status, 2, wxEmptyString); // about 20 s without a drawn page
+        if (++m_polls == 14 && !m_ready) { load_state(m_status, 2, wxEmptyString); show_page(); } // about 20 s without a drawn page: show it as it is
         if (m_browser && !m_done)
             m_browser->RunScriptAsync(wxString::FromUTF8(
-                "try{if(document.body&&document.body.innerText.length>30)window.wx.postMessage(JSON.stringify({command:'page_ready'}));}catch(e){}"
+                "try{if(document.body&&Array.prototype.some.call(document.querySelectorAll('button'),function(b){return b.innerText.trim().length>0;}))window.wx.postMessage(JSON.stringify({command:'page_ready'}));}catch(e){}"
                 "try{var t=window.localStorage.getItem('XX-Token');"
                 "if(t&&t.length>16&&window.wx&&window.wx.postMessage)"
                 "window.wx.postMessage(JSON.stringify({command:'ac_token',token:t}));}catch(e){}"));
@@ -652,7 +730,7 @@ private:
     {
         nlohmann::json j = nlohmann::json::parse(evt.GetString().ToStdString(wxConvUTF8), nullptr, false);
         if (!j.is_discarded() && j.is_object() && j.value("command", std::string()) == "page_ready") {
-            if (!m_ready) { m_ready = true; load_state(m_status, 1, PT("Aguardando você entrar…")); }
+            if (!m_ready) { m_ready = true; load_state(m_status, 1, PT("Aguardando você entrar…")); show_page(); }
             return;
         }
         if (j.is_discarded() || !j.is_object() || j.value("command", std::string()) != "ac_token" || m_done)
@@ -672,6 +750,8 @@ private:
     }
 
     wxWebView* m_browser{};
+    wxPanel*   m_cover{};
+    wxStaticText* m_cover_text{};
     wxTimer    m_timer;
     bool       m_done{false};
     bool       m_ready{false};
@@ -682,7 +762,7 @@ private:
 
 void PelagicAccount::show_anycubic_login(wxWindow* parent)
 {
-    if (!show_intro(parent, PT("Anycubic"), PT("Vamos abrir a página oficial de login da Anycubic numa janela do Pelagic. Você digita seu e-mail e senha lá. A janela fecha sozinha quando você terminar."),
+    if (!show_intro(parent, PT("Anycubic"), PT("Vamos abrir a página oficial da Anycubic numa janela do Pelagic. Você entra lá e a janela fecha sozinha."),
                     {PT("Veja o estado das suas impressoras e use pausar, continuar e cancelar, de qualquer lugar."),
                      PT("~Recurso experimental: a Anycubic não documenta esse acesso, então o estado pode atrasar ou falhar."),
                      PT("~A senha é digitada na página da Anycubic. O Pelagic não a vê nem a guarda."),
@@ -703,7 +783,7 @@ bool PelagicAccount::show_web_login(wxWindow* parent)
 {
     if (!FlashforgePrinterAgent::plugin_available())
         return false;
-    if (!show_intro(parent, PT("Flashforge"), PT("Vamos abrir a página oficial de login da Flashforge numa janela do Pelagic. Você entra com e-mail e senha, ou pelo outro método que a página oferecer. A janela fecha sozinha quando você terminar."),
+    if (!show_intro(parent, PT("Flashforge"), PT("Vamos abrir a página oficial da Flashforge numa janela do Pelagic. Você entra lá e a janela fecha sozinha."),
                     {PT("Veja a câmera, as temperaturas e o andamento, e controle a impressora de qualquer lugar."),
                      PT("~A senha é digitada na página da Flashforge. O Pelagic não a vê nem a guarda."),
                      PT("~A página pode aparecer em inglês. É normal: é a página oficial da Flashforge.")}, PT("Abrir o login")))
@@ -716,7 +796,7 @@ void PelagicAccount::tour(const std::string& what)
 {
     if (what == "creality") { CrealitySheet dlg(nullptr); dlg.ShowModal(); }
     else if (what == "intro-ff") {
-        show_intro(nullptr, PT("Flashforge"), PT("Vamos abrir a página oficial de login da Flashforge numa janela do Pelagic. Você entra com e-mail e senha, ou pelo outro método que a página oferecer. A janela fecha sozinha quando você terminar."),
+        show_intro(nullptr, PT("Flashforge"), PT("Vamos abrir a página oficial da Flashforge numa janela do Pelagic. Você entra lá e a janela fecha sozinha."),
                    {PT("Veja a câmera, as temperaturas e o andamento, e controle a impressora de qualquer lugar."),
                     PT("~A senha é digitada na página da Flashforge. O Pelagic não a vê nem a guarda."),
                     PT("~A página pode aparecer em inglês. É normal: é a página oficial da Flashforge.")}, PT("Abrir o login"));
