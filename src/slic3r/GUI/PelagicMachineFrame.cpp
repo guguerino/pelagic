@@ -664,6 +664,8 @@ wxPanel* PelagicMachineView::build_material_page(wxWindow* parent)
     l->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Carregar"), [](auto& a) { return a.indep_load(false); }); });
     u->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Descarregar"), [](auto& a) { return a.indep_load(true); }); });
     c->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { edit_independent(wxString::FromUTF8(m_last.indep_material), wxString::FromUTF8(m_last.indep_color)); });
+    m_lock_ctrls.push_back(l);
+    m_lock_ctrls.push_back(u);
     r->Add(l, 0, wxRIGHT, 8);
     r->Add(u, 0, wxRIGHT, 8);
     r->Add(c, 0);
@@ -691,9 +693,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         hd->SetForegroundColour(kTide);
         v->Add(hd, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
     }
-    m_files_empty = new wxStaticText(p, wxID_ANY, PT("Nenhum arquivo na impressora. Envie um fatiamento pelo Pelagic e ele aparece aqui."));
-    m_files_empty->SetForegroundColour(kMist);
-    v->Add(m_files_empty, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
+    m_files->InsertItem(0, PT("Nenhum arquivo na impressora"));
     v->Add(m_files, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     auto* opts = new wxBoxSizer(wxHORIZONTAL);
     m_opt_level     = new ui::Toggle(p, PT("Nivelar antes"));
@@ -954,6 +954,8 @@ void PelagicMachineView::reload_files()
                 self->m_files->SetItem(idx, 2, wxString::Format("%.1f", f.weight_g));
                 self->m_files->SetItem(idx, 3, f.uses_station ? PT("sim") : PT("não"));
             }
+            if (list->empty())
+                self->m_files->InsertItem(0, PT("Nenhum arquivo na impressora"));
             self->set_note(list->empty() ? PT("Nenhum arquivo encontrado na impressora.") : wxString::Format(PT("%zu arquivos"), list->size()));
         });
     });

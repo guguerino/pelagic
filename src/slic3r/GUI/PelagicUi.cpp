@@ -105,9 +105,10 @@ void Button::on_paint(wxPaintEvent&)
     if (en && m_down)
         fill = mix(fill, kAbyss, 0.25);
     if (!en) {
-        fill = mix(p ? p->GetBackgroundColour() : kCard, kDeep, 0.5);
-        edge = kCardEdge;
-        text = kTide;
+        const wxColour bgc = p ? p->GetBackgroundColour() : kCard;
+        fill = bgc;
+        edge = mix(bgc, kCardEdge, 0.45);
+        text = mix(bgc, kMist, 0.36); // clearly dimmer than an enabled button
     }
     gc->SetPen(wxPen(edge, 1));
     gc->SetBrush(wxBrush(fill));
@@ -332,11 +333,11 @@ Slider::Slider(wxWindow* parent, int value, int lo, int hi) : wxControl(parent, 
         gc->SetPen(*wxTRANSPARENT_PEN);
         gc->SetBrush(wxBrush(kCardEdge));
         gc->DrawRoundedRectangle(pad, cy - th / 2, w, th, th / 2);
-        gc->SetBrush(wxBrush(IsEnabled() ? kOcean : kTide));
+        gc->SetBrush(wxBrush(IsEnabled() ? kOcean : wxColour(0x2A, 0x4F, 0x5E)));
         gc->DrawRoundedRectangle(pad, cy - th / 2, w * t, th, th / 2);
         const double rr = FromDIP(8);
         gc->SetPen(wxPen(kAbyss, 2));
-        gc->SetBrush(wxBrush(IsEnabled() ? kCyan : kTide));
+        gc->SetBrush(wxBrush(IsEnabled() ? kCyan : wxColour(0x2A, 0x4F, 0x5E)));
         gc->DrawEllipse(pad + w * t - rr, cy - rr, 2 * rr, 2 * rr);
     });
     Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) { if (!IsEnabled()) return; m_drag = true; CaptureMouse(); set_from_x(e.GetX()); });
@@ -380,15 +381,17 @@ Toggle::Toggle(wxWindow* parent, const wxString& label) : wxControl(parent, wxID
         if (!gc) return;
         const wxRect r = GetClientRect();
         const double w = FromDIP(36), h = FromDIP(20), y = (r.height - h) / 2.0;
-        gc->SetPen(wxPen(m_on ? kOcean : kCardEdge, 1));
-        gc->SetBrush(wxBrush(m_on ? kOcean : kCard));
+        const bool en = IsEnabled();
+        const wxColour dimOn(0x1B, 0x4A, 0x58), dimOff(0x12, 0x2C, 0x38);
+        gc->SetPen(wxPen(en ? (m_on ? kOcean : kCardEdge) : dimOff, 1));
+        gc->SetBrush(wxBrush(en ? (m_on ? kOcean : kCard) : (m_on ? dimOn : dimOff)));
         gc->DrawRoundedRectangle(0.5, y, w, h, h / 2);
         const double kr = h / 2 - FromDIP(3);
         gc->SetPen(*wxTRANSPARENT_PEN);
-        gc->SetBrush(wxBrush(m_on ? kFoam : kTide));
+        gc->SetBrush(wxBrush(en ? (m_on ? kFoam : kTide) : wxColour(0x3A, 0x62, 0x6E)));
         gc->DrawEllipse(m_on ? w - kr * 2 - FromDIP(3) : FromDIP(3), y + FromDIP(3), kr * 2, kr * 2);
         dc.SetFont(GetFont());
-        dc.SetTextForeground(m_hover ? kFoam : kMist);
+        dc.SetTextForeground(!en ? wxColour(0x4C, 0x75, 0x80) : (m_hover ? kFoam : kMist));
         const wxSize t = dc.GetTextExtent(GetLabel());
         dc.DrawText(GetLabel(), int(w) + FromDIP(10), (r.height - t.y) / 2);
     });
@@ -438,7 +441,7 @@ Stepper::Stepper(wxWindow* parent, double lo, double hi, double val, double inc,
                 gc->SetBrush(wxBrush(kDeep));
                 gc->DrawRoundedRectangle(x0 + 2, 2, bw - 4, r.height - 4, FromDIP(6));
             }
-            dc.SetTextForeground(IsEnabled() ? kCyan : kTide);
+            dc.SetTextForeground(IsEnabled() ? kCyan : wxColour(0x2A, 0x4F, 0x5E));
             const wxString s = dir < 0 ? wxString(L"\u2212") : wxString("+");
             const wxSize t = dc.GetTextExtent(s);
             dc.DrawText(s, x0 + (bw - t.x) / 2, (r.height - t.y) / 2);

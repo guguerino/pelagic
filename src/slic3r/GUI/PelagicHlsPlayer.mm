@@ -22,6 +22,7 @@ public:
         m_layer.frame = m_view.bounds;
         m_layer.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
         [m_view.layer addSublayer:m_layer];
+        m_view.hidden = YES; // shown only while a stream plays, so the host paints its placeholder
         [parent addSubview:m_view];
     }
     ~MacPlayer() override
@@ -43,10 +44,12 @@ public:
         m_player.muted = YES;
         m_layer.player = m_player;
         [m_player play];
+        m_view.hidden = NO;
         m_last_time = -1;
     }
     void stop() override
     {
+        m_view.hidden = YES;
         if (m_player) {
             [m_player pause];
             m_layer.player = nil;
