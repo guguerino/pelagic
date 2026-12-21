@@ -109,7 +109,7 @@ void PelagicCameraPanel::update(const FlashforgeStatus& st, const std::shared_pt
     }
     if (st.camera_url.empty()) {
         stop();
-        m_msg->SetLabel(wxString::FromUTF8("Câmera indisponível (sem endereço ou desligada)"));
+        m_msg->SetLabel(wxString::FromUTF8("Câmera indisponível — ligue-a ou confira o endereço"));
         // some models only publish the address after the stream is requested
         static long long last = 0;
         if (agent && now_ms() - last > 8000) {

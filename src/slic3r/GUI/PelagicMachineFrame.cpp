@@ -221,13 +221,13 @@ void PelagicMachineView::sync_banner()
 {
     if (!m_print_banner || !m_book) return;
     const int  pg   = m_book->GetSelection();
-    const bool want = m_last_printing && pg >= 1 && pg <= 4;
+    const bool want = m_last_printing && pg >= 0 && pg <= 4;
     if (m_print_banner_text) {
-        static const char* msgs[] = {"", "Impressão em andamento — as predefinições de temperatura ficam bloqueadas; os ajustes ao vivo continuam disponíveis.",
+        static const char* msgs[] = {"Impressão em andamento — Continuar só fica disponível quando a impressão estiver pausada; Pausar e Cancelar funcionam normalmente.", "Impressão em andamento — as predefinições de temperatura ficam bloqueadas; os ajustes ao vivo continuam disponíveis.",
                                      "Impressão em andamento — o movimento dos eixos e a extrusão ficam bloqueados para não estragar a peça.",
                                      "Impressão em andamento — carregar e descarregar filamento ficam bloqueados.",
                                      "Impressão em andamento — enviar e iniciar arquivos fica bloqueado."};
-        if (pg >= 1 && pg <= 4) {
+        if (pg >= 0 && pg <= 4) {
             const wxString t = wxString::FromUTF8("\xF0\x9F\x94\x92  ") + wxString::FromUTF8(msgs[pg]);
             if (m_print_banner_text->GetLabel() != t) m_print_banner_text->SetLabel(t);
         }
@@ -477,10 +477,10 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
         as->Add(r, 0, wxEXPAND | wxBOTTOM, 10);
     };
     group(PT("Detecção da mesa"), PT("Checa se a mesa está limpa"),
-          {mkbtn(PT("Retomar"), [](auto& a) { return a.plate_detect(true); }),
+          {mkbtn(PT("Ligar"), [](auto& a) { return a.plate_detect(true); }),
            mkbtn(PT("Desligar"), [](auto& a) { return a.plate_detect(false); })});
     group(PT("Inspeção da 1ª camada"), PT("Confere a primeira camada"),
-          {mkbtn(PT("Retomar"), [](auto& a) { return a.first_layer_detect(true); }),
+          {mkbtn(PT("Ligar"), [](auto& a) { return a.first_layer_detect(true); }),
            mkbtn(PT("Desligar"), [](auto& a) { return a.first_layer_detect(false); })});
     group(PT("Manutenção"), PT("Mesa vazia / apagar erro"),
           {mkbtn(PT("Liberar a mesa"), [](auto& a) { return a.clear_platform(); }),
@@ -729,7 +729,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         auto* t1 = new wxStaticText(m_files_empty, wxID_ANY, PT("Nenhum arquivo na impressora"));
         t1->SetFont(ui::font_of(t1, 2, true));
         t1->SetForegroundColour(kFoam);
-        auto* t2 = new wxStaticText(m_files_empty, wxID_ANY, PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista."));
+        auto* t2 = m_files_empty_text = new wxStaticText(m_files_empty, wxID_ANY, PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista."));
         t2->SetForegroundColour(ui::kMist);
         et->Add(t1, 0, wxBOTTOM, 4);
         et->Add(t2, 0);
@@ -863,6 +863,11 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     for (auto* b : m_motion_btns)
         b->Enable(!printing);
     if (m_start_btn) m_start_btn->Enable(!printing);
+    if (m_files_empty_text) {
+        const wxString t = printing ? PT("O envio de arquivos fica liberado quando a impressão terminar.")
+                                    : PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
+        if (m_files_empty_text->GetLabel() != t) { m_files_empty_text->SetLabel(t); m_files_empty->Layout(); }
+    }
     if (m_files_empty && m_files) {
         const bool empty = m_files->GetItemCount() == 0;
         if (m_files_empty->IsShown() != empty) {
