@@ -391,14 +391,17 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     m_hint->Wrap(520);
     auto* hp = new wxBoxSizer(wxHORIZONTAL);
     hp->Add(new pelagic_ui::Illustration(m_hint_card, pelagic_ui::Illustration::AccountKind, 128), 0, wxALL | wxALIGN_CENTER_VERTICAL, 18);
-    hp->Add(m_hint, 1, wxTOP | wxBOTTOM | wxRIGHT | wxALIGN_CENTER_VERTICAL, 18);
+    m_login = new pelagic_ui::Button(m_hint_card, PT("Entrar…"), pelagic_ui::Button::Primary);
+    auto* hv = new wxBoxSizer(wxVERTICAL);
+    hv->Add(m_hint, 0, wxBOTTOM, 14);
+    hv->Add(m_login, 0);
+    hp->Add(hv, 1, wxTOP | wxBOTTOM | wxRIGHT | wxALIGN_CENTER_VERTICAL, 18);
     m_hint_card->SetSizer(hp);
     v->Add(m_hint_card, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 12);
     auto* top = new wxBoxSizer(wxHORIZONTAL);
-    m_login  = new pelagic_ui::Button(this, PT("Entrar…"), pelagic_ui::Button::Primary);
     m_logout = new pelagic_ui::Button(this, PT("Sair da conta"), pelagic_ui::Button::Secondary);
     m_reload = new pelagic_ui::Button(this, PT("Atualizar lista"), pelagic_ui::Button::Secondary);
-    for (auto* b : {m_login, m_logout, m_reload})
+    for (auto* b : {(wxWindow*)m_logout, (wxWindow*)m_reload})
         top->Add(b, 0, wxRIGHT, 8);
     v->Add(top, 0, wxLEFT | wxRIGHT, 12);
 

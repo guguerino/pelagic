@@ -445,7 +445,7 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     };
     tile(PT("Bico"), m_t_nozzle, m_t_nozzle_s);
     tile(PT("Mesa"), m_t_bed, m_t_bed_s);
-    tile(PT("Câmara"), m_t_chamber, m_t_chamber_s);
+    tile(PT("Câmara térmica"), m_t_chamber, m_t_chamber_s);
     ts->Add(tiles, 0, wxEXPAND);
     auto* tp = new wxBoxSizer(wxVERTICAL);
     tp->Add(ts, 1, wxEXPAND | wxALL, 16);
