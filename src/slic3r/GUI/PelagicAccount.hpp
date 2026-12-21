@@ -20,6 +20,8 @@ public:
     static bool show_login(wxWindow* parent);
     // Login through the Flashforge web page (Google, Apple, ...), the same one Flash Studio uses.
     static bool show_web_login(wxWindow* parent);
+    // Anycubic: the user signs in on Anycubic's own page; Pelagic only reads the session token the page keeps.
+    static void show_anycubic_login(wxWindow* parent);
     // At startup: restores the saved session; if there is none (or it expired) asks the user to log in.
     static void startup(wxWindow* parent);
 };

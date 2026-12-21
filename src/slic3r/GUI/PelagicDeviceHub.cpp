@@ -14,6 +14,7 @@
 #include "slic3r/Utils/NetworkAgentFactory.hpp"
 #include "slic3r/Utils/FlashforgeAccount.hpp"
 #include "slic3r/Utils/CrealityCloud.hpp"
+#include "slic3r/Utils/AnycubicCloud.hpp"
 #include "PelagicRemote.hpp"
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
@@ -158,6 +159,9 @@ void PelagicDeviceHub::tour(const std::string& what)
             const int y = s_hub->m_acct_ff_lbl->GetParent()->GetScreenPosition().y - s_hub->m_list_scroll->GetScreenPosition().y + vy * std::max(1, ppy);
             s_hub->m_list_scroll->Scroll(0, std::max(0, (y - 20) / std::max(1, ppy)));
         }
+    } else if (what.rfind("remote:", 0) == 0) { // open the remote view of a demo machine
+        for (size_t i = 0; i < s_hub->m_entries.size(); ++i)
+            if (s_hub->m_entries[i].id == what.substr(7)) { s_hub->connect_entry((int) i); break; }
     } else if (what.rfind("brand:", 0) == 0) {
         s_hub->m_forced_list = true;
         s_hub->open_brand(what.substr(6));
@@ -259,7 +263,7 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
         row(wxString::FromUTF8("Flashforge"), PT("Sem conta"), &m_acct_ff_lbl, &m_acct_ff_btn);
         row(wxString::FromUTF8("Bambu Lab"), PT("Sem conta"), &m_acct_bbl_lbl, &m_acct_bbl_btn);
         row(wxString::FromUTF8("Creality"), PT("Sem conta"), &m_acct_cr_lbl, &m_acct_cr_btn);
-        row(wxString::FromUTF8("Anycubic"), PT("Conta na nuvem: em breve. Pela rede local já funciona sem conta."), nullptr, nullptr);
+        row(wxString::FromUTF8("Anycubic (experimental)"), PT("Sem conta"), &m_acct_ac_lbl, &m_acct_ac_btn);
         card->SetSizer(cv);
         col->Add(card, 0, wxEXPAND | wxBOTTOM, 20);
         m_acct_ff_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -314,6 +318,18 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
                         wxMessageBox(wxString::FromUTF8(err), PT("Conta Creality"), wxOK | wxICON_WARNING, self);
                 });
             }).detach();
+        });
+        m_acct_ac_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            auto& ac = AnycubicCloud::get();
+            if (ac.logged_in()) {
+                if (wxMessageBox(PT("Sair da conta Anycubic neste computador?"), PT("Conta Anycubic"), wxYES_NO | wxICON_QUESTION, this) == wxYES) {
+                    ac.logout();
+                    refresh();
+                }
+                return;
+            }
+            PelagicAccount::show_anycubic_login(this);
+            refresh();
         });
         m_acct_bbl_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
             if (!NetworkAgent::is_network_module_loaded() || !wxGetApp().getAgent()) {
@@ -701,12 +717,65 @@ void PelagicDeviceHub::show_entry_details(int i)
         connect_entry(i);
 }
 
+namespace {
+// Development aid (PELAGIC_DEMO=1): canned cloud printers so the remote view can be reviewed without an account.
+RemoteInfo demo_remote_info(const std::string& id)
+{
+    RemoteInfo r;
+    r.found = true; r.online = true; r.live = true;
+    if (id == "demo:creality") {
+        r.brand = "Creality"; r.title = "K1 Max da oficina"; r.model = "Creality K1 Max";
+        r.printing = true; r.file = "suporte_camera_v3.gcode"; r.progress = 62; r.left_seconds = 5400;
+        r.nozzle = 219.6; r.nozzle_target = 220; r.bed = 59.8; r.bed_target = 60; r.light = true; r.state_text = "Imprimindo";
+    } else {
+        r.brand = "Anycubic"; r.title = "Kobra 3 Combo"; r.model = "Anycubic Kobra 3 Combo";
+        r.printing = false; r.has_light = false; r.progress = 0; r.nozzle = 24.1; r.nozzle_target = 0; r.bed = 23.4; r.bed_target = 0; r.state_text = "Pronta";
+    }
+    return r;
+}
+} // namespace
+
 void PelagicDeviceHub::connect_entry(int i)
 {
     if (i < 0 || i >= (int) m_entries.size())
         return;
     const Entry e = m_entries[i];
 
+    if (e.id.rfind("demo:", 0) == 0) {
+        const std::string id = e.id;
+        auto* rv = new PelagicRemoteView(this, wxString::FromUTF8(e.brand), [id] { return demo_remote_info(id); },
+                                         [](const std::string&) { return std::string("Modo demonstração: nenhum comando é enviado."); }, nullptr);
+        rv->Show();
+        return;
+    }
+    if (e.brand == "Anycubic") {
+        const std::string id = e.id;
+        auto* rv = new PelagicRemoteView(
+            this, wxString::FromUTF8("Anycubic"),
+            [id]() {
+                RemoteInfo r;
+                r.brand = "Anycubic";
+                for (auto& d : AnycubicCloud::get().devices())
+                    if (d.id == id) {
+                        r.found = true; r.title = d.name.empty() ? d.model : d.name; r.model = d.model; r.file = d.file;
+                        r.online = d.online; r.printing = d.busy; r.has_light = false;
+                        r.progress = d.progress;
+                        r.has_temps = d.has_temps;
+                        r.nozzle = d.nozzle; r.nozzle_target = d.nozzle_target; r.bed = d.bed; r.bed_target = d.bed_target;
+                        r.state_text = !d.online ? "Offline" : (d.busy ? "Imprimindo" : "Pronta");
+                    }
+                if (!r.found) r.state_text = "Não encontrada";
+                return r;
+            },
+            [id](const std::string& what) {
+                for (auto& d : AnycubicCloud::get().devices())
+                    if (d.id == id) return AnycubicCloud::get().command(d.id, d.project_id, what);
+                return std::string("Impressora não encontrada na conta.");
+            },
+            [] { AnycubicCloud::get().refresh_devices(); });
+        rv->Show();
+        return;
+    }
     if (e.brand == "Creality") {
         const std::string name = e.id;
         auto* rv = new PelagicRemoteView(
@@ -869,10 +938,20 @@ void PelagicDeviceHub::refresh()
             m_acct_cr_btn->SetKind(cr_in && !cc.session_expired() ? ui::Button::Secondary : ui::Button::Primary);
         }
     }
-    if (!m_cr_restored) {   // reopen the saved Creality session once, in the background
+    {
+        auto& ac = AnycubicCloud::get();
+        const bool in = ac.logged_in();
+        m_acct_ac_lbl->SetLabel(in ? (ac.session_expired() ? PT("Sessão expirada — entre de novo") : PT("Conectada: ") + wxString::FromUTF8(ac.user()))
+                                   : PT("Sem conta — entre para ver suas Anycubic de qualquer lugar (atualiza a cada 30 s)"));
+        m_acct_ac_btn->SetLabel(in && !ac.session_expired() ? PT("Sair") : PT("Entrar…"));
+        m_acct_ac_btn->SetKind(in && !ac.session_expired() ? ui::Button::Secondary : ui::Button::Primary);
+    }
+    if (!m_cr_restored) {   // reopen the saved cloud sessions once, in the background
         m_cr_restored = true;
         if (CrealityCloud::get().has_saved_session())
             std::thread([] { CrealityCloud::get().restore(); }).detach();
+        if (AnycubicCloud::get().has_saved_session())
+            std::thread([] { AnycubicCloud::get().restore(); }).detach();
     }
 
     // flashforge page
@@ -901,6 +980,12 @@ void PelagicDeviceHub::refresh()
         cloud_serials.insert(d.serial);
         entries.push_back(e);
     }
+    if (std::getenv("PELAGIC_DEMO")) {
+        Entry a; a.cloud = true; a.brand = "Creality"; a.id = "demo:creality"; a.serial = "demo"; a.name = "K1 Max da oficina"; a.model = "Creality K1 Max"; a.status = "printing";
+        Entry b; b.cloud = true; b.brand = "Anycubic"; b.id = "demo:anycubic"; b.serial = "demo"; b.name = "Kobra 3 Combo"; b.model = "Anycubic Kobra 3 Combo"; b.status = "ready";
+        entries.push_back(a);
+        entries.push_back(b);
+    }
     for (auto& d : CrealityCloud::get().devices()) {
         Entry e;
         e.cloud  = true;
@@ -910,6 +995,17 @@ void PelagicDeviceHub::refresh()
         e.name   = d.alias.empty() ? d.name : d.alias;
         e.model  = d.model;
         e.status = !d.online ? "offline" : (d.printing() ? "printing" : (d.paused() ? "paused" : "ready"));
+        entries.push_back(e);
+    }
+    for (auto& d : AnycubicCloud::get().devices()) {
+        Entry e;
+        e.cloud  = true;
+        e.brand  = "Anycubic";
+        e.id     = d.id;
+        e.serial = d.key;
+        e.name   = d.name.empty() ? d.model : d.name;
+        e.model  = d.model;
+        e.status = !d.online ? "offline" : (d.busy ? "printing" : "ready");
         entries.push_back(e);
     }
     if (auto* dev = wxGetApp().getDeviceManager()) {

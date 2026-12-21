@@ -37,3 +37,14 @@ for i in 0 1 2 3 4 5; do
   done
   if [ -n "$ID" ]; then sleep 2; screencapture -x -o -l "$ID" "$OUT/maquina_${pages[$i]}.png" && echo "ok maquina_${pages[$i]}"; fi
 done
+
+# vistas remotas (so nuvem) das maquinas de demonstracao
+for b in Creality Anycubic; do
+  ID=""
+  for try in $(seq 1 60); do
+    ID=$(swift /tmp/pelagic_wid.swift "Pelagic — $b" 2>/dev/null | head -1)
+    [ -n "$ID" ] && break
+    sleep 1
+  done
+  if [ -n "$ID" ]; then sleep 2; screencapture -x -o -l "$ID" "$OUT/remoto_$(echo $b | tr A-Z a-z).png" && echo "ok remoto_$b"; fi
+done

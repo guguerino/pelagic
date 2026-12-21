@@ -2,6 +2,7 @@
 #include "PelagicAccount.hpp"
 #include "GUI_App.hpp"
 #include "slic3r/Utils/FlashforgeAccount.hpp"
+#include "slic3r/Utils/AnycubicCloud.hpp"
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "slic3r/GUI/Widgets/WebView.hpp"
@@ -17,6 +18,7 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
+#include <wx/timer.h>
 #include <wx/weakref.h>
 
 #include <atomic>
@@ -321,6 +323,82 @@ private:
     std::atomic<bool> m_busy{false};
 };
 } // namespace
+
+namespace {
+// Anycubic: Anycubic's own web page inside a private web view. The page keeps its session token in localStorage
+// ("XX-Token"); it is read from there once the user has signed in, then the dialog closes.
+class AnycubicLoginDialog : public wxDialog
+{
+public:
+    explicit AnycubicLoginDialog(wxWindow* parent)
+        : wxDialog(parent, wxID_ANY, PT("Entrar na conta Anycubic"), wxDefaultPosition, wxSize(560, 760), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER), m_timer(this)
+    {
+        auto* v = new wxBoxSizer(wxVERTICAL);
+        const wxString url = wxString::FromUTF8("https://cloud-universe.anycubic.com/");
+#ifdef __WXOSX__
+        wxWebViewConfiguration cfg = wxWebView::NewConfiguration();
+        cfg.EnablePersistentStorage(false); // private: never reuses an older session
+        m_browser = wxWebView::New(cfg);
+        if (m_browser) {
+            m_browser->Create(this, wxID_ANY, url, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
+            m_browser->AddScriptMessageHandler("wx");
+        }
+#else
+        m_browser = WebView::CreateWebView(this, url);
+#endif
+        if (!m_browser) {
+            v->Add(new wxStaticText(this, wxID_ANY, PT("Não foi possível criar o navegador embutido.")), 1, wxALL, 20);
+        } else {
+            v->Add(m_browser, 1, wxEXPAND);
+            m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &AnycubicLoginDialog::on_message, this);
+            Bind(wxEVT_TIMER, [this](wxTimerEvent&) { poll(); });
+            m_timer.Start(1500);
+        }
+        v->Add(new wxStaticText(this, wxID_ANY, PT("Entre normalmente na Anycubic. Entrar aqui pode desconectar o app da Anycubic.")), 0, wxALL, 8);
+        SetSizer(v);
+        CentreOnParent();
+    }
+    ~AnycubicLoginDialog() override { m_timer.Stop(); }
+
+private:
+    void poll()
+    {
+        if (m_browser && !m_done)
+            m_browser->RunScriptAsync(wxString::FromUTF8(
+                "try{var t=window.localStorage.getItem('XX-Token');"
+                "if(t&&t.length>16&&window.wx&&window.wx.postMessage)"
+                "window.wx.postMessage(JSON.stringify({command:'ac_token',token:t}));}catch(e){}"));
+    }
+    void on_message(wxWebViewEvent& evt)
+    {
+        nlohmann::json j = nlohmann::json::parse(evt.GetString().ToStdString(wxConvUTF8), nullptr, false);
+        if (j.is_discarded() || !j.is_object() || j.value("command", std::string()) != "ac_token" || m_done)
+            return;
+        const std::string token = j.value("token", std::string());
+        if (token.empty()) return;
+        m_done = true; // the token itself is never logged
+        m_timer.Stop();
+        std::thread([token] {
+            const std::string err = AnycubicCloud::get().login_with_token(token);
+            wxGetApp().CallAfter([err] {
+                if (!err.empty() && !AnycubicCloud::get().logged_in())
+                    wxMessageBox(wxString::FromUTF8(err), PT("Conta Anycubic"), wxOK | wxICON_WARNING);
+            });
+        }).detach();
+        EndModal(wxID_OK);
+    }
+
+    wxWebView* m_browser{};
+    wxTimer    m_timer;
+    bool       m_done{false};
+};
+} // namespace
+
+void PelagicAccount::show_anycubic_login(wxWindow* parent)
+{
+    AnycubicLoginDialog dlg(parent);
+    dlg.ShowModal();
+}
 
 bool PelagicAccount::show_web_login(wxWindow* parent)
 {

@@ -823,6 +823,10 @@ set(SLIC3R_GUI_SOURCES
     Utils/FlashforgeAccount.cpp
     Utils/CrealityCloud.cpp
     Utils/MqttLite.cpp
+    Utils/SessionStore.cpp
+    Utils/SessionStore.hpp
+    Utils/AnycubicCloud.cpp
+    Utils/AnycubicCloud.hpp
     Utils/MqttLite.hpp
     Utils/CrealityCloud.hpp
     Utils/FlashforgePrinterAgent.hpp

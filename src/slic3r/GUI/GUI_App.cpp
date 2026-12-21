@@ -3863,6 +3863,11 @@ bool GUI_App::on_init_inner()
         wxCallLater(start + 2 * gap + 2500, [] { PelagicDeviceHub::tour("list"); }); // again after the tab is shown (scroll for PELAGIC_TOUR_ACCOUNTS)
         wxCallLater(start + 3 * gap - 3000, [] { PelagicDeviceHub::tour("brand:Creality"); });
         wxCallLater(start + 4 * gap, [] { PelagicDeviceHub::tour("details:Creality:Creality K2 Plus"); });
+        if (std::getenv("PELAGIC_DEMO")) { // remote (cloud-only) views of the demo machines, opened after the printer panel pages
+            const int rbase = start + 6 * gap + 6 * 12000 + 6000;
+            wxCallLater(rbase, [] { PelagicDeviceHub::tour("remote:demo:creality"); });
+            wxCallLater(rbase + 12000, [] { PelagicDeviceHub::tour("remote:demo:anycubic"); });
+        }
         if (std::getenv("PELAGIC_DEMO")) { // printer panel in its own window, one page per step
             const int base = start + 6 * gap;
             wxCallLater(base - 2000, [this] { PelagicMachineFrame::show_or_raise(mainframe, false); });

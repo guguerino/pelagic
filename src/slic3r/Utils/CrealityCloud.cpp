@@ -1,6 +1,7 @@
 #include "CrealityCloud.hpp"
 
 #include "Http.hpp"
+#include "SessionStore.hpp"
 #include "libslic3r/Utils.hpp"
 
 #include <boost/algorithm/string/predicate.hpp>
@@ -33,72 +34,6 @@ Region region_of(const std::string& r)
     if (r == "china")
         return {"https://id.creality.cn", "https://api.crealitycloud.cn", "8ea5010984fa52a298f12110af8b05d0"};
     return {"https://id.creality.com", "https://api.crealitycloud.com", "f9c302ecc29c59a0a6e921ff39a073ca"};
-}
-
-// ---- session file: AES-256-GCM, mode 0600 (same scheme as the Flashforge session) -----------------------------------
-std::string secret_path() { return (boost::filesystem::path(Slic3r::data_dir()) / "creality.session").string(); }
-
-std::vector<unsigned char> secret_key()
-{
-    const std::string seed = "pelagic-creality:" + wxGetUserId().ToStdString() + ":" + Slic3r::data_dir();
-    std::vector<unsigned char> k(SHA256_DIGEST_LENGTH);
-    SHA256(reinterpret_cast<const unsigned char*>(seed.data()), seed.size(), k.data());
-    return k;
-}
-
-bool secret_save(const std::string& plain)
-{
-    unsigned char iv[12];
-    if (RAND_bytes(iv, sizeof(iv)) != 1) return false;
-    const auto key = secret_key();
-    std::string ct(plain.size(), '\0');
-    unsigned char tag[16];
-    int len = 0, total = 0;
-    EVP_CIPHER_CTX* c = EVP_CIPHER_CTX_new();
-    bool ok = c && EVP_EncryptInit_ex(c, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1 &&
-              EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_SET_IVLEN, 12, nullptr) == 1 && EVP_EncryptInit_ex(c, nullptr, nullptr, key.data(), iv) == 1 &&
-              EVP_EncryptUpdate(c, reinterpret_cast<unsigned char*>(&ct[0]), &len, reinterpret_cast<const unsigned char*>(plain.data()), (int) plain.size()) == 1;
-    total = len;
-    ok = ok && EVP_EncryptFinal_ex(c, reinterpret_cast<unsigned char*>(&ct[0]) + total, &len) == 1 &&
-         EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_GET_TAG, 16, tag) == 1;
-    if (c) EVP_CIPHER_CTX_free(c);
-    if (!ok) return false;
-    const std::string path = secret_path();
-    {
-        std::ofstream f(path, std::ios::binary | std::ios::trunc);
-        if (!f) return false;
-        f.write(reinterpret_cast<const char*>(iv), 12);
-        f.write(reinterpret_cast<const char*>(tag), 16);
-        f.write(ct.data(), (std::streamsize) ct.size());
-    }
-    boost::filesystem::permissions(path, boost::filesystem::owner_read | boost::filesystem::owner_write);
-    return true;
-}
-
-bool secret_load(std::string& plain_out)
-{
-    std::ifstream f(secret_path(), std::ios::binary);
-    if (!f) return false;
-    std::string all((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-    if (all.size() < 29) return false;
-    unsigned char iv[12], tag[16];
-    std::memcpy(iv, all.data(), 12);
-    std::memcpy(tag, all.data() + 12, 16);
-    const std::string ct = all.substr(28);
-    const auto key = secret_key();
-    std::string plain(ct.size(), '\0');
-    int len = 0, total = 0;
-    EVP_CIPHER_CTX* c = EVP_CIPHER_CTX_new();
-    bool ok = c && EVP_DecryptInit_ex(c, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1 &&
-              EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_SET_IVLEN, 12, nullptr) == 1 && EVP_DecryptInit_ex(c, nullptr, nullptr, key.data(), iv) == 1 &&
-              EVP_DecryptUpdate(c, reinterpret_cast<unsigned char*>(&plain[0]), &len, reinterpret_cast<const unsigned char*>(ct.data()), (int) ct.size()) == 1;
-    total = len;
-    ok = ok && EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_SET_TAG, 16, tag) == 1 &&
-         EVP_DecryptFinal_ex(c, reinterpret_cast<unsigned char*>(&plain[0]) + total, &len) == 1;
-    if (c) EVP_CIPHER_CTX_free(c);
-    if (!ok) return false;
-    plain_out = plain;
-    return true;
 }
 
 std::string uuid4() { return boost::uuids::to_string(boost::uuids::random_generator()()); }
@@ -135,7 +70,7 @@ CrealityCloud::~CrealityCloud()
 
 bool CrealityCloud::logged_in() const { return m_logged_in; }
 std::string CrealityCloud::user() const { std::lock_guard<std::mutex> l(m_mutex); return m_account; }
-bool CrealityCloud::has_saved_session() const { std::string s; return secret_load(s); }
+bool CrealityCloud::has_saved_session() const { std::string s; return session_store::load("creality", s); }
 std::vector<CrealityCloudDevice> CrealityCloud::devices() const { std::lock_guard<std::mutex> l(m_mutex); return m_devices; }
 void CrealityCloud::set_on_change(std::function<void()> fn) { std::lock_guard<std::mutex> l(m_mutex); m_on_change = std::move(fn); }
 void CrealityCloud::notify()
@@ -214,13 +149,13 @@ void CrealityCloud::save_session() const
 {
     json j;
     { std::lock_guard<std::mutex> l(m_mutex); j = {{"t", m_token}, {"u", m_uid}, {"a", m_account}, {"r", m_region}}; }
-    secret_save(j.dump());
+    session_store::save("creality", j.dump());
 }
 
 std::string CrealityCloud::restore()
 {
     std::string plain;
-    if (!secret_load(plain)) return "Sem sessão salva.";
+    if (!session_store::load("creality", plain)) return "Sem sessão salva.";
     json j = json::parse(plain, nullptr, false);
     if (j.is_discarded() || !j.contains("t")) return "Sessão salva inválida.";
     {
@@ -245,7 +180,7 @@ void CrealityCloud::logout()
         m_token.clear(); m_uid.clear(); m_account.clear(); m_devices.clear();
     }
     boost::system::error_code ec;
-    boost::filesystem::remove(secret_path(), ec);
+    session_store::remove("creality");
     notify();
 }
 

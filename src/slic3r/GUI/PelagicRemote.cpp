@@ -19,7 +19,7 @@ static wxString PT(const char* s) { return wxString::FromUTF8(s); }
 
 PelagicRemoteView::PelagicRemoteView(wxWindow* parent, const wxString& brand, std::function<RemoteInfo()> getter,
                                      std::function<std::string(const std::string&)> command, std::function<void()> refresh)
-    : wxFrame(parent, wxID_ANY, U("Pelagic \xE2\x80\x94 ") + brand, wxDefaultPosition, wxSize(720, 620),
+    : wxFrame(parent, wxID_ANY, U("Pelagic \xE2\x80\x94 ") + brand, wxDefaultPosition, wxSize(720, 560),
               wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT),
       m_get(std::move(getter)), m_cmd(std::move(command)), m_refresh(std::move(refresh)), m_timer(this)
 {
@@ -140,13 +140,18 @@ void PelagicRemoteView::update()
     m_banner->SetBackgroundColour(offline ? wxColour(0x3A, 0x2E, 0x12) : kAbyss);
     const bool job = i.printing || i.paused;
     m_file->SetLabel(job ? wxString::FromUTF8(i.file.empty() ? "Imprimindo" : i.file.c_str()) : PT("Nenhuma impressão em andamento"));
-    m_pct->SetLabel(job ? wxString::Format("%d%%", i.progress) : wxString(U("\xE2\x80\x94")));
-    static_cast<ui::Bar*>(m_bar)->SetValue(job ? i.progress : 0);
+    m_pct->SetLabel(job && i.progress >= 0 ? wxString::Format("%d%%", i.progress) : wxString(U("\xE2\x80\x94")));
+    static_cast<ui::Bar*>(m_bar)->SetValue(job && i.progress > 0 ? i.progress : 0);
     if (job && i.left_seconds > 0)
         m_left->SetLabel(wxString::Format(PT("Faltam %d:%02d h"), i.left_seconds / 3600, (i.left_seconds / 60) % 60));
     else
         m_left->SetLabel(wxEmptyString);
-    m_temps->SetLabel(wxString::Format(PT("Bico %.0f / %.0f °C     Mesa %.0f / %.0f °C"), i.nozzle, i.nozzle_target, i.bed, i.bed_target));
+    m_temps->SetLabel(i.has_temps ? wxString::Format(PT("Bico %.0f / %.0f °C     Mesa %.0f / %.0f °C"), i.nozzle, i.nozzle_target, i.bed, i.bed_target)
+                                  : PT("A nuvem desta marca não informa as temperaturas"));
+    m_pct->Show(job);
+    static_cast<ui::Bar*>(m_bar)->Show(job);
+    m_left->Show(job && i.left_seconds > 0);
+    for (void* b : {m_pause, m_resume, m_cancel}) static_cast<ui::Button*>(b)->Show(job);
     static_cast<ui::Button*>(m_pause)->Enable(!offline && i.printing);
     static_cast<ui::Button*>(m_resume)->Enable(!offline && i.paused);
     static_cast<ui::Button*>(m_cancel)->Enable(!offline && job);
