@@ -108,7 +108,7 @@ void Button::on_paint(wxPaintEvent&)
         const wxColour bgc = p ? p->GetBackgroundColour() : kCard;
         fill = bgc;
         edge = mix(bgc, kCardEdge, 0.45);
-        text = mix(bgc, kMist, 0.36); // clearly dimmer than an enabled button
+        text = mix(bgc, kMist, 0.5); // clearly dimmer than an enabled button
     }
     gc->SetPen(wxPen(edge, 1));
     gc->SetBrush(wxBrush(fill));

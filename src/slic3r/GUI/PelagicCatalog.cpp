@@ -276,7 +276,12 @@ void load_details(ModelInfo& m)
             double minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
             auto   add = [&](const std::string& pt) {
                 double x = 0, y = 0;
-                if (sscanf(pt.c_str(), "%lfx%lf", &x, &y) == 2) {
+                const size_t xp = pt.find('x'); // not sscanf: "0x0" would be read as a hex number
+                bool ok = false;
+                if (xp != std::string::npos && xp > 0) {
+                    try { x = std::stod(pt.substr(0, xp)); y = std::stod(pt.substr(xp + 1)); ok = true; } catch (...) {}
+                }
+                if (ok) {
                     minx = std::min(minx, x); maxx = std::max(maxx, x);
                     miny = std::min(miny, y); maxy = std::max(maxy, y);
                 }
@@ -313,7 +318,7 @@ wxImage load_cover(const std::string& path, int size)
     if (it != cache.end()) return it->second;
     wxImage img;
     if (img.LoadFile(wxString::FromUTF8(path.c_str()), wxBITMAP_TYPE_PNG) && img.IsOk()) {
-        const double s = std::min(double(size) / img.GetWidth(), double(size) / img.GetHeight());
+        const double s = std::min(1.0, std::min(double(size) / img.GetWidth(), double(size) / img.GetHeight()));
         img            = img.Scale(std::max(1, int(img.GetWidth() * s)), std::max(1, int(img.GetHeight() * s)), wxIMAGE_QUALITY_HIGH);
     } else
         img = wxImage();
@@ -326,7 +331,6 @@ Tile::Tile(wxWindow* parent, const wxSize& size) : wxControl(parent, wxID_ANY, w
 {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetMinSize(wxSize(FromDIP(size.x), FromDIP(size.y)));
-    SetMaxSize(wxSize(FromDIP(size.x), FromDIP(size.y)));
     SetCursor(wxCursor(wxCURSOR_HAND));
     Bind(wxEVT_ENTER_WINDOW, [this](wxMouseEvent&) { m_hover = true; Refresh(); });
     Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent&) { m_hover = false; m_info_hover = false; Refresh(); });
@@ -360,22 +364,23 @@ Tile::Tile(wxWindow* parent, const wxSize& size) : wxControl(parent, wxID_ANY, w
         gc->DrawRoundedRectangle(1, 1, r.width - 2, r.height - 2, R);
 
         // picture area
-        const double ph = r.height * 0.52;
+        const double top = FromDIP(46); // strip for the status badge and the info button; the picture never goes under it
+        const double ph  = r.height * 0.58;
         gc->SetPen(*wxTRANSPARENT_PEN);
         gc->SetBrush(wxBrush(blend(kCard, kDeep, 0.55)));
-        gc->DrawRoundedRectangle(FromDIP(8), FromDIP(8), r.width - FromDIP(16), ph - FromDIP(8), FromDIP(10));
+        gc->DrawRoundedRectangle(FromDIP(8), top, r.width - FromDIP(16), ph - top, FromDIP(10));
         if (m_img.IsOk()) {
-            wxBitmap bmp(m_img);
+            const wxBitmap& bmp = m_bmp;
             const double iw = bmp.GetWidth(), ih = bmp.GetHeight();
-            const double s  = std::min((r.width - FromDIP(28)) / iw, (ph - FromDIP(22)) / ih);
+            const double s  = std::min((r.width - FromDIP(28)) / iw, (ph - top - FromDIP(12)) / ih);
             const double w = iw * s, h = ih * s;
-            gc->DrawBitmap(bmp, (r.width - w) / 2, FromDIP(8) + (ph - FromDIP(8) - h) / 2, w, h);
+            gc->DrawBitmap(bmp, (r.width - w) / 2, top + (ph - top - h) / 2, w, h);
         } else {
             gc->SetFont(wxFont(wxFontInfo(FromDIP(34)).Bold()), blend(kCard, kTide, 0.5));
             double tw, th;
             const wxString glyph = m_title.empty() ? wxString("?") : wxString(m_title.Left(1).Upper());
             gc->GetTextExtent(glyph, &tw, &th);
-            gc->DrawText(glyph, (r.width - tw) / 2, FromDIP(8) + (ph - FromDIP(8) - th) / 2);
+            gc->DrawText(glyph, (r.width - tw) / 2, top + (ph - top - th) / 2);
         }
 
         auto pill = [&](double x, double y, const Badge& b, bool dot) {
@@ -400,17 +405,17 @@ Tile::Tile(wxWindow* parent, const wxSize& size) : wxControl(parent, wxID_ANY, w
             return w;
         };
         if (!m_status.text.empty())
-            pill(FromDIP(16), FromDIP(16), m_status, true);
+            pill(FromDIP(14), FromDIP(12), m_status, true);
 
         // info button
         if (m_info) {
             const wxRect ir = info_rect();
-            gc->SetPen(wxPen(m_info_hover ? kCyan : kTide, 1));
+            gc->SetPen(wxPen(m_info_hover ? kCyan : kMist, 1));
             gc->SetBrush(wxBrush(m_info_hover ? blend(kCard, kCyan, 0.2) : kCard));
             gc->DrawEllipse(ir.x, ir.y, ir.width, ir.height);
             wxFont f = GetFont();
             f.SetWeight(wxFONTWEIGHT_BOLD);
-            gc->SetFont(f, m_info_hover ? kCyan : kTide);
+            gc->SetFont(f, m_info_hover ? kCyan : kMist);
             double tw, th;
             gc->GetTextExtent("i", &tw, &th);
             gc->DrawText("i", ir.x + (ir.width - tw) / 2, ir.y + (ir.height - th) / 2);
@@ -457,7 +462,7 @@ wxRect Tile::info_rect() const
 {
     const wxRect r = GetClientRect();
     const int    d = FromDIP(24);
-    return wxRect(r.width - d - FromDIP(14), FromDIP(14), d, d);
+    return wxRect(r.width - d - FromDIP(14), FromDIP(11), d, d);
 }
 
 void Tile::set(const wxString& title, const wxString& subtitle, const wxImage& image, const std::vector<Badge>& badges, const Badge& status, bool info_button)
@@ -465,6 +470,7 @@ void Tile::set(const wxString& title, const wxString& subtitle, const wxImage& i
     m_title  = title;
     m_sub    = subtitle;
     m_img    = image;
+    m_bmp    = image.IsOk() ? wxBitmap(image) : wxBitmap();
     m_badges = badges;
     m_status = status;
     m_info   = info_button;
@@ -490,12 +496,18 @@ void Flow::Relayout()
     const int w = GetClientSize().x;
     if (w <= 0) return;
     const int gap = FromDIP(m_gap);
-    int x = 0, y = 0, row_h = 0;
+    // columns that fit, then stretch the tiles so the rows fill the whole width
+    int minw = 0;
+    for (wxWindow* c : GetChildren()) minw = std::max(minw, c->GetMinSize().x);
+    const int cols = minw > 0 ? std::max(1, (w + gap) / (minw + gap)) : 1;
+    const int cw   = cols > 0 && minw > 0 ? (w - gap * (cols - 1)) / cols : minw;
+    int x = 0, y = 0, row_h = 0, col = 0;
     for (wxWindow* c : GetChildren()) {
         const wxSize s = c->GetMinSize();
-        if (x > 0 && x + s.x > w) { x = 0; y += row_h + gap; row_h = 0; }
-        c->SetSize(x, y, s.x, s.y);
-        x += s.x + gap;
+        if (col == cols) { x = 0; col = 0; y += row_h + gap; row_h = 0; }
+        c->SetSize(x, y, std::max(cw, s.x), s.y);
+        x += std::max(cw, s.x) + gap;
+        ++col;
         row_h = std::max(row_h, s.y);
     }
     const int h = GetChildren().empty() ? 1 : y + row_h;
@@ -513,69 +525,163 @@ void Flow::Relayout()
 
 // ------------------------------------------------------------------------------------------------ details
 namespace {
+// Rounded pill with a coloured dot, used for the connection/status rows of the detail dialog.
+class Chip : public wxControl
+{
+public:
+    Chip(wxWindow* parent, const wxString& text, const wxColour& colour, bool dot = true) : wxControl(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE), m_t(text), m_c(colour), m_dot(dot)
+    {
+        SetBackgroundStyle(wxBG_STYLE_PAINT);
+        wxFont f = GetFont();
+        f.SetWeight(wxFONTWEIGHT_BOLD);
+        SetFont(f);
+        Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+            wxAutoBufferedPaintDC dc(this);
+            wxWindow* p = GetParent();
+            dc.SetBackground(wxBrush(p ? p->GetBackgroundColour() : kAbyss));
+            dc.Clear();
+            std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+            if (!gc) return;
+            const wxRect r = GetClientRect();
+            gc->SetPen(wxPen(m_c, 1));
+            gc->SetBrush(wxBrush(blend(p ? p->GetBackgroundColour() : kAbyss, m_c, 0.16)));
+            gc->DrawRoundedRectangle(0.5, 0.5, r.width - 1, r.height - 1, (r.height - 1) / 2.0);
+            double x = FromDIP(10);
+            if (m_dot) {
+                gc->SetPen(*wxTRANSPARENT_PEN);
+                gc->SetBrush(wxBrush(m_c));
+                const double d = FromDIP(7);
+                gc->DrawEllipse(x, (r.height - d) / 2, d, d);
+                x += d + FromDIP(6);
+            }
+            gc->SetFont(GetFont(), m_c);
+            double tw, th;
+            gc->GetTextExtent(m_t, &tw, &th);
+            gc->DrawText(m_t, x, (r.height - th) / 2);
+        });
+    }
+
+protected:
+    wxSize DoGetBestSize() const override
+    {
+        wxClientDC dc(const_cast<Chip*>(this));
+        dc.SetFont(GetFont());
+        const wxSize t = dc.GetTextExtent(m_t);
+        return wxSize(t.x + FromDIP(m_dot ? 36 : 22), t.y + FromDIP(10));
+    }
+
+private:
+    wxString m_t;
+    wxColour m_c;
+    bool     m_dot;
+};
+
+wxPanel* spec_tile(wxWindow* parent, const wxString& label, const wxString& value)
+{
+    auto* p = make_card(parent);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    auto* l = new wxStaticText(p, wxID_ANY, label.Upper());
+    l->SetForegroundColour(kTide);
+    wxFont lf = l->GetFont();
+    lf.SetPointSize(std::max(7, lf.GetPointSize() - 2));
+    lf.SetWeight(wxFONTWEIGHT_BOLD);
+    l->SetFont(lf);
+    auto* t = new wxStaticText(p, wxID_ANY, value);
+    t->SetForegroundColour(kFoam);
+    wxFont tf = t->GetFont();
+    tf.SetPointSize(tf.GetPointSize() + 2);
+    tf.SetWeight(wxFONTWEIGHT_BOLD);
+    t->SetFont(tf);
+    v->Add(l, 0, wxLEFT | wxRIGHT | wxTOP, 12);
+    v->Add(t, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxTOP, 12);
+    v->GetItem(t)->SetBorder(12);
+    p->SetSizer(v);
+    return p;
+}
+
 class DetailsDialog : public wxDialog
 {
 public:
     DetailsDialog(wxWindow* parent, const wxString& title, const wxString& sub, const wxImage& image, const std::vector<Badge>& badges,
-                  const std::vector<DetailRow>& rows, const wxString& note, const wxString& primary)
+                  const std::vector<DetailRow>& specs, const std::vector<ConnRow>& conns, const wxString& note, const wxString& primary)
         : wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE)
     {
         SetBackgroundColour(kAbyss);
         auto* root = new wxBoxSizer(wxHORIZONTAL);
-        auto* left = new wxBoxSizer(wxVERTICAL);
-        auto* pic  = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(240), FromDIP(240)));
+
+        // picture plate
+        auto* pic = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(FromDIP(300), FromDIP(340)));
         pic->SetBackgroundColour(kCard);
         wxImage img = image;
-        pic->Bind(wxEVT_PAINT, [pic, img](wxPaintEvent&) {
+        pic->Bind(wxEVT_PAINT, [pic, img, this](wxPaintEvent&) {
             wxAutoBufferedPaintDC dc(pic);
-            dc.SetBackground(wxBrush(kCard));
+            std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+            const wxSize cs = pic->GetClientSize();
+            dc.SetBackground(wxBrush(kAbyss));
             dc.Clear();
+            if (!gc) return;
+            gc->SetPen(*wxTRANSPARENT_PEN);
+            gc->SetBrush(gc->CreateLinearGradientBrush(0, 0, 0, cs.y, kDeep, kCard));
+            gc->DrawRoundedRectangle(0, 0, cs.x, cs.y, FromDIP(16));
             if (img.IsOk()) {
                 wxBitmap b(img);
-                dc.DrawBitmap(b, (pic->GetClientSize().x - b.GetWidth()) / 2, (pic->GetClientSize().y - b.GetHeight()) / 2, true);
+                const double s = std::min(1.0, std::min((cs.x - FromDIP(40)) / double(b.GetWidth()), (cs.y - FromDIP(40)) / double(b.GetHeight())));
+                const double w = b.GetWidth() * s, h = b.GetHeight() * s;
+                gc->DrawBitmap(b, (cs.x - w) / 2, (cs.y - h) / 2, w, h);
             }
         });
-        left->Add(pic, 0, wxALL, FromDIP(16));
-        root->Add(left, 0);
+        root->Add(pic, 0, wxALL, FromDIP(18));
 
         auto* right = new wxBoxSizer(wxVERTICAL);
         auto* ttl = new wxStaticText(this, wxID_ANY, title);
         wxFont tf = ttl->GetFont();
-        tf.SetPointSize(tf.GetPointSize() + 6);
+        tf.SetPointSize(tf.GetPointSize() + 8);
         tf.SetWeight(wxFONTWEIGHT_BOLD);
         ttl->SetFont(tf);
         ttl->SetForegroundColour(kFoam);
-        right->Add(ttl, 0, wxTOP, FromDIP(18));
+        right->Add(ttl, 0, wxTOP, FromDIP(20));
         auto* st = new wxStaticText(this, wxID_ANY, sub);
         st->SetForegroundColour(kMist);
-        right->Add(st, 0, wxBOTTOM, FromDIP(8));
+        right->Add(st, 0, wxBOTTOM, FromDIP(10));
         if (!badges.empty()) {
             auto* br = new wxBoxSizer(wxHORIZONTAL);
-            for (auto& b : badges) {
-                auto* t = new wxStaticText(this, wxID_ANY, "  " + b.text + "  ");
-                t->SetForegroundColour(b.colour);
-                t->SetBackgroundColour(blend(kAbyss, b.colour, 0.16));
-                wxFont f = t->GetFont();
-                f.SetWeight(wxFONTWEIGHT_BOLD);
-                t->SetFont(f);
-                br->Add(t, 0, wxRIGHT, FromDIP(6));
+            for (auto& b : badges)
+                br->Add(new Chip(this, b.text, b.colour), 0, wxRIGHT, FromDIP(6));
+            right->Add(br, 0, wxBOTTOM, FromDIP(14));
+        }
+        // spec tiles, two per row
+        auto* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(8));
+        grid->AddGrowableCol(0, 1);
+        grid->AddGrowableCol(1, 1);
+        for (auto& r : specs)
+            grid->Add(spec_tile(this, r.label, r.value), 1, wxEXPAND);
+        right->Add(grid, 0, wxEXPAND | wxBOTTOM, FromDIP(12));
+        // connection status
+        if (!conns.empty()) {
+            auto* card = make_card(this);
+            auto* cv   = new wxBoxSizer(wxVERTICAL);
+            auto* hd   = new wxStaticText(card, wxID_ANY, PT("CONTROLE REMOTO"));
+            hd->SetForegroundColour(kTide);
+            wxFont hf = hd->GetFont();
+            hf.SetWeight(wxFONTWEIGHT_BOLD);
+            hf.SetPointSize(std::max(7, hf.GetPointSize() - 2));
+            hd->SetFont(hf);
+            cv->Add(hd, 0, wxALL, FromDIP(12));
+            for (auto& c : conns) {
+                auto* row = new wxBoxSizer(wxHORIZONTAL);
+                auto* l   = new wxStaticText(card, wxID_ANY, c.label);
+                l->SetForegroundColour(kFoam);
+                row->Add(l, 1, wxALIGN_CENTER_VERTICAL);
+                row->Add(new Chip(card, c.state, c.level >= 2 ? kOk : (c.level == 1 ? kWarn : kTide)), 0, wxALIGN_CENTER_VERTICAL);
+                cv->Add(row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(12));
             }
-            right->Add(br, 0, wxBOTTOM, FromDIP(10));
+            card->SetSizer(cv);
+            right->Add(card, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
         }
-        auto* grid = new wxFlexGridSizer(2, FromDIP(18), FromDIP(8));
-        for (auto& r : rows) {
-            auto* l = new wxStaticText(this, wxID_ANY, r.label);
-            l->SetForegroundColour(kTide);
-            auto* v = new wxStaticText(this, wxID_ANY, r.value);
-            v->SetForegroundColour(kFoam);
-            grid->Add(l, 0);
-            grid->Add(v, 0);
-        }
-        right->Add(grid, 0, wxBOTTOM, FromDIP(10));
         if (!note.empty()) {
             auto* n = new wxStaticText(this, wxID_ANY, note);
             n->SetForegroundColour(kMist);
-            n->Wrap(FromDIP(380));
+            n->Wrap(FromDIP(360));
             right->Add(n, 0, wxBOTTOM, FromDIP(12));
         }
         right->AddStretchSpacer();
@@ -589,14 +695,13 @@ public:
         btns->Add(close, 0);
         close->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
         right->Add(btns, 0, wxBOTTOM, FromDIP(18));
-        root->Add(right, 1, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(8));
-        root->AddSpacer(FromDIP(10));
+        root->Add(right, 1, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(4));
+        root->AddSpacer(FromDIP(14));
         SetSizerAndFit(root);
-        SetMinSize(wxSize(FromDIP(720), -1));
+        SetMinSize(wxSize(FromDIP(840), -1));
         Fit();
         CentreOnParent();
-        if (std::getenv("PELAGIC_TOUR")) // development tour: close by itself after the screenshot
-            {
+        if (std::getenv("PELAGIC_TOUR")) { // development tour: close by itself after the screenshot
             auto* t = new wxTimer(this);
             Bind(wxEVT_TIMER, [this](wxTimerEvent&) { if (IsModal()) EndModal(wxID_CANCEL); });
             t->StartOnce(14000);
@@ -606,9 +711,9 @@ public:
 } // namespace
 
 int show_details(wxWindow* parent, const wxString& title, const wxString& subtitle, const wxImage& image, const std::vector<Badge>& badges,
-                 const std::vector<DetailRow>& rows, const wxString& note, const wxString& primary_label)
+                 const std::vector<DetailRow>& specs, const std::vector<ConnRow>& conns, const wxString& note, const wxString& primary_label)
 {
-    DetailsDialog dlg(parent, title, subtitle, image, badges, rows, note, primary_label);
+    DetailsDialog dlg(parent, title, subtitle, image, badges, specs, conns, note, primary_label);
     return dlg.ShowModal();
 }
 

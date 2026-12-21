@@ -96,6 +96,38 @@ Badge status_badge(bool cloud, const std::string& status)
     return cloud ? Badge{PT("Na conta"), wxColour(0x0F, 0x9B, 0xB0)} : Badge{PT("Na rede"), wxColour(0x0F, 0x9B, 0xB0)};
 }
 
+// The picture that represents a brand: a well known recent model, not simply the newest one.
+const pelagic_ui::ModelInfo& hero_of(const pelagic_ui::BrandInfo& b)
+{
+    const char* want = b.vendor == "Flashforge" ? "Flashforge Adventurer 5M Pro" : b.vendor == "BBL" ? "Bambu Lab H2D" :
+                       b.vendor == "Creality" ? "Creality K2 Plus" : b.vendor == "Anycubic" ? "Anycubic Kobra S1" : "";
+    for (auto& m : b.models)
+        if (m.name == want && !m.cover.empty()) return m;
+    for (auto& m : b.models)
+        if (!m.cover.empty()) return m;
+    return b.models.front();
+}
+
+wxString machine_title(const std::string& name, const pelagic_ui::ModelInfo* mi)
+{
+    wxString n = wxString::FromUTF8(name.c_str());
+    if (mi && !n.Lower().Contains(wxString::FromUTF8(mi->brand.c_str()).Lower()))
+        return wxString::FromUTF8(mi->brand.c_str()) + " " + n;
+    return n;
+}
+
+std::vector<pelagic_ui::ConnRow> conn_rows(const pelagic_ui::ModelInfo& m, const std::string& vendor)
+{
+    std::vector<pelagic_ui::ConnRow> r;
+    if (m.cloud)
+        r.push_back({PT("Nuvem do fabricante"), vendor == "BBL" ? PT("Via plugin Bambu") : PT("Disponível"), vendor == "BBL" ? 1 : 2});
+    else
+        r.push_back({PT("Nuvem do fabricante"), PT("Ainda não disponível"), 0});
+    r.push_back({PT("Rede local"), PT("Disponível"), 2});
+    r.push_back({PT("Câmera"), m.camera ? PT("Disponível") : PT("Depende do kit"), m.camera ? 2 : 1});
+    return r;
+}
+
 wxStaticText* section_label(wxWindow* p, const wxString& s)
 {
     auto* t = text(p, s, wxColour(0x84, 0xB4, 0xBA), 0, true);
@@ -223,7 +255,7 @@ void PelagicDeviceHub::rebuild_brands()
     auto& acc = FlashforgeAccount::get();
     for (auto& b : ui::catalog()) {
         ui::Flow* grid = b.featured ? m_brand_grid : m_other_grid;
-        auto*        t    = new ui::Tile(grid, wxSize(236, 236));
+        auto*        t    = new ui::Tile(grid, wxSize(236, 250));
         const ui::ModelInfo& newest = b.models.front();
         std::vector<ui::Badge> badges;
         if (b.cloud) badges.push_back({PT("Nuvem"), kCyan});
@@ -236,7 +268,7 @@ void PelagicDeviceHub::rebuild_brands()
             status = ui::Badge{PT("Plugin Bambu"), wxColour(0xF5, 0xB9, 0x4A)};
         t->set(wxString::FromUTF8(b.name),
                wxString::Format(PT("%d modelos · até %d"), (int) b.models.size(), newest.release ? newest.release / 100 : 0),
-               ui::load_cover(newest.cover, 280), badges, status);
+               ui::load_cover(hero_of(b).cover, 520), badges, status);
         const std::string vendor = b.vendor;
         t->Bind(wxEVT_BUTTON, [this, vendor](wxCommandEvent&) { open_brand(vendor); });
         t->Bind(wxEVT_MENU, [this, vendor](wxCommandEvent&) { show_brand_details(vendor); });
@@ -288,17 +320,20 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
     m_brand_open = vendor;
     m_model_grid->Clear();
     m_brand_title->SetLabel(wxString::FromUTF8(b->name));
-    m_brand_sub->SetLabel(wxString::Format(PT("%d modelos · do mais recente ao mais antigo"), (int) b->models.size()));
+    m_brand_sub->SetLabel(wxString::Format(PT("%d modelos · do mais recente ao mais antigo · %s"), (int) b->models.size(), b->cloud ? PT("nuvem + rede local") : PT("controle pela rede local")));
+    bool uni_cam = true, uni_cloud = true;
+    for (auto& m : b->models) { uni_cam = uni_cam && m.camera == b->models.front().camera; uni_cloud = uni_cloud && m.cloud == b->models.front().cloud; }
     for (auto& m : b->models) {
-        auto* t = new ui::Tile(m_model_grid, wxSize(236, 236));
+        auto* t = new ui::Tile(m_model_grid, wxSize(236, 250));
         std::vector<ui::Badge> badges;
-        if (m.cloud) badges.push_back({PT("Nuvem"), kCyan});
-        if (m.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
-        if (m.camera) badges.push_back({PT("Câmera"), kMist});
+        // what is the same for the whole brand is said once in the header, only what differs is shown per model
+        if (m.cloud && !uni_cloud) badges.push_back({PT("Nuvem"), kCyan});
+        if (m.camera && !uni_cam) badges.push_back({PT("Câmera"), kMist});
+        if (m.release >= 202506) badges.push_back({PT("Novo"), wxColour(0x6B, 0xE5, 0x9B)});
         ui::Badge st;
         st.text   = m.release ? wxString::Format("%d", m.release / 100) : PT("—");
         st.colour = wxColour(0x84, 0xB4, 0xBA);
-        t->set(wxString::FromUTF8(m.short_name), PT("Lançamento ") + ui::release_text(m), ui::load_cover(m.cover, 280), badges, st);
+        t->set(wxString::FromUTF8(m.short_name), PT("Lançamento ") + ui::release_text(m), ui::load_cover(m.cover, 520), badges, st);
         const std::string name = m.name;
         auto handler = [this, vendor, name](wxCommandEvent&) {
             if (const ui::BrandInfo* bb = ui::find_brand(vendor))
@@ -325,11 +360,10 @@ void PelagicDeviceHub::show_brand_details(const std::string& vendor)
     if (b->lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
     std::vector<ui::DetailRow> rows;
     rows.push_back({PT("Modelos"), wxString::Format("%d", (int) b->models.size())});
-    rows.push_back({PT("Mais recente"), wxString::FromUTF8(b->models.front().name) + " (" + ui::release_text(b->models.front()) + ")"});
-    rows.push_back({PT("Enviar e acompanhar"), b->cloud ? PT("Pela nuvem e pela rede local") : PT("Pela rede local")});
-    const std::string& note = b->models.front().connection_note;
-    const int r = ui::show_details(this, wxString::FromUTF8(b->name), PT("Marca compatível"), ui::load_cover(b->models.front().cover, 220), badges, rows,
-                                   wxString::FromUTF8(note.c_str()), PT("Ver modelos"));
+    rows.push_back({PT("Mais recente"), wxString::FromUTF8(b->models.front().short_name) + " (" + ui::release_text(b->models.front()) + ")"});
+    std::vector<ui::ConnRow> conns = conn_rows(b->models.front(), b->vendor);
+    const int r = ui::show_details(this, wxString::FromUTF8(b->name), PT("Marca compatível"), ui::load_cover(hero_of(*b).cover, 520), badges, rows, conns,
+                                   wxString(), PT("Ver modelos"));
     if (r == wxID_OK)
         open_brand(vendor);
 }
@@ -343,16 +377,12 @@ void PelagicDeviceHub::show_model_details(const ui::ModelInfo& mref)
     if (m.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
     if (m.camera) badges.push_back({PT("Câmera"), kMist});
     std::vector<ui::DetailRow> rows;
-    rows.push_back({PT("Marca"), wxString::FromUTF8(m.brand)});
     rows.push_back({PT("Lançamento"), ui::release_text(m)});
-    if (m.bed_x > 0)
-        rows.push_back({PT("Área de impressão"), wxString::Format("%.0f × %.0f × %.0f mm", m.bed_x, m.bed_y, m.bed_z)});
-    if (!m.nozzles.empty())
-        rows.push_back({PT("Bicos"), wxString::FromUTF8(m.nozzles)});
-    rows.push_back({PT("Enviar e acompanhar"), m.cloud ? PT("Nuvem e rede local") : PT("Rede local")});
-    rows.push_back({PT("Câmera"), m.camera ? PT("Sim") : PT("Depende do kit instalado")});
-    const int r = ui::show_details(this, wxString::FromUTF8(m.short_name), wxString::FromUTF8(m.brand), ui::load_cover(m.cover, 220), badges, rows,
-                                   wxString::FromUTF8(m.connection_note.c_str()), PT("Usar esta impressora"));
+    rows.push_back({PT("Área de impressão"), m.bed_x > 0 ? wxString::Format("%.0f × %.0f × %.0f mm", m.bed_x, m.bed_y, m.bed_z) : PT("—")});
+    rows.push_back({PT("Bicos"), m.nozzles.empty() ? PT("—") : wxString::FromUTF8(m.nozzles)});
+    rows.push_back({PT("Marca"), wxString::FromUTF8(m.brand)});
+    const int r = ui::show_details(this, wxString::FromUTF8(m.short_name), wxString::FromUTF8(m.brand) + PT(" · ") + ui::release_text(m), ui::load_cover(m.cover, 520), badges, rows,
+                                   conn_rows(m, m.vendor), wxString(), PT("Usar esta impressora"));
     if (r == wxID_OK)
         use_model(m);
 }
@@ -512,12 +542,15 @@ void PelagicDeviceHub::show_entry_details(int i)
     std::vector<ui::DetailRow> rows;
     rows.push_back({PT("Marca"), e.cloud ? PT("Flashforge") : (mi ? wxString::FromUTF8(mi->brand) : PT("—"))});
     rows.push_back({PT("Modelo"), wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model)});
-    rows.push_back({PT("Conexão"), e.cloud ? PT("Conta Flashforge (nuvem, sem código de acesso)") : PT("Rede local (código de acesso)")});
-    if (!e.ip.empty()) rows.push_back({PT("Endereço IP"), wxString::FromUTF8(e.ip)});
-    if (!e.serial.empty()) rows.push_back({PT("Número de série"), wxString::FromUTF8(e.serial)});
-    rows.push_back({PT("Estado"), e.status.empty() ? PT("—") : wxString::FromUTF8(e.status)});
-    const int r = ui::show_details(this, wxString::FromUTF8(e.name), wxString::FromUTF8(e.model), ui::load_cover(mi ? mi->cover : std::string(), 220), badges, rows,
-                                   mi ? wxString::FromUTF8(mi->connection_note.c_str()) : wxString(), PT("Abrir controle"));
+    rows.push_back({PT("Endereço IP"), e.ip.empty() ? PT("—") : wxString::FromUTF8(e.ip)});
+    rows.push_back({PT("Número de série"), e.serial.empty() ? PT("—") : wxString::FromUTF8(e.serial)});
+    std::vector<ui::ConnRow> conns;
+    conns.push_back({PT("Conta (nuvem)"), e.cloud ? PT("Conectada") : PT("Não vinculada"), e.cloud ? 2 : 0});
+    conns.push_back({PT("Rede local"), e.cloud ? PT("Disponível") : PT("Disponível · pede código"), 2});
+    conns.push_back({PT("Câmera"), mi && mi->camera ? PT("Disponível") : PT("Depende do kit"), mi && mi->camera ? 2 : 1});
+    const wxString title = machine_title(e.name, mi);
+    const int r = ui::show_details(this, title, wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model) + (e.ip.empty() ? wxString() : PT(" · ") + wxString::FromUTF8(e.ip)),
+                                   ui::load_cover(mi ? mi->cover : std::string(), 520), badges, rows, conns, wxString(), PT("Abrir controle"));
     if (r == wxID_OK)
         connect_entry(i);
 }
@@ -595,14 +628,16 @@ void PelagicDeviceHub::rebuild_machines()
         wxWindow* parent = g;
         for (size_t i = 0; i < m_entries.size(); ++i) {
             const Entry& e = m_entries[i];
-            auto* t = new ui::Tile(parent, wxSize(300, 236));
+            auto* t = new ui::Tile(parent, wxSize(300, 250));
             const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.cloud ? "Flashforge" : std::string());
             std::vector<ui::Badge> badges;
             badges.push_back({e.cloud ? PT("Nuvem") : PT("Rede local"), e.cloud ? kCyan : wxColour(0x0F, 0x9B, 0xB0)});
             if (mi && mi->camera) badges.push_back({PT("Câmera"), kMist});
             wxString sub = wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model);
             if (!e.ip.empty()) sub += (sub.empty() ? "" : "  ·  ") + wxString::FromUTF8(e.ip);
-            t->set(wxString::FromUTF8(e.name), sub, ui::load_cover(mi ? mi->cover : std::string(), 280), badges, status_badge(e.cloud, e.status));
+            wxString sub2 = e.ip.empty() ? (e.cloud ? PT("Conta Flashforge") : wxString::FromUTF8(e.model.c_str())) : wxString::FromUTF8(e.ip.c_str());
+            if (e.cloud && !e.model.empty() && !e.ip.empty()) sub2 = wxString::FromUTF8(e.model.c_str()) + PT("  ·  ") + sub2;
+            t->set(machine_title(e.name, mi), sub2, ui::load_cover(mi ? mi->cover : std::string(), 520), badges, status_badge(e.cloud, e.status));
             const int idx = (int) i;
             t->Bind(wxEVT_BUTTON, [this, idx](wxCommandEvent&) { connect_entry(idx); });
             t->Bind(wxEVT_MENU, [this, idx](wxCommandEvent&) { show_entry_details(idx); });

@@ -7,6 +7,7 @@
 #include <wx/control.h>
 #include <wx/panel.h>
 #include <wx/image.h>
+#include <wx/bitmap.h>
 #include <wx/colour.h>
 #include <wx/string.h>
 #include <string>
@@ -67,6 +68,7 @@ public:
 private:
     wxString           m_title, m_sub;
     wxImage            m_img;
+    wxBitmap           m_bmp;
     std::vector<Badge> m_badges;
     Badge              m_status;
     bool               m_info{true}, m_hover{false}, m_selected{false}, m_info_hover{false};
@@ -91,9 +93,15 @@ struct DetailRow
     wxString label, value;
 };
 
-// Modal with the picture, badges and the rows; returns wxID_OK when the primary button was used.
+struct ConnRow
+{
+    wxString label, state;
+    int      level = 0; // 2 available, 1 partial / needs setup, 0 not available
+};
+
+// Modal with the picture, badges, spec tiles and the remote-control status; returns wxID_OK when the primary button was used.
 int show_details(wxWindow* parent, const wxString& title, const wxString& subtitle, const wxImage& image, const std::vector<Badge>& badges,
-                 const std::vector<DetailRow>& rows, const wxString& note, const wxString& primary_label);
+                 const std::vector<DetailRow>& specs, const std::vector<ConnRow>& conns, const wxString& note, const wxString& primary_label);
 
 }}} // namespace Slic3r::GUI::pelagic_ui
 

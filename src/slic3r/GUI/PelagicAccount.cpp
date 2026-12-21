@@ -393,7 +393,7 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     hp->Add(new pelagic_ui::Illustration(m_hint_card, pelagic_ui::Illustration::AccountKind, 128), 0, wxALL | wxALIGN_CENTER_VERTICAL, 18);
     hp->Add(m_hint, 1, wxTOP | wxBOTTOM | wxRIGHT | wxALIGN_CENTER_VERTICAL, 18);
     m_hint_card->SetSizer(hp);
-    v->Add(m_hint_card, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
+    v->Add(m_hint_card, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 12);
     auto* top = new wxBoxSizer(wxHORIZONTAL);
     m_login  = new pelagic_ui::Button(this, PT("Entrar…"), pelagic_ui::Button::Primary);
     m_logout = new pelagic_ui::Button(this, PT("Sair da conta"), pelagic_ui::Button::Secondary);

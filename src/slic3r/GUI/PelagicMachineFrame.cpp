@@ -216,12 +216,25 @@ static void title_for_page(wxWindow* w, int index)
             f->SetTitle(wxString::FromUTF8("Pelagic — Máquina Flashforge — ") + wxString::FromUTF8(names[index]));
 }
 
+// The lock notice only matters on the pages that have locked controls.
+void PelagicMachineView::sync_banner()
+{
+    if (!m_print_banner || !m_book) return;
+    const int  pg   = m_book->GetSelection();
+    const bool want = m_last_printing && pg >= 1 && pg <= 4;
+    if (m_print_banner->IsShown() != want) {
+        m_print_banner->Show(want);
+        Layout();
+    }
+}
+
 void PelagicMachineView::show_page(int index)
 {
     if (!m_nav || !m_book) return;
     m_nav->Select(index, false);
     m_book->ChangeSelection(index);
     title_for_page(this, index);
+    sync_banner();
 }
 
 void PelagicMachineView::show_account_tab()
@@ -302,6 +315,7 @@ void PelagicMachineView::build_ui()
     body->Add(m_book, 1, wxEXPAND);
     m_nav->Bind(wxEVT_LISTBOX, [this](wxCommandEvent& e) {
         m_book->ChangeSelection(e.GetInt());
+        sync_banner();
         title_for_page(this, e.GetInt());
         if (auto* c = wxGetApp().app_config)
             c->set("pelagic_machine_page", std::to_string(e.GetInt()));
@@ -628,6 +642,7 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
     e->Add(new wxStaticText(p, wxID_ANY, PT("Comprimento (mm)")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
     m_extrude_len = spin(p, 1, 200, 10, 5);
     e->Add(m_extrude_len, 0, wxRIGHT, 14);
+    m_lock_ctrls.push_back(m_extrude_len);
     auto* ex = new ui::Button(p, PT("Extrudir"));
     auto* rt = new ui::Button(p, PT("Retrair"));
     ex->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { const double l = m_extrude_len->GetValue(); run(PT("Extrudir"), [l](auto& a) { return a.extrude(l); }); });
@@ -851,10 +866,8 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     if (m_chamber_row.size() && m_chamber_row[0]->GetContainingSizer()) m_chamber_row[0]->GetParent()->Layout();
     for (auto* w : m_lock_ctrls)
         w->Enable(!printing);
-    if (m_print_banner && m_print_banner->IsShown() != printing) {
-        m_print_banner->Show(printing);
-        Layout();
-    }
+    m_last_printing = printing;
+    sync_banner();
     refresh_slots(s);
 }
 

@@ -1176,3 +1176,12 @@ body.cloud-mode #LeftBoard
 
 .EmptyRecent { display: flex; align-items: center; gap: 24px; }
 .EmptyRecent .EmptyArt { flex: 0 0 auto; }
+
+/*---- Pelagic: align hero with the cards, cards share the row ----*/
+.HeroBlock { padding-left: 0 !important; padding-right: 0 !important; }
+#MenuArea { display: flex !important; gap: 16px; margin-right: 32px; }
+#MenuArea .MenuItem { flex: 1 1 0; width: auto !important; min-width: 0; margin-right: 0 !important; padding-right: 16px; }
+#MenuArea .MenuDesc { white-space: normal; }
+.EmptyRecent { margin-right: 32px !important; }
+.EmptyRecent { margin-right: 0 !important; box-sizing: border-box; width: 100%; }
+.EmptyRecent { width: calc(100% - 31px) !important; }

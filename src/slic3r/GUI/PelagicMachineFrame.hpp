@@ -86,6 +86,8 @@ private:
     std::vector<wxWindow*> m_lock_ctrls; // locked while a print runs
     wxWindow*         m_files_empty{};
     wxWindow*         m_files_hdr{};
+    bool              m_last_printing{false};
+    void              sync_banner();
     pelagic_ui::Button* m_start_btn{};
     std::vector<pelagic_ui::Button*> m_step_chips, m_motion_btns;
     double            m_seen_nozzle_t{-999}, m_seen_bed_t{-999}, m_seen_chamber_t{-999};
