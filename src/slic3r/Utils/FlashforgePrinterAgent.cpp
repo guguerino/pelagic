@@ -11,6 +11,11 @@
 #include "slic3r/GUI/DeviceCore/DevStorage.h"
 
 #include <boost/algorithm/string.hpp>
+#include <boost/uuid/uuid.hpp>
+#include <boost/uuid/uuid_generators.hpp>
+#include <boost/uuid/uuid_io.hpp>
+#include <openssl/evp.h>
+#include <fstream>
 #include <boost/filesystem.hpp>
 #include <boost/log/trivial.hpp>
 
@@ -1448,6 +1453,82 @@ int FlashforgePrinterAgent::send_file(PrintParams& params, bool print_now, OnUpd
     SendCtx ctx{&update_fn, &cancel_fn};
     d.callback     = &send_progress_cb;
     d.callbackData = &ctx;
+
+    if (c.cloud) {
+        // Pelagic: send through the Flashforge account (no LAN access code): upload the file to the cloud storage,
+        // then add a job for this printer that points at it.
+        std::string access, cid, dev;
+        if (!FlashforgeAccount::get().access_token(access, cid).empty())
+            return BAMBU_NETWORK_ERR_CONNECT_FAILED;
+        {
+            std::lock_guard<std::mutex> l(m_mqtt_mutex);
+            dev = m_wan_dev_id;
+        }
+        fnet_clound_gcode_data_t* up = nullptr;
+        int crc = api->wanDevSendGcodeClound(cid.c_str(), access.c_str(), &d, &up, kTimeoutLong);
+        if (cancel_fn && cancel_fn()) {
+            if (up) api->freeCloundGcodeData(up);
+            return BAMBU_NETWORK_ERR_CANCELED;
+        }
+        if (crc != 0 || !up) {
+            BOOST_LOG_TRIVIAL(error) << "FlashforgePrinterAgent: cloud upload failed rc=" << crc;
+            return BAMBU_NETWORK_ERR_CONNECT_FAILED;
+        }
+        // md5 + size of the file
+        std::string md5hex;
+        long long   fsize = 0;
+        {
+            std::ifstream in(params.filename, std::ios::binary);
+            EVP_MD_CTX*   mc = EVP_MD_CTX_new();
+            EVP_DigestInit_ex(mc, EVP_md5(), nullptr);
+            char buf[65536];
+            while (in.read(buf, sizeof(buf)) || in.gcount() > 0) {
+                EVP_DigestUpdate(mc, buf, static_cast<size_t>(in.gcount()));
+                fsize += in.gcount();
+            }
+            unsigned char dg[EVP_MAX_MD_SIZE];
+            unsigned int  dl = 0;
+            EVP_DigestFinal_ex(mc, dg, &dl);
+            EVP_MD_CTX_free(mc);
+            static const char* hx = "0123456789abcdef";
+            for (unsigned i = 0; i < dl; ++i) { md5hex += hx[dg[i] >> 4]; md5hex += hx[dg[i] & 15]; }
+        }
+        auto nz = [](const char* x) { return x ? x : ""; };
+        const std::string job_id = boost::uuids::to_string(boost::uuids::random_generator()());
+        const char*       dev_ids[] = {dev.c_str()};
+        const char*       sns[]     = {sn};
+        const char*       jobs[]    = {job_id.c_str()};
+        fnet_clound_job_data_t j{};
+        j.devIds = dev_ids; j.devSerialNumbers = sns; j.jobIds = jobs; j.devCnt = 1;
+        j.gcodeName = dst.c_str(); j.gcodeType = "3mf"; j.gcodeMd5 = md5hex.c_str(); j.gcodeSize = fsize;
+        j.thumbName = ""; j.thumbType = "png"; j.thumbMd5 = ""; j.thumbSize = 0;
+        j.bucketName = nz(up->bucketName); j.endpoint = nz(up->endpoint);
+        j.gcodeStorageKey = nz(up->gcodeStorageKey); j.gcodeStorageUrl = nz(up->gcodeStorageUrl);
+        j.thumbStorageKey = nz(up->thumbStorageKey); j.thumbStorageUrl = nz(up->thumbStorageUrl);
+        j.printNow = print_now; j.levelingBeforePrint = params.task_bed_leveling; j.flowCalibration = params.task_flow_cali;
+        j.firstLayerInspection = params.task_layer_inspect; j.timeLapseVideo = params.task_record_timelapse;
+        j.useMatlStation = use_station; j.gcodeToolCnt = static_cast<int>(maps.size());
+        j.materialMappings = maps.empty() ? nullptr : maps.data();
+        fnet_add_clound_job_result_t* res = nullptr;
+        int                           rn  = 0;
+        crc = api->wanDevAddCloundJob(cid.c_str(), access.c_str(), &j, &res, &rn, kTimeoutLong);
+        const bool ok = crc == 0 && rn > 0 && res && res[0].error == FNET_ADD_CLOUND_JOB_OK;
+        const int  err = (res && rn > 0) ? static_cast<int>(res[0].error) : -1;
+        if (res) api->freeAddCloudJobResults(res, rn);
+        api->freeCloundGcodeData(up);
+        if (!ok) {
+            BOOST_LOG_TRIVIAL(error) << "FlashforgePrinterAgent: cloud job failed rc=" << crc << " error=" << err;
+            return BAMBU_NETWORK_ERR_CONNECT_FAILED;
+        }
+        if (update_fn)
+            update_fn(PrintingStageFinished, 100, "");
+        if (print_now)
+            GUI::wxGetApp().CallAfter([]() {
+                if (GUI::wxGetApp().mainframe)
+                    GUI::wxGetApp().mainframe->select_tab(TAB_ID_MONITOR);
+            });
+        return BAMBU_NETWORK_SUCCESS;
+    }
 
     const int rc = api->lanDevSendGcode(ip, c.port, sn, code, &d, kTimeoutLong);
     if (cancel_fn && cancel_fn())
