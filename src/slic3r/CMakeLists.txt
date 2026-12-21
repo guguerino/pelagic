@@ -385,6 +385,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/PelagicHlsPlayer.hpp
     GUI/PelagicCamera.hpp
     GUI/PelagicDeviceHub.cpp
+    GUI/PelagicCatalog.cpp
+    GUI/PelagicCatalog.hpp
     GUI/PelagicDeviceHub.hpp
     GUI/PelagicMachineFrame.hpp
     GUI/MainFrame.hpp

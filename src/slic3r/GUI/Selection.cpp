@@ -2169,7 +2169,7 @@ void Selection::copy_to_clipboard()
     m_clipboard.set_mode(m_mode);
 }
 
-void Selection::paste_from_clipboard()
+void Selection::paste_from_clipboard(bool as_new_object)
 {
     if (!m_valid || m_clipboard.is_empty())
         return;
@@ -2178,8 +2178,13 @@ void Selection::paste_from_clipboard()
     {
     case Volume:
     {
-        if (is_from_single_instance())
+        // Pelagic: parts copied from an assembled object are pasted into the object only when a part of an
+        // object is selected. With nothing (or a whole object) selected, or when a new object is asked for
+        // explicitly, the parts land on the plate as separate objects.
+        if (!as_new_object && is_from_single_instance() && m_mode == Volume)
             paste_volumes_from_clipboard();
+        else
+            paste_objects_from_clipboard();
 
         break;
     }
@@ -3327,6 +3332,11 @@ void Selection::paste_objects_from_clipboard()
     for (size_t i=0;i<src_objects.size();i++)
     {
         const ModelObject *src_object = src_objects[i];
+        bool has_model_part = false;
+        for (const ModelVolume* v : src_object->volumes)
+            has_model_part = has_model_part || v->is_model_part();
+        if (!has_model_part)
+            continue; // Pelagic: only modifiers/supports were copied, nothing printable to put on the plate
         ModelObject* dst_object = m_model->add_object(*src_object);
 
         // BBS: find an empty cell to put the copied object

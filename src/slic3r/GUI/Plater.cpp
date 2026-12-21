@@ -22562,6 +22562,15 @@ void Plater::paste_from_clipboard()
         p->view3D->get_canvas3d()->get_selection().paste_from_clipboard();
 }
 
+// Pelagic: paste copied parts (or objects) on the plate as new objects, even with a part selected.
+void Plater::paste_as_new_object()
+{
+    if (!can_paste_from_clipboard())
+        return;
+    Plater::TakeSnapshot snapshot(this, "Paste As New Object");
+    p->view3D->get_canvas3d()->get_selection().paste_from_clipboard(true);
+}
+
 // Pelagic: copy the selected object(s) in one step. Selection::paste_from_clipboard already looks for an
 // empty cell on the plate, so the copy lands next to the original and is selected.
 void Plater::duplicate_selection()
@@ -24071,8 +24080,7 @@ bool Plater::can_paste_from_clipboard() const
         return false;
 
     Selection::EMode mode = clipboard.get_mode();
-    if ((mode == Selection::Volume) && !selection.is_from_single_instance())
-        return false;
+    // Pelagic: copied parts can also be pasted on the plate as new objects
 
     if ((mode == Selection::Instance) && (selection.get_mode() != Selection::Instance))
         return false;

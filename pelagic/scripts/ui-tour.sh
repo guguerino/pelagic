@@ -18,10 +18,10 @@ for w in l where (w["kCGWindowOwnerName"] as? String) == "Pelagic" {  // o paine
   if want.isEmpty ? (!n.contains("quina") && (w["kCGWindowLayer"] as? Int) == 0) : n.contains(want) { print(w["kCGWindowNumber"]!); break }
 }
 SW
-names=(prepare preview device project calibration home)
+names=(prepare preview device marca detalhes home)
 for i in 0 1 2 3 4 5; do
   sleep $(( i == 0 ? START + 6 : GAP ))
-  ID=$(swift /tmp/pelagic_wid.swift 2>/dev/null | head -1)
+  if [ "$i" = 4 ]; then ID=$(swift /tmp/pelagic_wid.swift "K2 Plus" 2>/dev/null | head -1); else ID=$(swift /tmp/pelagic_wid.swift 2>/dev/null | head -1); fi
   [ -n "$ID" ] && screencapture -x -o -l "$ID" "$OUT/${names[$i]}.png" && echo "ok ${names[$i]}"
 done
 # painel da maquina (modo demonstracao): espera o titulo da janela indicar a pagina antes de capturar

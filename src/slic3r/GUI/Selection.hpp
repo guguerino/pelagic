@@ -404,7 +404,7 @@ public:
     //BBS
     void cut_to_clipboard();
     void copy_to_clipboard();
-    void paste_from_clipboard();
+    void paste_from_clipboard(bool as_new_object = false);
     //BBS get selected object instance lists
     std::set<std::pair<int, int>> get_selected_object_instances();
 

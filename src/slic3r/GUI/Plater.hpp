@@ -768,6 +768,7 @@ public:
 
     void copy_selection_to_clipboard();
     void paste_from_clipboard();
+    void paste_as_new_object(); // Pelagic
     //BBS: add clone logic
     void clone_selection();
     // Pelagic: one-step copy of the selection, placed in the nearest free spot of the plate (no dialog).

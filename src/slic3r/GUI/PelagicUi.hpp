@@ -132,6 +132,18 @@ private:
     int    m_hover{0}; // -1 minus, +1 plus
 };
 
+// Small vector illustration for empty states (printer, cloud, camera, folder, account, search), drawn in the palette.
+class Illustration : public wxControl
+{
+public:
+    enum Kind { PrinterKind, CloudKind, CameraKind, FolderKind, AccountKind, SearchKind };
+    Illustration(wxWindow* parent, Kind kind, int size_dip = 120);
+    void SetKind(Kind k) { m_kind = k; Refresh(); }
+
+private:
+    Kind m_kind;
+};
+
 // Panel with a rounded border and the card background; children should use kCard as background.
 wxPanel* make_card(wxWindow* parent);
 

@@ -3,8 +3,10 @@
 #include "MainFrame.hpp"
 #include "PelagicAccount.hpp"
 #include "PelagicUi.hpp"
+#include "PelagicCatalog.hpp"
 #include "PelagicMachineFrame.hpp"
 #include "ConfigWizard.hpp"
+#include "Tab.hpp"
 #include "ConfigWizardTypes.hpp"
 #include "DeviceManager.hpp"
 #include "DeviceCore/DevManager.h"
@@ -20,6 +22,9 @@
 #include <wx/msgdlg.h>
 #include <wx/textdlg.h>
 #include <wx/simplebook.h>
+#include <wx/scrolwin.h>
+#include <wx/wrapsizer.h>
+#include <boost/algorithm/string.hpp>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 
@@ -72,14 +77,65 @@ wxWindow* PelagicDeviceHub::card(wxWindow* parent, const wxString& title, const 
     return p;
 }
 
+namespace {
+using pelagic_ui::Badge;
+
+Badge status_badge(bool cloud, const std::string& status)
+{
+    const std::string s = boost::to_lower_copy(status);
+    if (s.find("print") != std::string::npos || s.find("busy") != std::string::npos)
+        return {PT("Imprimindo"), kCyan};
+    if (s.find("offline") != std::string::npos || s == "off")
+        return {PT("Offline"), wxColour(0xFF, 0x6B, 0x6B)};
+    if (s.find("error") != std::string::npos || s.find("fault") != std::string::npos)
+        return {PT("Erro"), wxColour(0xFF, 0x6B, 0x6B)};
+    if (s.find("pause") != std::string::npos)
+        return {PT("Pausada"), wxColour(0xF5, 0xB9, 0x4A)};
+    if (s.find("ready") != std::string::npos || s.find("idle") != std::string::npos || s.find("online") != std::string::npos || s.find("standby") != std::string::npos)
+        return {PT("Pronta"), wxColour(0x6B, 0xE5, 0x9B)};
+    return cloud ? Badge{PT("Na conta"), wxColour(0x0F, 0x9B, 0xB0)} : Badge{PT("Na rede"), wxColour(0x0F, 0x9B, 0xB0)};
+}
+
+wxStaticText* section_label(wxWindow* p, const wxString& s)
+{
+    auto* t = text(p, s, wxColour(0x84, 0xB4, 0xBA), 0, true);
+    return t;
+}
+} // namespace
+
+namespace { PelagicDeviceHub* s_hub = nullptr; }
+
+void PelagicDeviceHub::tour(const std::string& what)
+{
+    if (!s_hub) return;
+    if (what == "list") {
+        s_hub->m_forced_list = true;
+        s_hub->m_brand_open.clear();
+    } else if (what.rfind("brand:", 0) == 0) {
+        s_hub->m_forced_list = true;
+        s_hub->open_brand(what.substr(6));
+    } else if (what.rfind("details:", 0) == 0) {
+        const size_t c = what.find(':', 8);
+        if (c == std::string::npos) return;
+        if (const ui::BrandInfo* b = ui::find_brand(what.substr(8, c - 8)))
+            for (auto& m : b->models)
+                if (m.name == what.substr(c + 1)) {
+                    s_hub->show_model_details(m);
+                    break;
+                }
+    }
+}
+
 PelagicDeviceHub::PelagicDeviceHub(wxWindow* parent, wxWindow* monitor) : wxPanel(parent), m_monitor(monitor), m_timer(this)
 {
+    s_hub = this;
     SetBackgroundColour(kAbyss);
     auto* v = new wxBoxSizer(wxVERTICAL);
     m_book = new wxSimplebook(this);
     m_book->SetBackgroundColour(kAbyss);
     m_book->AddPage(build_list_page(m_book), wxEmptyString);
     m_book->AddPage(build_flashforge_page(m_book), wxEmptyString);
+    m_book->AddPage(build_brand_page(m_book), wxEmptyString);
     v->Add(m_book, 1, wxEXPAND);
     SetSizer(v);
     Bind(wxEVT_TIMER, [this](wxTimerEvent&) { refresh(); });
@@ -87,58 +143,245 @@ PelagicDeviceHub::PelagicDeviceHub(wxWindow* parent, wxWindow* monitor) : wxPane
 
 wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
 {
-    auto* p = new wxPanel(parent);
-    p->SetBackgroundColour(kAbyss);
-    auto* outer = new wxBoxSizer(wxVERTICAL);
-    outer->AddStretchSpacer();
+    auto* page = new wxPanel(parent);
+    page->SetBackgroundColour(kAbyss);
+    auto* pv = new wxBoxSizer(wxVERTICAL);
+    m_list_scroll = new wxScrolledWindow(page, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+    m_list_scroll->SetBackgroundColour(kAbyss);
+    m_list_scroll->SetScrollRate(0, 16);
+    auto* p   = m_list_scroll;
     auto* col = new wxBoxSizer(wxVERTICAL);
-    col->Add(text(p, PT("Selecione sua máquina"), kCyan, 8, true), 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 6);
-    col->Add(text(p, PT("Escolha a marca para abrir o controle. Aqui você também entra na conta ou adiciona uma impressora."), kMist, 0, false, 520),
-             0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 18);
 
-    // Flashforge
-    auto* ff = card(p, PT("Flashforge"), PT("Plugin oficial incluído. Controle completo pela rede local e pela conta Flashforge."), &m_ff_sub, &m_ff_open,
-                    PT("Abrir controle"));
-    col->Add(ff, 0, wxEXPAND | wxBOTTOM, 10);
+    // header
+    auto* head = new wxBoxSizer(wxHORIZONTAL);
+    auto* ht   = new wxBoxSizer(wxVERTICAL);
+    ht->Add(text(p, PT("Selecione sua máquina"), kCyan, 8, true), 0, wxBOTTOM, 4);
+    ht->Add(text(p, PT("Abra o controle de uma impressora conectada ou escolha a marca para adicionar uma nova."), kMist), 0);
+    head->Add(ht, 1, wxALIGN_CENTER_VERTICAL);
     m_ff_login = new ui::Button(p, PT("Entrar na conta Flashforge…"), ui::Button::Ghost);
-    m_ff_hint  = text(p, wxEmptyString, kMist, 0, false, 520);
-    col->Add(m_ff_login, 0, wxALIGN_RIGHT | wxBOTTOM, 4);
-    col->Add(m_ff_hint, 0, wxBOTTOM, 14);
+    head->Add(m_ff_login, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    auto* add = new ui::Button(p, PT("Adicionar impressora…"), ui::Button::Primary);
+    head->Add(add, 0, wxALIGN_CENTER_VERTICAL);
+    col->Add(head, 0, wxEXPAND | wxBOTTOM, 22);
 
-    // Stock Orca brands
-    ui::Button* b1 = nullptr;
-    ui::Button* b2 = nullptr;
-    col->Add(card(p, PT("Bambu Lab e compatíveis"), PT("Controle padrão do Orca (nuvem Bambu, modo LAN)."), nullptr, &b1, PT("Abrir")), 0,
-             wxEXPAND | wxBOTTOM, 10);
-    col->Add(card(p, PT("Klipper / Moonraker e outras"), PT("Creality, Qidi, Snapmaker, Anycubic com Rinkhals, OctoPrint, PrusaLink e demais."), nullptr, &b2,
-                  PT("Abrir")),
-             0, wxEXPAND | wxBOTTOM, 18);
+    // your machines
+    m_machine_title = section_label(p, PT("SUAS MÁQUINAS"));
+    col->Add(m_machine_title, 0, wxBOTTOM, 10);
+    m_machine_grid = new ui::Flow(p);
+    col->Add(m_machine_grid, 0, wxEXPAND | wxBOTTOM, 6);
+    m_machine_empty = ui::make_card(p);
+    {
+        auto* eh = new wxBoxSizer(wxHORIZONTAL);
+        auto* il = new ui::Illustration(m_machine_empty, ui::Illustration::PrinterKind, 112);
+        eh->Add(il, 0, wxALL | wxALIGN_CENTER_VERTICAL, 18);
+        auto* et = new wxBoxSizer(wxVERTICAL);
+        et->Add(text(m_machine_empty, PT("Nenhuma máquina por aqui ainda"), kFoam, 3, true), 0, wxBOTTOM, 4);
+        m_ff_sub = text(m_machine_empty, PT("Entre na conta Flashforge para ver suas impressoras de qualquer lugar, ou ligue uma na rede local — elas aparecem sozinhas."), kMist, 0, false, 420);
+        et->Add(m_ff_sub, 0, wxBOTTOM, 10);
+        auto* eb  = new wxBoxSizer(wxHORIZONTAL);
+        auto* srch = new ui::Button(m_machine_empty, PT("Procurar na rede"));
+        eb->Add(srch, 0, wxRIGHT, 8);
+        et->Add(eb, 0);
+        eh->Add(et, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 18);
+        m_machine_empty->SetSizer(eh);
+        srch->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { search(); });
+    }
+    col->Add(m_machine_empty, 0, wxEXPAND | wxBOTTOM, 6);
+    m_ff_hint = text(p, wxEmptyString, kMist, 0, false, 700);
+    col->Add(m_ff_hint, 0, wxBOTTOM, 20);
 
-    auto* add = new ui::Button(p, PT("Adicionar impressora…"));
-    col->Add(add, 0, wxALIGN_CENTER_HORIZONTAL);
+    // brands
+    col->Add(section_label(p, PT("MARCAS COMPATÍVEIS")), 0, wxBOTTOM, 4);
+    col->Add(text(p, PT("Escolha a marca para ver os modelos, do lançamento mais recente ao mais antigo."), kMist), 0, wxBOTTOM, 10);
+    m_brand_grid = new ui::Flow(p);
+    col->Add(m_brand_grid, 0, wxEXPAND | wxBOTTOM, 14);
+    col->Add(section_label(p, PT("OUTRAS MARCAS")), 0, wxBOTTOM, 10);
+    m_other_grid = new ui::Flow(p);
+    col->Add(m_other_grid, 0, wxEXPAND);
 
-    auto* row = new wxBoxSizer(wxHORIZONTAL);
-    row->AddStretchSpacer();
-    row->Add(col, 0, wxLEFT | wxRIGHT, 20);
-    row->AddStretchSpacer();
-    outer->Add(row, 0, wxEXPAND);
-    outer->AddStretchSpacer();
-    p->SetSizer(outer);
-
-    m_ff_open->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        if (current_is_flashforge()) {
-            m_forced_list = false;
-        } else {
-            wxMessageBox(PT("Para controlar uma Flashforge, escolha uma impressora Flashforge no seletor de impressoras da aba Prepare (ou use \"Adicionar impressora…\")."),
-                         PT("Flashforge"), wxOK | wxICON_INFORMATION, this);
-            return;
-        }
+    auto* margin = new wxBoxSizer(wxHORIZONTAL);
+    margin->Add(col, 1, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 32);
+    p->SetSizer(margin);
+    p->Bind(wxEVT_SIZE, [p](wxSizeEvent& e) {
+        e.Skip();
+        p->CallAfter([p] { p->Layout(); p->FitInside(); });
     });
+    pv->Add(p, 1, wxEXPAND);
+    page->SetSizer(pv);
+
     m_ff_login->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_web_login(this); refresh(); });
-    b1->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_stock = true; m_forced_list = false; });
-    b2->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_stock = true; m_forced_list = false; });
     add->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { add_printer(); });
-    return p;
+    rebuild_brands();
+    return page;
+}
+
+void PelagicDeviceHub::rebuild_brands()
+{
+    if (!m_brand_grid) return;
+    m_brand_grid->Clear();
+    m_other_grid->Clear();
+    auto& acc = FlashforgeAccount::get();
+    for (auto& b : ui::catalog()) {
+        ui::Flow* grid = b.featured ? m_brand_grid : m_other_grid;
+        auto*        t    = new ui::Tile(grid, wxSize(236, 236));
+        const ui::ModelInfo& newest = b.models.front();
+        std::vector<ui::Badge> badges;
+        if (b.cloud) badges.push_back({PT("Nuvem"), kCyan});
+        if (b.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
+        if (newest.camera) badges.push_back({PT("Câmera"), kMist});
+        ui::Badge status;
+        if (b.vendor == "Flashforge")
+            status = acc.logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0xF5, 0xB9, 0x4A)};
+        else if (b.cloud_note.empty() && b.vendor == "BBL")
+            status = ui::Badge{PT("Plugin Bambu"), wxColour(0xF5, 0xB9, 0x4A)};
+        t->set(wxString::FromUTF8(b.name),
+               wxString::Format(PT("%d modelos · até %d"), (int) b.models.size(), newest.release ? newest.release / 100 : 0),
+               ui::load_cover(newest.cover, 280), badges, status);
+        const std::string vendor = b.vendor;
+        t->Bind(wxEVT_BUTTON, [this, vendor](wxCommandEvent&) { open_brand(vendor); });
+        t->Bind(wxEVT_MENU, [this, vendor](wxCommandEvent&) { show_brand_details(vendor); });
+        
+    }
+    m_brand_grid->Relayout();
+    m_other_grid->Relayout();
+    if (m_list_scroll) { m_list_scroll->Layout(); m_list_scroll->FitInside(); }
+}
+
+wxPanel* PelagicDeviceHub::build_brand_page(wxWindow* parent)
+{
+    auto* page = new wxPanel(parent);
+    page->SetBackgroundColour(kAbyss);
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    auto* bar = new wxPanel(page);
+    bar->SetBackgroundColour(kDeep);
+    auto* bs = new wxBoxSizer(wxHORIZONTAL);
+    auto* back = new ui::Button(bar, PT("← Máquinas"), ui::Button::Ghost);
+    bs->Add(back, 0, wxALL | wxALIGN_CENTER_VERTICAL, 8);
+    m_brand_title = text(bar, wxEmptyString, kFoam, 3, true);
+    bs->Add(m_brand_title, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
+    bs->AddStretchSpacer();
+    m_brand_sub = text(bar, wxEmptyString, kMist);
+    bs->Add(m_brand_sub, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 14);
+    bar->SetSizer(bs);
+    v->Add(bar, 0, wxEXPAND);
+    m_brand_scroll = new wxScrolledWindow(page, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+    m_brand_scroll->SetBackgroundColour(kAbyss);
+    m_brand_scroll->SetScrollRate(0, 16);
+    m_model_grid = new ui::Flow(m_brand_scroll);
+    auto* margin = new wxBoxSizer(wxVERTICAL);
+    margin->Add(m_model_grid, 0, wxEXPAND | wxALL, 28);
+    m_brand_scroll->SetSizer(margin);
+    m_brand_scroll->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
+        e.Skip();
+        m_brand_scroll->CallAfter([this] { m_brand_scroll->Layout(); m_brand_scroll->FitInside(); });
+    });
+    v->Add(m_brand_scroll, 1, wxEXPAND);
+    page->SetSizer(v);
+    back->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_brand_open.clear(); show_page(Page::List); });
+    return page;
+}
+
+void PelagicDeviceHub::open_brand(const std::string& vendor)
+{
+    const ui::BrandInfo* b = ui::find_brand(vendor);
+    if (!b) return;
+    m_brand_open = vendor;
+    m_model_grid->Clear();
+    m_brand_title->SetLabel(wxString::FromUTF8(b->name));
+    m_brand_sub->SetLabel(wxString::Format(PT("%d modelos · do mais recente ao mais antigo"), (int) b->models.size()));
+    for (auto& m : b->models) {
+        auto* t = new ui::Tile(m_model_grid, wxSize(236, 236));
+        std::vector<ui::Badge> badges;
+        if (m.cloud) badges.push_back({PT("Nuvem"), kCyan});
+        if (m.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
+        if (m.camera) badges.push_back({PT("Câmera"), kMist});
+        ui::Badge st;
+        st.text   = m.release ? wxString::Format("%d", m.release / 100) : PT("—");
+        st.colour = wxColour(0x84, 0xB4, 0xBA);
+        t->set(wxString::FromUTF8(m.short_name), PT("Lançamento ") + ui::release_text(m), ui::load_cover(m.cover, 280), badges, st);
+        const std::string name = m.name;
+        auto handler = [this, vendor, name](wxCommandEvent&) {
+            if (const ui::BrandInfo* bb = ui::find_brand(vendor))
+                for (auto& mm : bb->models)
+                    if (mm.name == name) { show_model_details(mm); break; }
+        };
+        t->Bind(wxEVT_BUTTON, handler);
+        t->Bind(wxEVT_MENU, handler);
+        
+    }
+    m_model_grid->Relayout();
+    m_brand_scroll->Scroll(0, 0);
+    m_brand_scroll->Layout();
+    m_brand_scroll->FitInside();
+    show_page(Page::List);
+}
+
+void PelagicDeviceHub::show_brand_details(const std::string& vendor)
+{
+    const ui::BrandInfo* b = ui::find_brand(vendor);
+    if (!b) return;
+    std::vector<ui::Badge> badges;
+    if (b->cloud) badges.push_back({PT("Nuvem"), kCyan});
+    if (b->lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
+    std::vector<ui::DetailRow> rows;
+    rows.push_back({PT("Modelos"), wxString::Format("%d", (int) b->models.size())});
+    rows.push_back({PT("Mais recente"), wxString::FromUTF8(b->models.front().name) + " (" + ui::release_text(b->models.front()) + ")"});
+    rows.push_back({PT("Enviar e acompanhar"), b->cloud ? PT("Pela nuvem e pela rede local") : PT("Pela rede local")});
+    const std::string& note = b->models.front().connection_note;
+    const int r = ui::show_details(this, wxString::FromUTF8(b->name), PT("Marca compatível"), ui::load_cover(b->models.front().cover, 220), badges, rows,
+                                   wxString::FromUTF8(note.c_str()), PT("Ver modelos"));
+    if (r == wxID_OK)
+        open_brand(vendor);
+}
+
+void PelagicDeviceHub::show_model_details(const ui::ModelInfo& mref)
+{
+    ui::ModelInfo m = mref;
+    ui::load_details(m);
+    std::vector<ui::Badge> badges;
+    if (m.cloud) badges.push_back({PT("Nuvem"), kCyan});
+    if (m.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
+    if (m.camera) badges.push_back({PT("Câmera"), kMist});
+    std::vector<ui::DetailRow> rows;
+    rows.push_back({PT("Marca"), wxString::FromUTF8(m.brand)});
+    rows.push_back({PT("Lançamento"), ui::release_text(m)});
+    if (m.bed_x > 0)
+        rows.push_back({PT("Área de impressão"), wxString::Format("%.0f × %.0f × %.0f mm", m.bed_x, m.bed_y, m.bed_z)});
+    if (!m.nozzles.empty())
+        rows.push_back({PT("Bicos"), wxString::FromUTF8(m.nozzles)});
+    rows.push_back({PT("Enviar e acompanhar"), m.cloud ? PT("Nuvem e rede local") : PT("Rede local")});
+    rows.push_back({PT("Câmera"), m.camera ? PT("Sim") : PT("Depende do kit instalado")});
+    const int r = ui::show_details(this, wxString::FromUTF8(m.short_name), wxString::FromUTF8(m.brand), ui::load_cover(m.cover, 220), badges, rows,
+                                   wxString::FromUTF8(m.connection_note.c_str()), PT("Usar esta impressora"));
+    if (r == wxID_OK)
+        use_model(m);
+}
+
+bool PelagicDeviceHub::use_model(const ui::ModelInfo& m)
+{
+    auto* pb = wxGetApp().preset_bundle;
+    if (!pb) return false;
+    std::string best;
+    for (const Preset& p : pb->printers) {
+        if (!p.is_visible || p.config.opt_string("printer_model") != m.name)
+            continue;
+        if (best.empty() || (p.name.find("0.4") != std::string::npos && best.find("0.4") == std::string::npos))
+            best = p.name;
+    }
+    if (best.empty()) {
+        // not installed yet: the wizard lets the user pick the model and its nozzles
+        wxMessageBox(PT("Este modelo ainda não está instalado. Vou abrir o assistente: marque o modelo e os bicos que você usa."),
+                     wxString::FromUTF8(m.name), wxOK | wxICON_INFORMATION, this);
+        add_printer();
+        return false;
+    }
+    m_brand_open.clear();
+    m_forced_list = false;
+    if (m.vendor != "Flashforge")
+        m_pending_stock = true;
+    if (Tab* t = wxGetApp().get_tab(Preset::TYPE_PRINTER))
+        t->select_preset(best);
+    return true;
 }
 
 wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
@@ -164,29 +407,32 @@ wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
     m_ff_book = new wxSimplebook(p);
     m_ff_book->SetBackgroundColour(kAbyss);
 
-    // connect page
+    // connect page: the machines as cards, one click to connect
     auto* cp = new wxPanel(m_ff_book);
     cp->SetBackgroundColour(kAbyss);
-    auto* co = new wxBoxSizer(wxVERTICAL);
-    co->AddStretchSpacer();
+    auto* co  = new wxBoxSizer(wxVERTICAL);
     auto* col = new wxBoxSizer(wxVERTICAL);
-    col->Add(text(cp, PT("Conecte sua impressora Flashforge"), kCyan, 6, true), 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 8);
-    col->Add(text(cp, PT("As impressoras da rede aparecem sozinhas. Escolha uma e conecte com o código de acesso dela."), kMist, 0, false, 480), 0,
-             wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 14);
-    m_found = new ui::Nav(cp);
-    m_found->SetMinSize(wxSize(480, 150));
-    m_found->SetMaxSize(wxSize(480, 150));
-    col->Add(m_found, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 6);
-    m_found_hint = text(cp, wxEmptyString, kMist, 0, false, 480);
-    col->Add(m_found_hint, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 12);
-    auto* row = new wxBoxSizer(wxHORIZONTAL);
-    m_connect  = new ui::Button(cp, PT("Conectar"), ui::Button::Primary);
+    col->Add(text(cp, PT("Escolha a impressora para controlar"), kCyan, 6, true), 0, wxBOTTOM, 4);
+    m_found_hint = text(cp, wxEmptyString, kMist, 0, false, 700);
+    col->Add(m_found_hint, 0, wxBOTTOM, 14);
+    m_conn_grid = new ui::Flow(cp);
+    col->Add(m_conn_grid, 0, wxEXPAND | wxBOTTOM, 6);
+    m_conn_panel = ui::make_card(cp);
+    {
+        auto* eh = new wxBoxSizer(wxHORIZONTAL);
+        eh->Add(new ui::Illustration(m_conn_panel, ui::Illustration::SearchKind, 104), 0, wxALL | wxALIGN_CENTER_VERTICAL, 16);
+        auto* et = new wxBoxSizer(wxVERTICAL);
+        et->Add(text(m_conn_panel, PT("Procurando impressoras…"), kFoam, 3, true), 0, wxBOTTOM, 4);
+        et->Add(text(m_conn_panel, PT("As da rede local aparecem sozinhas. Para ver as da conta, entre na conta Flashforge."), kMist, 0, false, 420), 0);
+        eh->Add(et, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 16);
+        m_conn_panel->SetSizer(eh);
+    }
+    col->Add(m_conn_panel, 0, wxEXPAND | wxBOTTOM, 14);
     auto* again = new ui::Button(cp, PT("Procurar de novo"));
-    row->Add(m_connect, 0, wxRIGHT, 8);
-    row->Add(again, 0);
-    col->Add(row, 0, wxALIGN_CENTER_HORIZONTAL);
-    co->Add(col, 0, wxALIGN_CENTER_HORIZONTAL);
-    co->AddStretchSpacer();
+    col->Add(again, 0);
+    auto* margin = new wxBoxSizer(wxHORIZONTAL);
+    margin->Add(col, 1, wxEXPAND | wxALL, 32);
+    co->Add(margin, 1, wxEXPAND);
     cp->SetSizer(co);
     m_ff_book->AddPage(cp, wxEmptyString);
 
@@ -199,8 +445,6 @@ wxPanel* PelagicDeviceHub::build_flashforge_page(wxWindow* parent)
 
     back->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_forced_list = true; });
     m_login2->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { PelagicAccount::show_web_login(this); refresh(); });
-    m_connect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { connect_selected(); });
-    m_found->Bind(wxEVT_LISTBOX_DCLICK, [this](wxCommandEvent&) { connect_selected(); });
     again->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { search(); });
     return p;
 }
@@ -211,7 +455,11 @@ PelagicDeviceHub::Page PelagicDeviceHub::decide(bool has_selected_machine)
     if (brand != m_last_brand) {
         m_last_brand = brand;
         m_forced_list = false;
-        m_stock       = false;
+        m_stock       = m_pending_stock;
+        m_pending_stock = false;
+    } else if (m_pending_stock) {
+        m_stock = true;
+        m_pending_stock = false;
     }
     if (m_forced_list)
         return Page::List;
@@ -226,7 +474,7 @@ void PelagicDeviceHub::show_page(Page p)
 {
     if (p == Page::Stock)
         return;
-    const size_t want = p == Page::List ? 0 : 1;
+    const size_t want = p == Page::List ? (m_brand_open.empty() ? 0 : 2) : 1;
     if (m_book->GetSelection() != want)
         m_book->SetSelection(want);
 }
@@ -250,7 +498,32 @@ void PelagicDeviceHub::search()
 
 void PelagicDeviceHub::connect_selected()
 {
-    int i = m_found->Selection();
+    connect_entry(m_entries.empty() ? -1 : 0);
+}
+
+void PelagicDeviceHub::show_entry_details(int i)
+{
+    if (i < 0 || i >= (int) m_entries.size()) return;
+    const Entry& e = m_entries[i];
+    const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.cloud ? "Flashforge" : std::string());
+    std::vector<ui::Badge> badges;
+    badges.push_back(status_badge(e.cloud, e.status));
+    badges.push_back({e.cloud ? PT("Nuvem") : PT("Rede local"), e.cloud ? kCyan : wxColour(0x0F, 0x9B, 0xB0)});
+    std::vector<ui::DetailRow> rows;
+    rows.push_back({PT("Marca"), e.cloud ? PT("Flashforge") : (mi ? wxString::FromUTF8(mi->brand) : PT("—"))});
+    rows.push_back({PT("Modelo"), wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model)});
+    rows.push_back({PT("Conexão"), e.cloud ? PT("Conta Flashforge (nuvem, sem código de acesso)") : PT("Rede local (código de acesso)")});
+    if (!e.ip.empty()) rows.push_back({PT("Endereço IP"), wxString::FromUTF8(e.ip)});
+    if (!e.serial.empty()) rows.push_back({PT("Número de série"), wxString::FromUTF8(e.serial)});
+    rows.push_back({PT("Estado"), e.status.empty() ? PT("—") : wxString::FromUTF8(e.status)});
+    const int r = ui::show_details(this, wxString::FromUTF8(e.name), wxString::FromUTF8(e.model), ui::load_cover(mi ? mi->cover : std::string(), 220), badges, rows,
+                                   mi ? wxString::FromUTF8(mi->connection_note.c_str()) : wxString(), PT("Abrir controle"));
+    if (r == wxID_OK)
+        connect_entry(i);
+}
+
+void PelagicDeviceHub::connect_entry(int i)
+{
     if (i < 0 || i >= (int) m_entries.size())
         return;
     const Entry e = m_entries[i];
@@ -261,13 +534,19 @@ void PelagicDeviceHub::connect_selected()
         if (auto* na = wxGetApp().getAgent())
             ag = std::dynamic_pointer_cast<FlashforgePrinterAgent>(na->get_printer_agent());
         if (!ag) {
-            wxMessageBox(PT("Selecione uma impressora Flashforge no seletor de impressoras da aba Prepare para usar o controle pela conta."),
-                         PT("Flashforge"), wxOK | wxICON_INFORMATION, this);
+            // a Flashforge preset is needed so Pelagic talks to the account: pick the one that matches the model
+            const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, "Flashforge");
+            if (mi && use_model(*mi)) {
+                m_pending_connect_id = e.id;
+                return;
+            }
+            if (!mi)
+                wxMessageBox(PT("Selecione uma impressora Flashforge no seletor de impressoras da aba Prepare para usar o controle pela conta."),
+                             PT("Flashforge"), wxOK | wxICON_INFORMATION, this);
             return;
         }
         if (auto* c = wxGetApp().app_config)
             c->set("pelagic_last_flashforge_dev", e.id); // reconnect to it next time
-        m_connect->Enable(false);
         m_found_hint->SetLabel(PT("Conectando pela conta Flashforge…"));
         FlashforgePrinterAgent::CloudTarget t{e.id, e.serial, e.topic, e.name};
         ag->post_task([ag, t] { ag->connect_cloud(t); });
@@ -295,8 +574,9 @@ void PelagicDeviceHub::connect_selected()
             return;
         obj->set_access_code(code, true); // remembered per printer in the app config
     }
-    m_connect->Enable(false);
     m_found_hint->SetLabel(PT("Conectando…"));
+    m_forced_list = false;
+    m_pending_stock = !current_is_flashforge();
     wxCommandEvent evt(wxEVT_COMMAND_CHOICE_SELECTED);
     evt.SetString(wxString::FromUTF8(e.id));
     wxPostEvent(m_monitor, evt);
@@ -307,20 +587,50 @@ void PelagicDeviceHub::add_printer()
     wxGetApp().run_wizard(RunReason::RR_USER, StartPage::SP_PRINTERS);
 }
 
+void PelagicDeviceHub::rebuild_machines()
+{
+    for (ui::Flow* g : {m_machine_grid, m_conn_grid}) {
+        if (!g) continue;
+        g->Clear();
+        wxWindow* parent = g;
+        for (size_t i = 0; i < m_entries.size(); ++i) {
+            const Entry& e = m_entries[i];
+            auto* t = new ui::Tile(parent, wxSize(300, 236));
+            const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.cloud ? "Flashforge" : std::string());
+            std::vector<ui::Badge> badges;
+            badges.push_back({e.cloud ? PT("Nuvem") : PT("Rede local"), e.cloud ? kCyan : wxColour(0x0F, 0x9B, 0xB0)});
+            if (mi && mi->camera) badges.push_back({PT("Câmera"), kMist});
+            wxString sub = wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model);
+            if (!e.ip.empty()) sub += (sub.empty() ? "" : "  ·  ") + wxString::FromUTF8(e.ip);
+            t->set(wxString::FromUTF8(e.name), sub, ui::load_cover(mi ? mi->cover : std::string(), 280), badges, status_badge(e.cloud, e.status));
+            const int idx = (int) i;
+            t->Bind(wxEVT_BUTTON, [this, idx](wxCommandEvent&) { connect_entry(idx); });
+            t->Bind(wxEVT_MENU, [this, idx](wxCommandEvent&) { show_entry_details(idx); });
+            
+        }
+    }
+    m_machine_grid->Relayout();
+    if (m_conn_grid) m_conn_grid->Relayout();
+    const bool none = m_entries.empty();
+    m_machine_empty->Show(none);
+    if (m_conn_panel) m_conn_panel->Show(none);
+    if (m_list_scroll) { m_list_scroll->Layout(); m_list_scroll->FitInside(); }
+    if (m_conn_panel && m_conn_panel->GetParent()) m_conn_panel->GetParent()->Layout();
+}
+
 void PelagicDeviceHub::refresh()
 {
     auto&      acc = FlashforgeAccount::get();
     const bool in  = acc.logged_in();
 
-    // list page: Flashforge card
-    if (m_ff_sub) {
-        wxString s = in ? PT("Conectado como ") + wxString::FromUTF8(acc.profile().nickname.empty() ? acc.profile().email : acc.profile().nickname)
-                        : PT("Plugin oficial incluído. Entre na conta para vincular impressoras e usar a nuvem.");
-        m_ff_sub->SetLabel(s);
-        m_ff_sub->Wrap(360);
+    // brand tiles show the account state
+    if (!m_ff_account_known || m_ff_account_in != in) {
+        m_ff_account_known = true;
+        m_ff_account_in    = in;
+        rebuild_brands();
     }
     m_ff_login->Show(!in);
-    m_ff_hint->SetLabel(current_is_flashforge() ? wxString() : PT("Dica: para controlar uma Flashforge, selecione uma impressora Flashforge na aba Prepare."));
+    m_ff_hint->SetLabel(wxString());
 
     // flashforge page
     m_account_lbl->SetLabel(in ? wxString::FromUTF8(acc.profile().nickname.empty() ? acc.profile().email : acc.profile().nickname) : PT("Sem conta conectada"));
@@ -333,54 +643,64 @@ void PelagicDeviceHub::refresh()
     if (m_ff_book->GetSelection() != (connected ? 1u : 0u))
         m_ff_book->SetSelection(connected ? 1 : 0);
 
-    if (!connected) {
-        std::vector<Entry> entries;
-        std::set<std::string> cloud_serials;
-        for (auto& d : acc.devices()) {
+    // machines: account devices first, then whatever answered on the LAN
+    std::vector<Entry> entries;
+    std::set<std::string> cloud_serials;
+    for (auto& d : acc.devices()) {
+        Entry e;
+        e.cloud  = true;
+        e.id     = d.id;
+        e.serial = d.serial;
+        e.topic  = d.topic;
+        e.name   = d.name.empty() ? d.model : d.name;
+        e.model  = d.model;
+        e.status = d.status;
+        cloud_serials.insert(d.serial);
+        entries.push_back(e);
+    }
+    if (auto* dev = wxGetApp().getDeviceManager()) {
+        for (auto& kv : dev->get_local_machinelist()) {
+            MachineObject* o = kv.second;
+            if (!o || cloud_serials.count(kv.first))
+                continue; // already offered through the account
             Entry e;
-            e.cloud  = true;
-            e.id     = d.id;
-            e.serial = d.serial;
-            e.topic  = d.topic;
-            e.name   = d.name.empty() ? d.model : d.name;
-            e.name += "   —   conta Flashforge" + (d.status.empty() ? std::string() : "   —   " + d.status);
-            cloud_serials.insert(d.serial);
+            e.id     = kv.first;
+            e.serial = kv.first;
+            e.name   = o->get_dev_name();
+            e.ip     = o->get_dev_ip();
+            e.status = "";
             entries.push_back(e);
         }
-        if (auto* dev = wxGetApp().getDeviceManager()) {
-            for (auto& kv : dev->get_local_machinelist()) {
-                MachineObject* o = kv.second;
-                if (!o || cloud_serials.count(kv.first))
-                    continue; // already offered through the account
-                Entry e;
-                e.id   = kv.first;
-                e.name = o->get_dev_name() + "   —   " + o->get_dev_ip() + "   —   rede local";
-                entries.push_back(e);
+    }
+    if (!(entries == m_entries)) {
+        m_entries = entries;
+        rebuild_machines();
+    }
+    // a model chosen from an account machine: connect as soon as the Flashforge agent is up
+    if (!m_pending_connect_id.empty() && ag) {
+        for (size_t i = 0; i < m_entries.size(); ++i)
+            if (m_entries[i].id == m_pending_connect_id) {
+                const int idx = (int) i;
+                m_pending_connect_id.clear();
+                CallAfter([this, idx] { connect_entry(idx); });
+                break;
             }
-        }
-        if (!(entries == m_entries)) {
-            m_entries = entries;
-            m_found->Clear();
-            for (auto& e : entries)
-                m_found->Add(wxString::FromUTF8(e.name));
-            if (!entries.empty())
-                m_found->Select(0, false);
-        }
-        m_connect->Enable(!entries.empty());
+    }
+    if (!connected) {
         // Reconnect to the printer used last time, once, as soon as the account lists it.
         if (!m_auto_tried && in && !entries.empty() && current_is_flashforge()) {
             const std::string last = wxGetApp().app_config ? wxGetApp().app_config->get("pelagic_last_flashforge_dev") : std::string();
             for (size_t i = 0; i < m_entries.size() && !last.empty(); ++i)
                 if (m_entries[i].cloud && m_entries[i].id == last) {
                     m_auto_tried = true;
-                    m_found->Select((int) i, false);
-                    CallAfter([this] { connect_selected(); });
+                    const int idx = (int) i;
+                    CallAfter([this, idx] { connect_entry(idx); });
                     break;
                 }
         }
         m_found_hint->SetLabel(entries.empty() ? (in ? PT("Nenhuma impressora na conta nem na rede. Vincule uma na aba Conta do painel.")
                                                       : PT("Entre na conta Flashforge para controlar suas impressoras de qualquer lugar, ou ligue uma na rede local."))
-                                               : PT("Impressoras da conta conectam direto. Na rede local, o Pelagic pede o código de acesso."));
+                                               : PT("Impressoras da conta conectam direto. Na rede local, o Pelagic pede o código de acesso na primeira vez."));
     }
     Layout();
 }

@@ -1911,6 +1911,7 @@ bool ObjectList::dispatch_shortcut(Shortcut shortcut)
     case Shortcut::SelectAll:       select_item_all_children(); break;
     case Shortcut::Copy:            copy(); break;
     case Shortcut::Paste:           paste(); break;
+    case Shortcut::PasteAsNewObject: wxGetApp().plater()->paste_as_new_object(); break;
     case Shortcut::Cut:             cut(); break;
     case Shortcut::Undo:            undo(); break;
     case Shortcut::Redo:            redo(); break;

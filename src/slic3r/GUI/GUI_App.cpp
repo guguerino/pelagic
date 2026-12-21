@@ -7,6 +7,7 @@
 #include "libslic3r/Platform.hpp"
 #include "GUI_App.hpp"
 #include "PelagicMachineFrame.hpp"
+#include "PelagicDeviceHub.hpp"
 #include "PelagicAccount.hpp"
 #include "BBLTopbar.hpp"
 #include "Shortcuts.hpp"
@@ -3842,11 +3843,15 @@ bool GUI_App::on_init_inner()
             });
             wxCallLater(start + gap - 3000, [this] { plater()->reslice(); });
         }
-        static const char* ids[] = {TAB_ID_PREPARE, TAB_ID_PREVIEW, TAB_ID_MONITOR, TAB_ID_HOME, TAB_ID_HOME, TAB_ID_HOME};
+        static const char* ids[] = {TAB_ID_PREPARE, TAB_ID_PREVIEW, TAB_ID_MONITOR, TAB_ID_MONITOR, TAB_ID_MONITOR, TAB_ID_HOME};
         for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
             const wxString id = wxString(ids[i]);
             wxCallLater(start + i * gap, [this, id] { mainframe->select_tab(id); });
         }
+        // Device tab: the brand's models (step 4), then a model's detail dialog (step 5)
+        wxCallLater(start + 2 * gap - 3000, [] { PelagicDeviceHub::tour("list"); });
+        wxCallLater(start + 3 * gap - 3000, [] { PelagicDeviceHub::tour("brand:Creality"); });
+        wxCallLater(start + 4 * gap, [] { PelagicDeviceHub::tour("details:Creality:Creality K2 Plus"); });
         if (std::getenv("PELAGIC_DEMO")) { // printer panel in its own window, one page per step
             const int base = start + 6 * gap;
             wxCallLater(base - 2000, [this] { PelagicMachineFrame::show_or_raise(mainframe, false); });

@@ -3268,6 +3268,9 @@ void MainFrame::init_menubar_as_editor()
             "menu_remove", nullptr, [this](){return can_delete_all(); }, this);
         editMenu->AppendSeparator();
         // Pelagic: one-step copy of the selected object
+        append_shortcut_item(editMenu, Shortcut::PasteAsNewObject, true, wxString::FromUTF8("Colar como novo objeto na placa"),
+            wxString::FromUTF8("Cola as partes copiadas na placa como objetos novos"), [this](wxCommandEvent&) { m_plater->paste_as_new_object(); },
+            "menu_paste", nullptr, [this](){return m_plater->can_paste_from_clipboard(); }, this);
         append_shortcut_item(editMenu, Shortcut::DuplicateSelected, true, wxString::FromUTF8("Duplicar selecionado"),
             wxString::FromUTF8("Cria uma cópia do objeto selecionado ao lado do original"),[this](wxCommandEvent&) {
                 m_plater->duplicate_selection();

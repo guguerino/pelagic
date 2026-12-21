@@ -490,4 +490,98 @@ void Stepper::step(int dir)
     }
 }
 
+// ------------------------------------------------------------------------------------------------ Illustration
+Illustration::Illustration(wxWindow* parent, Kind kind, int size_dip) : wxControl(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE), m_kind(kind)
+{
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    SetMinSize(wxSize(FromDIP(size_dip), FromDIP(size_dip)));
+    SetMaxSize(wxSize(FromDIP(size_dip), FromDIP(size_dip)));
+    Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+        wxAutoBufferedPaintDC dc(this);
+        wxWindow* p = GetParent();
+        const wxColour bg = p ? p->GetBackgroundColour() : kAbyss;
+        dc.SetBackground(wxBrush(bg));
+        dc.Clear();
+        std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+        if (!gc) return;
+        const double u = double(GetClientSize().x) / 120.0; // drawing box is 120 x 120
+        gc->Scale(u, u);
+        const wxColour fillc = mix(bg, kDeep, 0.9), line = kTide, accent = kCyan;
+        auto stroke = [&](const wxColour& c, double w = 2.5) { gc->SetPen(wxPen(c, std::max(1, int(w * u + 0.5)))); };
+        auto fill   = [&](const wxColour& c) { gc->SetBrush(wxBrush(c)); };
+        // soft halo
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        fill(mix(bg, kDeep, 0.55));
+        gc->DrawEllipse(10, 14, 100, 100);
+        switch (m_kind) {
+        case PrinterKind: {
+            stroke(line); fill(fillc);
+            gc->DrawRoundedRectangle(26, 28, 68, 62, 6);          // frame
+            gc->StrokeLine(26, 44, 94, 44);                        // gantry
+            stroke(accent, 3); gc->StrokeLine(52, 44, 68, 44);     // carriage
+            stroke(accent, 3); gc->StrokeLine(60, 44, 60, 54);     // nozzle
+            stroke(line); fill(mix(bg, kOcean, 0.5));
+            gc->DrawRoundedRectangle(40, 74, 40, 10, 2);           // bed
+            fill(accent); gc->SetPen(*wxTRANSPARENT_PEN);
+            gc->DrawRoundedRectangle(52, 64, 16, 10, 2);           // printed object
+            break;
+        }
+        case CloudKind: {
+            stroke(line); fill(fillc);
+            // outline = the shapes drawn with a pen, then the same shapes filled without a pen to hide the inner seams
+            for (int pass = 0; pass < 2; ++pass) {
+                if (pass == 0) stroke(line); else gc->SetPen(*wxTRANSPARENT_PEN);
+                fill(fillc);
+                gc->DrawEllipse(26, 56, 28, 28);
+                gc->DrawEllipse(40, 40, 40, 40);
+                gc->DrawEllipse(66, 52, 30, 30);
+                gc->DrawRoundedRectangle(40, 62, 42, 22, 2);
+            }
+            stroke(accent, 3);
+            gc->StrokeLine(60, 92, 60, 70);                         // arrow up
+            gc->StrokeLine(52, 77, 60, 69); gc->StrokeLine(68, 77, 60, 69);
+            break;
+        }
+        case CameraKind: {
+            stroke(line); fill(fillc);
+            gc->DrawRoundedRectangle(24, 40, 72, 48, 8);
+            gc->DrawRoundedRectangle(44, 32, 32, 12, 3);
+            stroke(accent, 3); fill(mix(bg, kOcean, 0.35));
+            gc->DrawEllipse(44, 49, 32, 32);
+            fill(accent); gc->SetPen(*wxTRANSPARENT_PEN);
+            gc->DrawEllipse(55, 60, 10, 10);
+            break;
+        }
+        case FolderKind: {
+            stroke(line); fill(fillc);
+            wxGraphicsPath path = gc->CreatePath();
+            path.MoveToPoint(24, 46); path.AddLineToPoint(24, 38); path.AddLineToPoint(50, 38); path.AddLineToPoint(56, 46);
+            path.AddLineToPoint(96, 46); path.AddLineToPoint(96, 88); path.AddLineToPoint(24, 88); path.CloseSubpath();
+            gc->DrawPath(path);
+            stroke(accent, 3);
+            gc->StrokeLine(46, 68, 74, 68);                         // dashes: nothing inside
+            gc->StrokeLine(52, 76, 68, 76);
+            break;
+        }
+        case AccountKind: {
+            stroke(line); fill(fillc);
+            gc->DrawEllipse(44, 30, 32, 32);                        // head
+            gc->DrawRoundedRectangle(28, 68, 54, 36, 18);          // shoulders
+            stroke(accent, 3); fill(mix(bg, kOcean, 0.4));
+            gc->DrawRoundedRectangle(74, 68, 26, 22, 4);            // lock
+            gc->StrokeLine(80, 68, 80, 62); gc->StrokeLine(94, 68, 94, 62); gc->StrokeLine(80, 62, 94, 62);
+            break;
+        }
+        case SearchKind: {
+            stroke(line); fill(fillc);
+            gc->DrawEllipse(34, 32, 42, 42);
+            stroke(accent, 4);
+            gc->StrokeLine(70, 68, 92, 90);
+            stroke(line, 2); gc->StrokeLine(44, 50, 66, 50); gc->StrokeLine(44, 58, 58, 58);
+            break;
+        }
+        }
+    });
+}
+
 }}} // namespace Slic3r::GUI::pelagic_ui
