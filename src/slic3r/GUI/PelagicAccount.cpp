@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "PelagicAccount.hpp"
 #include "GUI_App.hpp"
 #include "slic3r/Utils/FlashforgeAccount.hpp"
@@ -341,6 +342,8 @@ bool PelagicAccount::show_login(wxWindow* parent)
 void PelagicAccount::startup(wxWindow* parent)
 {
     wxWeakRef<wxWindow> p(parent);
+    if (std::getenv("PELAGIC_DEMO")) // UI tour: never open the sign-in dialog
+        return;
     std::thread([p]() {
         if (!FlashforgePrinterAgent::plugin_available())
             return;
@@ -378,6 +381,18 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     m_who->SetForegroundColour(kFoam);
     v->Add(m_who, 0, wxALL, 12);
 
+    m_hint_card = pelagic_ui::make_card(this);
+    m_hint = new wxStaticText(m_hint_card, wxID_ANY, PT("Entre com a sua conta Flashforge para controlar suas impressoras de qualquer lugar, sem precisar do código de acesso da rede local.\n\n"
+                                                                                   "•  Veja a câmera e o andamento da impressão\n"
+                                                                                   "•  Controle temperaturas, movimento e filamentos (IFS)\n"
+                                                                                   "•  Pause, continue ou cancele a distância\n"
+                                                                                   "•  Entrada rápida com Google, Apple ou e-mail"));
+    m_hint->SetForegroundColour(kMist);
+    m_hint->Wrap(520);
+    auto* hp = new wxBoxSizer(wxVERTICAL);
+    hp->Add(m_hint, 0, wxALL, 18);
+    m_hint_card->SetSizer(hp);
+    v->Add(m_hint_card, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
     auto* top = new wxBoxSizer(wxHORIZONTAL);
     m_login  = new pelagic_ui::Button(this, PT("Entrar…"), pelagic_ui::Button::Primary);
     m_logout = new pelagic_ui::Button(this, PT("Sair da conta"), pelagic_ui::Button::Secondary);
@@ -386,14 +401,6 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
         top->Add(b, 0, wxRIGHT, 8);
     v->Add(top, 0, wxLEFT | wxRIGHT, 12);
 
-    m_hint = new wxStaticText(this, wxID_ANY, PT("Entre com a sua conta Flashforge para controlar suas impressoras de qualquer lugar, sem precisar do código de acesso da rede local.\n\n"
-                                                                                   "•  Veja a câmera e o andamento da impressão\n"
-                                                                                   "•  Controle temperaturas, movimento e filamentos (IFS)\n"
-                                                                                   "•  Pause, continue ou cancele a distância\n"
-                                                                                   "•  Entrada rápida com Google, Apple ou e-mail"));
-    m_hint->SetForegroundColour(kMist);
-    m_hint->Wrap(560);
-    v->Add(m_hint, 0, wxALL, 14);
     m_hdr = new wxStaticText(this, wxID_ANY, PT("Impressoras vinculadas à conta"));
     m_hdr->SetForegroundColour(kMist);
     v->Add(m_hdr, 0, wxTOP | wxLEFT, 14);
@@ -472,7 +479,7 @@ void PelagicAccountPanel::refresh()
     m_unbind->Show(in);
     m_hdr->Show(in);
     m_list->Show(in);
-    m_hint->Show(!in);
+    m_hint_card->Show(!in);
     Layout();
     m_list->DeleteAllItems();
     if (in) {

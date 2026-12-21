@@ -40,6 +40,7 @@ private:
     pelagic_ui::Button *m_login{}, *m_logout{}, *m_reload{}, *m_bind{}, *m_unbind{};
     wxStaticText*       m_hdr{};
     wxStaticText*       m_hint{};
+    wxWindow*           m_hint_card{};
 };
 
 }} // namespace Slic3r::GUI

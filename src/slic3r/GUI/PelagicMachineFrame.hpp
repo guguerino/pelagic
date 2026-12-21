@@ -82,6 +82,8 @@ private:
     double            m_step_mm{10};
     std::vector<wxWindow*> m_chamber_row;
     wxStaticText*     m_motion_banner{};
+    wxWindow*         m_print_banner{};
+    std::vector<wxWindow*> m_lock_ctrls; // locked while a print runs
     wxStaticText*     m_files_empty{};
     pelagic_ui::Button* m_start_btn{};
     std::vector<pelagic_ui::Button*> m_step_chips, m_motion_btns;

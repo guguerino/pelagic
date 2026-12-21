@@ -37,21 +37,21 @@ SideButton::SideButton(wxWindow* parent, wxString text, wxString icon, long stly
     icon_offset = 0;
     text_orientation = HO_Left;
 
-    border_color.append(0x6B6B6B, StateColor::Disabled);
-    border_color.append(wxColour(11, 132, 150), StateColor::Pressed);
-    border_color.append(wxColour(49, 184, 203), StateColor::Hovered);
-    border_color.append(0x0F9BB0, StateColor::Normal);
+    border_color.append(wxColour(0x2A, 0x4F, 0x5E), StateColor::Disabled);
+    border_color.append(wxColour(0x3F, 0xC9, 0xBA), StateColor::Pressed);
+    border_color.append(wxColour(0x8A, 0xF0, 0xE4), StateColor::Hovered);
+    border_color.append(wxColour(0x5B, 0xE6, 0xD6), StateColor::Normal);
     border_color.setTakeFocusedAsHovered(false);
 
-    text_color.append(0xACACAC, StateColor::Disabled);
-    text_color.append(0xFEFEFE, StateColor::Pressed);
-    text_color.append(0xFEFEFE, StateColor::Hovered);
-    text_color.append(0xFEFEFE, StateColor::Normal);
+    text_color.append(wxColour(0x7F, 0xA8, 0xAE), StateColor::Disabled);
+    text_color.append(wxColour(0x04, 0x14, 0x1D), StateColor::Pressed);
+    text_color.append(wxColour(0x04, 0x14, 0x1D), StateColor::Hovered);
+    text_color.append(wxColour(0x04, 0x14, 0x1D), StateColor::Normal);
 
-    background_color.append(0x6B6B6B, StateColor::Disabled);
-    background_color.append(wxColour(11, 132, 150), StateColor::Pressed);
-    background_color.append(wxColour(49, 184, 203), StateColor::Hovered);
-    background_color.append(0x0F9BB0, StateColor::Normal);
+    background_color.append(wxColour(0x1A, 0x3A, 0x48), StateColor::Disabled);
+    background_color.append(wxColour(0x3F, 0xC9, 0xBA), StateColor::Pressed);
+    background_color.append(wxColour(0x8A, 0xF0, 0xE4), StateColor::Hovered);
+    background_color.append(wxColour(0x5B, 0xE6, 0xD6), StateColor::Normal);
     background_color.setTakeFocusedAsHovered(false);
 
     SetBottomColour(wxColour("#3B4446"));
@@ -108,8 +108,9 @@ void SideButton::SetLabel(const wxString& label)
 
 bool SideButton::SetForegroundColour(wxColour const &color)
 {
-    text_color = StateColor(color);
-    state_handler.update_binds();
+    // Pelagic: the state-based text colours (dark on mint, dim when disabled) must survive the foreground
+    // colour that the parent panel pushes down to every child.
+    (void) color;
     return true;
 }
 

@@ -270,6 +270,18 @@ void PelagicMachineView::build_ui()
     hs->Add(m_state, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 16);
     head->SetSizer(hs);
     root->Add(head, 0, wxEXPAND);
+    {
+        auto* bn = new wxPanel(this);
+        bn->SetBackgroundColour(wxColour(0x3A, 0x2E, 0x12));
+        auto* bs = new wxBoxSizer(wxHORIZONTAL);
+        auto* bt = new wxStaticText(bn, wxID_ANY, PT("Impressão em andamento — movimento, predefinições de temperatura, carga de filamento e envio de arquivos ficam bloqueados."));
+        bt->SetForegroundColour(ui::kWarn);
+        bs->Add(bt, 1, wxALL | wxALIGN_CENTER_VERTICAL, 10);
+        bn->SetSizer(bs);
+        m_print_banner = bn;
+        root->Add(bn, 0, wxEXPAND | wxLEFT | wxRIGHT, 8);
+        bn->Hide();
+    }
 
     // Side navigation + pages
     auto* body = new wxBoxSizer(wxHORIZONTAL);
@@ -498,6 +510,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
         const wxString lbl = pr.nozzle > 0 ? wxString::Format("%s  %.0f° / %.0f°", wxString::FromUTF8(pr.name), pr.nozzle, pr.bed)
                                            : PT("Desligar aquecimento");
         auto* b = new ui::Button(p, lbl);
+        m_lock_ctrls.push_back(b);
         b->Bind(wxEVT_BUTTON, [this, pr](wxCommandEvent&) {
             run(wxString::FromUTF8(pr.name), [pr](auto& a) { return a.set_temperatures(pr.bed, pr.nozzle, -1); });
         });
@@ -578,17 +591,16 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
             set_note(wxString::Format(PT("Passo: %g mm"), val));
         });
         m_step_chips.push_back(chip);
+        m_lock_ctrls.push_back(chip);
         top->Add(chip, 0, wxRIGHT, 6);
     }
-    top->AddSpacer(10);
-    auto* home = new ui::Button(p, PT("Origem (todos os eixos)"));
-    home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Home"), [](auto& a) { return a.home_all(); }); });
-    top->Add(home, 0);
     v->Add(top, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
-    auto* g = new wxGridSizer(3, 3, 8, 8);
+    // Pad: a cross for X/Y with "origem" in the centre, and a separate column for Z
+    auto* g = new wxFlexGridSizer(5, FromDIP(8), FromDIP(8));
     auto  move = [&](const wxString& label, const char* axis, int sign) -> ui::Button* {
         auto* b = new ui::Button(p, label);
+        b->SetMinSize(wxSize(FromDIP(92), FromDIP(56)));
         b->Bind(wxEVT_BUTTON, [this, label, axis, sign](wxCommandEvent&) {
             const double step = m_step_mm;
             const std::string ax = axis;
@@ -597,15 +609,18 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
         m_motion_btns.push_back(b);
         return b;
     };
-    // D-pad: Y on the vertical, X on the horizontal, Z on the right column
-    g->AddSpacer(1);            g->Add(move("Y +", "y", +1), 0, wxEXPAND); g->Add(move("Z +", "z", +1), 0, wxEXPAND);
-    g->Add(move("X −", "x", -1), 0, wxEXPAND); g->AddSpacer(1);            g->Add(move("X +", "x", +1), 0, wxEXPAND);
-    g->AddSpacer(1);            g->Add(move("Y −", "y", -1), 0, wxEXPAND); g->Add(move("Z −", "z", -1), 0, wxEXPAND);
+    auto* home = new ui::Button(p, PT("Origem"), ui::Button::Primary);
+    home->SetMinSize(wxSize(FromDIP(92), FromDIP(56)));
+    home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Origem"), [](auto& a) { return a.home_all(); }); });
+    m_lock_ctrls.push_back(home);
+    auto gap = [&]() { g->AddSpacer(1); };
+    gap();                       g->Add(move("Y +", "y", +1));  gap(); gap(); g->Add(move("Z +", "z", +1));
+    g->Add(move("X −", "x", -1)); g->Add(home);                  g->Add(move("X +", "x", +1)); gap(); gap();
+    gap();                       g->Add(move("Y −", "y", -1));  gap(); gap(); g->Add(move("Z −", "z", -1));
     v->Add(g, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
-    m_motion_banner = new wxStaticText(p, wxID_ANY, PT("Impressão em andamento: o movimento manual está bloqueado."));
-    m_motion_banner->SetForegroundColour(ui::kWarn);
-    v->Insert(1, m_motion_banner, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
-    m_motion_banner->Hide();
+    auto* hint = new wxStaticText(p, wxID_ANY, PT("Origem leva todos os eixos ao ponto zero. Z + afasta o bico da mesa."));
+    hint->SetForegroundColour(kMist);
+    v->Add(hint, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
 
     v->Add(new wxStaticLine(p), 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     v->Add(heading(p, PT("Extrusora")), 0, wxALL, 10);
@@ -636,7 +651,8 @@ wxPanel* PelagicMachineView::build_material_page(wxWindow* parent)
     m_slots_panel = new wxPanel(p);
     m_slots_panel->SetBackgroundColour(kAbyss);
     m_slots_panel->SetSizer(new wxBoxSizer(wxVERTICAL));
-    v->Add(m_slots_panel, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    m_slots_panel->SetMinSize(wxSize(FromDIP(680), -1));
+    v->Add(m_slots_panel, 0, wxLEFT | wxRIGHT, 14);
     v->Add(new wxStaticLine(p), 0, wxEXPAND | wxALL, 14);
     v->Add(heading(p, PT("Carretel independente")), 0, wxALL, 10);
     m_indep_label = new wxStaticText(p, wxID_ANY, PT("—"));
@@ -663,7 +679,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     style_page(p);
     auto* v = new wxBoxSizer(wxVERTICAL);
     v->Add(heading(p, PT("Arquivos na impressora")), 0, wxALL, 10);
-    m_files = new wxListCtrl(p, wxID_ANY, wxDefaultPosition, wxSize(-1, 260), wxLC_REPORT | wxLC_SINGLE_SEL | wxLC_NO_HEADER);
+    m_files = new wxListCtrl(p, wxID_ANY, wxDefaultPosition, wxSize(-1, 150), wxLC_REPORT | wxLC_SINGLE_SEL | wxLC_NO_HEADER);
     m_files->SetBackgroundColour(ui::kCard);
     m_files->SetForegroundColour(kFoam);
     m_files->AppendColumn(PT("Nome"), wxLIST_FORMAT_LEFT, 380);
@@ -678,15 +694,17 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     m_files_empty = new wxStaticText(p, wxID_ANY, PT("Nenhum arquivo na impressora. Envie um fatiamento pelo Pelagic e ele aparece aqui."));
     m_files_empty->SetForegroundColour(kMist);
     v->Add(m_files_empty, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
-    v->Add(m_files, 1, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    v->Add(m_files, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
     auto* opts = new wxBoxSizer(wxHORIZONTAL);
     m_opt_level     = new ui::Toggle(p, PT("Nivelar antes"));
     m_opt_flow      = new ui::Toggle(p, PT("Calibrar fluxo"));
     m_opt_first     = new ui::Toggle(p, PT("Inspecionar 1ª camada"));
     m_opt_timelapse = new ui::Toggle(p, "Time-lapse");
     m_opt_level->SetValue(true);
-    for (auto* c : {m_opt_level, m_opt_flow, m_opt_first, m_opt_timelapse})
+    for (auto* c : {m_opt_level, m_opt_flow, m_opt_first, m_opt_timelapse}) {
         opts->Add(c, 0, wxRIGHT, 14);
+        m_lock_ctrls.push_back(c);
+    }
     v->Add(opts, 0, wxALL, 14);
     auto* row = new wxBoxSizer(wxHORIZONTAL);
     auto* refresh = new ui::Button(p, PT("Atualizar lista"));
@@ -807,7 +825,12 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     for (auto* w : m_chamber_row)
         w->Show(temp_ok(s.chamber));
     if (m_chamber_row.size() && m_chamber_row[0]->GetContainingSizer()) m_chamber_row[0]->GetParent()->Layout();
-    if (m_motion_banner) m_motion_banner->Show(printing);
+    for (auto* w : m_lock_ctrls)
+        w->Enable(!printing);
+    if (m_print_banner && m_print_banner->IsShown() != printing) {
+        m_print_banner->Show(printing);
+        Layout();
+    }
     refresh_slots(s);
 }
 
@@ -827,26 +850,27 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
             sz->Add(t, 0, wxBOTTOM, 6);
         }
         for (const auto& sl : s.slots) {
+            auto* card = ui::make_card(m_slots_panel);
             auto* row = new wxBoxSizer(wxHORIZONTAL);
-            auto* sw  = new wxPanel(m_slots_panel, wxID_ANY, wxDefaultPosition, wxSize(30, 30));
+            auto* sw  = new wxPanel(card, wxID_ANY, wxDefaultPosition, wxSize(30, 30));
             sw->SetBackgroundColour(kTide);
             auto* swi = new wxPanel(sw, wxID_ANY, wxPoint(2, 2), wxSize(26, 26));
             swi->SetBackgroundColour(sl.has ? parse_color(sl.color) : ui::kCard);
             row->Add(sw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
             auto* colv = new wxBoxSizer(wxVERTICAL);
-            auto* t = new wxStaticText(m_slots_panel, wxID_ANY,
+            auto* t = new wxStaticText(card, wxID_ANY,
                                        wxString::Format(PT("Slot %d  %s"), sl.id, wxString::FromUTF8(sl.has && !sl.material.empty() ? sl.material : std::string())));
             t->SetForegroundColour(kFoam);
             t->SetFont(ui::font_of(t, 1, true));
             const bool in_use = sl.id == s.station_current;
-            auto* st = new wxStaticText(m_slots_panel, wxID_ANY, in_use ? PT("● em uso") : (sl.has ? PT("com filamento") : PT("vazio")));
+            auto* st = new wxStaticText(card, wxID_ANY, in_use ? PT("● em uso") : (sl.has ? PT("com filamento") : PT("vazio")));
             st->SetForegroundColour(in_use ? kCyan : (sl.has ? kMist : kTide));
             colv->Add(t, 0);
             colv->Add(st, 0);
             row->Add(colv, 1, wxALIGN_CENTER_VERTICAL);
-            auto* l = new ui::Button(m_slots_panel, PT("Carregar"));
-            auto* u = new ui::Button(m_slots_panel, PT("Descarregar"));
-            auto* e = new ui::Button(m_slots_panel, PT("Editar…"));
+            auto* l = new ui::Button(card, PT("Carregar"));
+            auto* u = new ui::Button(card, PT("Descarregar"));
+            auto* e = new ui::Button(card, PT("Editar…"));
             l->Enable(!s.is_printing());
             u->Enable(!s.is_printing());
             const int id = sl.id;
@@ -857,7 +881,10 @@ void PelagicMachineView::refresh_slots(const FlashforgeStatus& s)
             row->Add(l, 0, wxRIGHT, 6);
             row->Add(u, 0, wxRIGHT, 6);
             row->Add(e, 0);
-            sz->Add(row, 0, wxEXPAND | wxBOTTOM, 8);
+            auto* pad = new wxBoxSizer(wxVERTICAL);
+            pad->Add(row, 0, wxEXPAND | wxALL, 10);
+            card->SetSizer(pad);
+            sz->Add(card, 0, wxEXPAND | wxBOTTOM, 8);
         }
         m_slots_panel->Layout();
         m_slots_panel->GetParent()->Layout();
