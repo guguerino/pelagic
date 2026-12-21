@@ -339,7 +339,7 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
             h->SetBackgroundColour(kAbyss);
             h->SetMinSize(wxSize(-1, h->GetBestSize().y + 6));
         }
-        auto* t = new ui::Tile(m_model_grid, wxSize(236, 250));
+        auto* t = new ui::Tile(m_model_grid, wxSize(236, 214));
         std::vector<ui::Badge> badges;
         // what is the same for the whole brand is said once in the header, only what differs is shown per model
         if (m.cloud && !uni_cloud) badges.push_back({PT("Nuvem"), kCyan});
