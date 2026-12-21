@@ -115,20 +115,42 @@ bool secret_load(std::string& user, std::string& refresh)
     return !refresh.empty();
 }
 
+void client_forget();
 void secret_delete()
 {
     boost::system::error_code ec;
     boost::filesystem::remove(secret_path(), ec);
+    client_forget();
 }
 
 
 long long now_s() { return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count(); }
 
-std::string make_client_id()
+// One stable id per installation (not per launch): the Flashforge account keeps a list of bound clients, and a new random
+// id on every start both fills that list and can push other apps (Flash Studio) out of the account.
+std::string client_path() { return (boost::filesystem::path(Slic3r::data_dir()) / "flashforge.client").string(); }
+
+std::string make_client_id(bool& fresh)
 {
+    fresh = false;
+    {
+        std::ifstream f(client_path());
+        std::string   id;
+        if (f && std::getline(f, id) && id.rfind("pc_", 0) == 0 && id.size() > 10)
+            return id;
+    }
     std::string u = boost::uuids::to_string(boost::uuids::random_generator()());
     u.erase(std::remove(u.begin(), u.end(), '-'), u.end());
-    return "pc_" + u;
+    const std::string id = "pc_" + u;
+    std::ofstream(client_path(), std::ios::trunc) << id << "\n";
+    fresh = true;
+    return id;
+}
+
+void client_forget()
+{
+    boost::system::error_code ec;
+    boost::filesystem::remove(client_path(), ec);
 }
 
 std::string plugin_missing() { return "Plugin oficial da Flashforge indisponível: " + FlashforgePrinterAgent::plugin_error(); }
@@ -295,8 +317,9 @@ std::string FlashforgeAccount::open_session(const std::string& access, const std
     p.email    = S(prof->email);
     api->freeUserProfile(prof);
 
-    const std::string cid = make_client_id();
-    {
+    bool              fresh_client = false;
+    const std::string cid          = make_client_id(fresh_client);
+    if (fresh_client) { // bind this installation to the account once, not at every start
         fnet_bind_account_relp_result_t* br = nullptr;
         rc = api->bindAccountRelp(cid.c_str(), access.c_str(), p.email.c_str(), &br, kTimeout);
         if (br)
