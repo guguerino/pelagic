@@ -413,14 +413,11 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     m_hdr = new wxStaticText(this, wxID_ANY, PT("Impressoras vinculadas à conta"));
     m_hdr->SetForegroundColour(kMist);
     v->Add(m_hdr, 0, wxTOP | wxLEFT, 14);
-    m_list = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(-1, 220), wxLC_REPORT | wxLC_SINGLE_SEL);
-    m_list->SetBackgroundColour(kDeep);
-    m_list->SetForegroundColour(kFoam);
-    m_list->AppendColumn(PT("Nome"), wxLIST_FORMAT_LEFT, 200);
-    m_list->AppendColumn(PT("Modelo"), wxLIST_FORMAT_LEFT, 160);
-    m_list->AppendColumn(PT("Estado"), wxLIST_FORMAT_LEFT, 110);
-    m_list->AppendColumn(PT("Série"), wxLIST_FORMAT_LEFT, 170);
-    v->Add(m_list, 1, wxEXPAND | wxALL, 12);
+    m_rows = new wxScrolledWindow(this);
+    m_rows->SetScrollRate(0, 10);
+    m_rows->SetBackgroundColour(kAbyss);
+    m_rows->SetSizer(new wxBoxSizer(wxVERTICAL));
+    v->Add(m_rows, 1, wxEXPAND | wxALL, 12);
 
     auto* bot = new wxBoxSizer(wxHORIZONTAL);
     m_bind   = new pelagic_ui::Button(this, PT("Vincular a impressora conectada"));
@@ -449,7 +446,7 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
     });
     m_bind->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { bind_current(); });
     m_unbind->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        long i = m_list->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+        long i = m_sel;
         auto devs = FlashforgeAccount::get().devices();
         if (i < 0 || i >= (long) devs.size())
             return;
@@ -487,17 +484,45 @@ void PelagicAccountPanel::refresh()
     m_bind->Show(in);
     m_unbind->Show(in);
     m_hdr->Show(in);
-    m_list->Show(in);
+    m_rows->Show(in);
     m_hint_card->Show(!in);
     Layout();
-    m_list->DeleteAllItems();
+    m_rows->DestroyChildren();
+    m_sel = -1;
     if (in) {
-        for (const auto& d : acc.devices()) {
-            long i = m_list->InsertItem(m_list->GetItemCount(), wxString::FromUTF8(d.name));
-            m_list->SetItem(i, 1, wxString::FromUTF8(d.model));
-            m_list->SetItem(i, 2, state_pt(d.status));
-            m_list->SetItem(i, 3, wxString::FromUTF8(d.serial));
+        auto*       rs   = m_rows->GetSizer();
+        const auto  devs = acc.devices();
+        for (size_t idx = 0; idx < devs.size(); ++idx) {
+            const auto& d    = devs[idx];
+            auto*       card = pelagic_ui::make_card(m_rows);
+            auto*       h    = new wxBoxSizer(wxHORIZONTAL);
+            auto*       txt  = new wxBoxSizer(wxVERTICAL);
+            auto*       nm   = new wxStaticText(card, wxID_ANY, wxString::FromUTF8(d.name));
+            nm->SetFont(pelagic_ui::font_of(nm, 2, true));
+            nm->SetForegroundColour(kFoam);
+            auto* sub = new wxStaticText(card, wxID_ANY, wxString::FromUTF8(d.model) + wxString::FromUTF8("  \xC2\xB7  ") + PT("Série ") + wxString::FromUTF8(d.serial));
+            sub->SetForegroundColour(kMist);
+            txt->Add(nm, 0, wxBOTTOM, 2);
+            txt->Add(sub, 0);
+            auto* pill = new pelagic_ui::Pill(card);
+            pill->Set(state_pt(d.status), wxColour(0x5B, 0xE6, 0xD6));
+            h->Add(txt, 1, wxALL | wxALIGN_CENTER_VERTICAL, 14);
+            h->Add(pill, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 14);
+            card->SetSizer(h);
+            auto select = [this, idx](wxMouseEvent&) {
+                m_sel = (int) idx;
+                for (size_t k = 0; k < m_rows->GetChildren().GetCount(); ++k) {
+                    auto* w = m_rows->GetChildren()[k];
+                    w->SetBackgroundColour((int) k == m_sel ? wxColour(0x12, 0x3A, 0x4A) : pelagic_ui::kCard);
+                    w->Refresh();
+                }
+            };
+            for (wxWindow* w : {(wxWindow*) card, (wxWindow*) nm, (wxWindow*) sub})
+                w->Bind(wxEVT_LEFT_DOWN, select);
+            rs->Add(card, 0, wxEXPAND | wxBOTTOM, 8);
         }
+        m_rows->GetSizer()->Layout();
+        m_rows->FitInside();
         if (m_note->GetLabel().empty() || m_note->GetLabel() == PT("Atualizando…"))
             m_note->SetLabel(PT("A conta serve para vincular impressoras e usar recursos da nuvem; no modo rede local o código de acesso continua sendo da impressora."));
     }

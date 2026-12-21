@@ -6,6 +6,7 @@
 #include "GUI_App.hpp"
 #include "MainFrame.hpp"
 #include "PelagicAccount.hpp"
+#include "slic3r/Utils/FlashforgeAccount.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 
 #include <wx/app.h>
@@ -233,7 +234,9 @@ void PelagicMachineView::sync_banner()
             if (m_print_banner_text->GetLabel() != t) m_print_banner_text->SetLabel(t);
             m_print_banner_text->SetForegroundColour(ui::kWarn);
         } else if (info) {
-            const wxString t = PT("Entrar na conta libera o controle e a câmera pela nuvem, de qualquer lugar.");
+            const wxString t = FlashforgeAccount::get().logged_in()
+                                      ? PT("Conta conectada — controle e câmera pela nuvem disponíveis de qualquer lugar.")
+                                      : PT("Entrar na conta libera o controle e a câmera pela nuvem, de qualquer lugar.");
             if (m_print_banner_text->GetLabel() != t) m_print_banner_text->SetLabel(t);
             m_print_banner_text->SetForegroundColour(ui::kMist);
         }

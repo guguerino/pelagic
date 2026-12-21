@@ -36,7 +36,8 @@ private:
 
     wxStaticText* m_who{};
     wxStaticText* m_note{};
-    wxListCtrl*   m_list{};
+    wxScrolledWindow* m_rows{};
+    int               m_sel{-1};
     pelagic_ui::Button *m_login{}, *m_logout{}, *m_reload{}, *m_bind{}, *m_unbind{};
     wxStaticText*       m_hdr{};
     wxStaticText*       m_hint{};
