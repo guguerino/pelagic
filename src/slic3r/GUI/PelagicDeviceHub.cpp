@@ -494,7 +494,8 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
         auto* t = new ui::Tile(m_model_grid, wxSize(236, 196));
         std::vector<ui::Badge> badges;
         // what is the same for the whole brand is said once in the header, only what differs is shown per model
-        if (m.cloud && !uni_cloud) badges.push_back({PT("Nuvem"), kCyan});
+        if (m.cloud) badges.push_back({PT("Nuvem"), kCyan});
+        if (m.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
         if (m.release >= recent_cut) badges.push_back({PT("Novo"), wxColour(0x6B, 0xE5, 0x9B)});
         ui::Badge st; // the year is the group heading; the month stays in the subtitle
         t->set(wxString::FromUTF8(m.short_name), PT("Lançamento ") + ui::release_text(m), ui::load_cover(m.cover, 520), badges, st);
@@ -550,7 +551,7 @@ void PelagicDeviceHub::show_model_details(const ui::ModelInfo& mref)
     rows.push_back({PT("Lançamento"), ui::release_text(m)});
     rows.push_back({PT("Área de impressão"), m.bed_x > 0 ? wxString::Format("%.0f × %.0f × %.0f mm", m.bed_x, m.bed_y, m.bed_z) : PT("—")});
     rows.push_back({PT("Bicos"), m.nozzles.empty() ? PT("—") : wxString::FromUTF8(m.nozzles)});
-    rows.push_back({PT("Câmera"), m.camera ? PT("Compatível") : PT("Depende do kit")});
+    rows.push_back({PT("Câmera"), m.camera ? (m.vendor == "Creality" || m.vendor == "Anycubic" ? PT("Rede local") : PT("Compatível")) : PT("Depende do kit")});
     const int r = ui::show_details(this, wxString::FromUTF8(m.short_name), wxString::FromUTF8(m.brand), ui::load_cover(m.cover, 520), badges, rows,
                                    conn_rows(m, m.vendor), wxString(), PT("Usar esta impressora"));
     if (r == wxID_OK)

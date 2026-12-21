@@ -9,6 +9,7 @@
 #include <wx/msgdlg.h>
 
 #include <wx/utils.h>
+#include <wx/datetime.h>
 #include <thread>
 
 namespace Slic3r { namespace GUI {
@@ -94,6 +95,9 @@ PelagicRemoteView::PelagicRemoteView(wxWindow* parent, const wxString& brand, st
     tc->SetSizer(tv);
     v->Add(tc, 0, wxEXPAND | wxLEFT | wxRIGHT, 20);
 
+    m_warn = new wxStaticText(this, wxID_ANY, wxEmptyString);
+    m_warn->SetForegroundColour(wxColour(0xF5, 0xB9, 0x4A));
+    v->Add(m_warn, 0, wxLEFT | wxRIGHT | wxTOP, 20);
     m_note = new wxStaticText(this, wxID_ANY, wxEmptyString);
     m_note->SetForegroundColour(kTide);
     v->Add(m_note, 0, wxALL, 20);
@@ -142,7 +146,7 @@ void PelagicRemoteView::update()
         const wxString name = wxString::FromUTF8(i.title.c_str()).Lower(), model = wxString::FromUTF8(i.model.c_str());
         if (!model.empty() && !name.Contains(model.Lower()) && !model.Lower().Contains(name)) sub = model;
         if (i.brand == "Anycubic") sub += U("  \xC2\xB7  experimental");
-        sub += U("  \xC2\xB7  ") + (i.live ? wxString(U("atualiza ao vivo")) : wxString(U("atualiza a cada 30 s")));
+        sub += U("  \xC2\xB7  ") + (i.live ? wxString(U("ao vivo")) : wxString(U("atualizado ")) + wxDateTime::Now().FormatTime());
         m_sub->SetLabel(sub);
     }
     auto* pill = static_cast<ui::Pill*>(m_pill);
@@ -179,8 +183,9 @@ void PelagicRemoteView::update()
     l->Enable(!offline);
     l->SetLabel(i.light ? PT("Desligar luz") : PT("Ligar luz"));
     if (m_note->GetLabel().empty())
-        m_note->SetLabel(i.brand == "Anycubic" ? PT("Recurso experimental: o estado pode atrasar ou falhar. A câmera ao vivo só está no app oficial ou pela rede local.")
-                                               : PT("A câmera ao vivo desta marca só está no app oficial ou pela rede local."));
+        m_note->SetLabel(PT("A câmera ao vivo desta marca só está no app oficial ou pela rede local."));
+    m_warn->SetLabel(i.brand == "Anycubic" ? PT("⚠ Recurso experimental: o estado pode atrasar ou falhar.") : wxString());
+    m_warn->Show(i.brand == "Anycubic");
     m_note->Wrap(FromDIP(680));
     Layout();
 }

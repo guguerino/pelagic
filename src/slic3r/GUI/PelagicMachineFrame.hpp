@@ -85,6 +85,8 @@ private:
     wxWindow*         m_print_banner{};
     wxStaticText*     m_print_banner_text{};
     wxStaticText*     m_files_empty_text{};
+    wxStaticText*     m_files_empty_title{};
+    wxWindow*         m_files_refresh{};
     std::vector<wxWindow*> m_lock_ctrls; // locked while a print runs
     wxWindow*         m_files_empty{};
     wxWindow*         m_files_hdr{};

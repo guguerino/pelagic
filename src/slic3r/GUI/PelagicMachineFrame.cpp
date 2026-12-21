@@ -670,7 +670,7 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
         m_motion_btns.push_back(b);
         return b;
     };
-    auto* home = new ui::Button(c1, PT("Origem"), ui::Button::Primary);
+    auto* home = new ui::Button(c1, PT("Origem"));
     home->SetMinSize(wxSize(FromDIP(92), FromDIP(56)));
     home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Origem"), [](auto& a) { return a.home_all(); }); });
     m_lock_ctrls.push_back(home);
@@ -789,7 +789,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         auto* eh = new wxBoxSizer(wxHORIZONTAL);
         eh->Add(new ui::Illustration(m_files_empty, ui::Illustration::FolderKind, 96), 0, wxALL | wxALIGN_CENTER_VERTICAL, 14);
         auto* et = new wxBoxSizer(wxVERTICAL);
-        auto* t1 = new wxStaticText(m_files_empty, wxID_ANY, PT("Nenhum arquivo na impressora"));
+        auto* t1 = m_files_empty_title = new wxStaticText(m_files_empty, wxID_ANY, PT("Nenhum arquivo na impressora"));
         t1->SetFont(ui::font_of(t1, 2, true));
         t1->SetForegroundColour(kFoam);
         auto* t2 = m_files_empty_text = new wxStaticText(m_files_empty, wxID_ANY, PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista."));
@@ -825,6 +825,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     v->AddSpacer(8);
     auto* row = new wxBoxSizer(wxHORIZONTAL);
     auto* refresh = new ui::Button(p, PT("Atualizar lista"));
+    m_files_refresh = refresh;
     auto* start   = new ui::Button(p, PT("Imprimir selecionado…"), ui::Button::Primary);
     m_start_btn   = start;
     refresh->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { reload_files(); });
@@ -894,14 +895,14 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
         return;
     }
     m_title->SetLabel(wxString::FromUTF8(s.name.empty() ? s.model_pid_hex : s.name));
-    m_sub->SetLabel(wxString::Format(PT("%s  •  firmware %s  •  %s"), wxString::FromUTF8(s.model_pid_hex), wxString::FromUTF8(s.firmware), wxString::FromUTF8(s.ip)));
+    m_sub->SetLabel(wxString::Format(PT("ID %s  •  firmware %s  •  %s"), wxString::FromUTF8(s.model_pid_hex), wxString::FromUTF8(s.firmware), wxString::FromUTF8(s.ip)));
     m_state->Set(state_text(s.status), state_colour(s.status));
 
     m_job->SetLabel(s.file_name.empty() ? PT("Nenhum trabalho") : wxString::FromUTF8(s.file_name));
     m_progress->SetValue(static_cast<int>(std::lround(s.progress * 100)));
     m_percent->SetLabel(wxString::Format("%.0f%%", s.progress * 100));
     m_times->SetLabel(PT("Decorrido ") + hms(s.print_seconds) + PT("   •   Restante ") + hms(s.estimated_seconds - s.print_seconds));
-    m_layers->SetLabel(wxString::Format(PT("Camada %d / %d   •   %.0f%%   •   %.0f mm/s"), s.layer, s.target_layer, s.fill_percent, s.speed_now));
+    m_layers->SetLabel(wxString::Format(PT("Camada %d / %d   •   preench. %.0f%%   •   %.0f mm/s"), s.layer, s.target_layer, s.fill_percent, s.speed_now));
 
     const bool printing = s.is_printing();
     m_pause->Enable(s.status == "printing");
@@ -942,7 +943,10 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     if (m_files_empty_text) {
         const wxString t = printing ? PT("A impressora está imprimindo e não lista os arquivos agora. O envio libera quando a impressão terminar.")
                                     : PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
+        const wxString ti = printing ? PT("Lista indisponível durante a impressão") : PT("Nenhum arquivo na impressora");
+        if (m_files_empty_title && m_files_empty_title->GetLabel() != ti) m_files_empty_title->SetLabel(ti);
         if (m_files_empty_text->GetLabel() != t) { m_files_empty_text->SetLabel(t); m_files_empty->Layout(); }
+        if (m_files_refresh) m_files_refresh->Enable(!printing);
     }
     if (m_files_empty && m_files) {
         const bool empty = m_files->GetItemCount() == 0;

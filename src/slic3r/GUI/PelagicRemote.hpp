@@ -39,7 +39,7 @@ private:
     std::function<std::string(const std::string&)>   m_cmd;
     std::function<void()>                            m_refresh;
     wxTimer                                          m_timer;
-    wxStaticText *m_title{}, *m_sub{}, *m_banner{}, *m_file{}, *m_pct{}, *m_left{}, *m_temps{}, *m_note{};
+    wxStaticText *m_title{}, *m_sub{}, *m_banner{}, *m_file{}, *m_pct{}, *m_left{}, *m_temps{}, *m_note{}, *m_warn{};
     void         *m_pill{}, *m_bar{}, *m_pause{}, *m_resume{}, *m_cancel{}, *m_light{}, *m_web{};
     std::string   m_web_url;
     bool          m_busy{false};
