@@ -222,6 +222,16 @@ void PelagicMachineView::sync_banner()
     if (!m_print_banner || !m_book) return;
     const int  pg   = m_book->GetSelection();
     const bool want = m_last_printing && pg >= 1 && pg <= 4;
+    if (m_print_banner_text) {
+        static const char* msgs[] = {"", "Impressão em andamento — as predefinições de temperatura ficam bloqueadas; os ajustes ao vivo continuam disponíveis.",
+                                     "Impressão em andamento — o movimento dos eixos e a extrusão ficam bloqueados para não estragar a peça.",
+                                     "Impressão em andamento — carregar e descarregar filamento ficam bloqueados.",
+                                     "Impressão em andamento — enviar e iniciar arquivos fica bloqueado."};
+        if (pg >= 1 && pg <= 4) {
+            const wxString t = wxString::FromUTF8("\xF0\x9F\x94\x92  ") + wxString::FromUTF8(msgs[pg]);
+            if (m_print_banner_text->GetLabel() != t) m_print_banner_text->SetLabel(t);
+        }
+    }
     if (m_print_banner->IsShown() != want) {
         m_print_banner->Show(want);
         Layout();
@@ -292,6 +302,7 @@ void PelagicMachineView::build_ui()
         bs->Add(bt, 1, wxALL | wxALIGN_CENTER_VERTICAL, 10);
         bn->SetSizer(bs);
         m_print_banner = bn;
+        m_print_banner_text = bt;
         root->Add(bn, 0, wxEXPAND | wxLEFT | wxRIGHT, 8);
         bn->Hide();
     }
@@ -718,7 +729,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         auto* t1 = new wxStaticText(m_files_empty, wxID_ANY, PT("Nenhum arquivo na impressora"));
         t1->SetFont(ui::font_of(t1, 2, true));
         t1->SetForegroundColour(kFoam);
-        auto* t2 = new wxStaticText(m_files_empty, wxID_ANY, PT("Envie um projeto fatiado pelo Pelagic ou toque em Atualizar lista."));
+        auto* t2 = new wxStaticText(m_files_empty, wxID_ANY, PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista."));
         t2->SetForegroundColour(ui::kMist);
         et->Add(t1, 0, wxBOTTOM, 4);
         et->Add(t2, 0);

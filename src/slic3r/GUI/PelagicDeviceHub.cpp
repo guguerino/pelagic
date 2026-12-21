@@ -264,8 +264,10 @@ void PelagicDeviceHub::rebuild_brands()
         ui::Badge status;
         if (b.vendor == "Flashforge")
             status = acc.logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0xF5, 0xB9, 0x4A)};
-        else if (b.cloud_note.empty() && b.vendor == "BBL")
+        else if (b.vendor == "BBL")
             status = ui::Badge{PT("Plugin Bambu"), wxColour(0xF5, 0xB9, 0x4A)};
+        else
+            status = ui::Badge{PT("Só rede local"), wxColour(0x84, 0xB4, 0xBA)};
         t->set(wxString::FromUTF8(b.name),
                wxString::Format(PT("%d modelos · até %d"), (int) b.models.size(), newest.release ? newest.release / 100 : 0),
                ui::load_cover(hero_of(b).cover, 520), badges, status);
@@ -323,16 +325,25 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
     m_brand_sub->SetLabel(wxString::Format(PT("%d modelos · do mais recente ao mais antigo · %s"), (int) b->models.size(), b->cloud ? PT("nuvem + rede local") : PT("controle pela rede local")));
     bool uni_cam = true, uni_cloud = true;
     for (auto& m : b->models) { uni_cam = uni_cam && m.camera == b->models.front().camera; uni_cloud = uni_cloud && m.cloud == b->models.front().cloud; }
+    int last_year = -1;
     for (auto& m : b->models) {
+        const int year = m.release / 100;
+        if (year != last_year) {
+            last_year = year;
+            auto* h = new wxStaticText(m_model_grid, wxID_ANY, year ? wxString::Format("%d", year) : PT("Sem data de lançamento"));
+            h->SetName("flow-break");
+            h->SetFont(ui::font_of(h, 4, true));
+            h->SetForegroundColour(kCyan);
+            h->SetBackgroundColour(kAbyss);
+            h->SetMinSize(wxSize(-1, h->GetBestSize().y + 6));
+        }
         auto* t = new ui::Tile(m_model_grid, wxSize(236, 250));
         std::vector<ui::Badge> badges;
         // what is the same for the whole brand is said once in the header, only what differs is shown per model
         if (m.cloud && !uni_cloud) badges.push_back({PT("Nuvem"), kCyan});
         if (m.camera && !uni_cam) badges.push_back({PT("Câmera"), kMist});
         if (m.release >= 202506) badges.push_back({PT("Novo"), wxColour(0x6B, 0xE5, 0x9B)});
-        ui::Badge st;
-        st.text   = m.release ? wxString::Format("%d", m.release / 100) : PT("—");
-        st.colour = wxColour(0x84, 0xB4, 0xBA);
+        ui::Badge st; // the year is the group heading; the month stays in the subtitle
         t->set(wxString::FromUTF8(m.short_name), PT("Lançamento ") + ui::release_text(m), ui::load_cover(m.cover, 520), badges, st);
         const std::string name = m.name;
         auto handler = [this, vendor, name](wxCommandEvent&) {
@@ -380,8 +391,8 @@ void PelagicDeviceHub::show_model_details(const ui::ModelInfo& mref)
     rows.push_back({PT("Lançamento"), ui::release_text(m)});
     rows.push_back({PT("Área de impressão"), m.bed_x > 0 ? wxString::Format("%.0f × %.0f × %.0f mm", m.bed_x, m.bed_y, m.bed_z) : PT("—")});
     rows.push_back({PT("Bicos"), m.nozzles.empty() ? PT("—") : wxString::FromUTF8(m.nozzles)});
-    rows.push_back({PT("Marca"), wxString::FromUTF8(m.brand)});
-    const int r = ui::show_details(this, wxString::FromUTF8(m.short_name), wxString::FromUTF8(m.brand) + PT(" · ") + ui::release_text(m), ui::load_cover(m.cover, 520), badges, rows,
+    rows.push_back({PT("Câmera"), m.camera ? PT("Compatível") : PT("Depende do kit")});
+    const int r = ui::show_details(this, wxString::FromUTF8(m.short_name), wxString::FromUTF8(m.brand), ui::load_cover(m.cover, 520), badges, rows,
                                    conn_rows(m, m.vendor), wxString(), PT("Usar esta impressora"));
     if (r == wxID_OK)
         use_model(m);

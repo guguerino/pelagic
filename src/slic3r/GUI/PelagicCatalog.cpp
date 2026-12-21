@@ -498,12 +498,19 @@ void Flow::Relayout()
     const int gap = FromDIP(m_gap);
     // columns that fit, then stretch the tiles so the rows fill the whole width
     int minw = 0;
-    for (wxWindow* c : GetChildren()) minw = std::max(minw, c->GetMinSize().x);
+    for (wxWindow* c : GetChildren()) if (c->GetName() != "flow-break") minw = std::max(minw, c->GetMinSize().x);
     const int cols = minw > 0 ? std::max(1, (w + gap) / (minw + gap)) : 1;
     const int cw   = cols > 0 && minw > 0 ? (w - gap * (cols - 1)) / cols : minw;
     int x = 0, y = 0, row_h = 0, col = 0;
     for (wxWindow* c : GetChildren()) {
         const wxSize s = c->GetMinSize();
+        if (c->GetName() == "flow-break") { // full-width heading: always on its own row
+            if (col > 0 || row_h > 0) { y += row_h + gap; }
+            c->SetSize(0, y, w, s.y);
+            y += s.y + gap / 2;
+            x = 0; col = 0; row_h = 0;
+            continue;
+        }
         if (col == cols) { x = 0; col = 0; y += row_h + gap; row_h = 0; }
         c->SetSize(x, y, std::max(cw, s.x), s.y);
         x += std::max(cw, s.x) + gap;
@@ -630,7 +637,7 @@ public:
                 gc->DrawBitmap(b, (cs.x - w) / 2, (cs.y - h) / 2, w, h);
             }
         });
-        root->Add(pic, 0, wxALL, FromDIP(18));
+        root->Add(pic, 0, wxALL | wxEXPAND, FromDIP(18));
 
         auto* right = new wxBoxSizer(wxVERTICAL);
         auto* ttl = new wxStaticText(this, wxID_ANY, title);
