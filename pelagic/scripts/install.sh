@@ -8,11 +8,16 @@ SRC="$ROOT/build/$ARCH/OrcaSlicer/OrcaSlicer.app"; DST="/Applications/Pelagic.ap
 # o plugin oficial precisa estar dentro do app e bater com o lock
 "$ROOT/pelagic/scripts/require-plugin.sh" "$SRC/Contents/MacOS/libFlashNetwork.dylib" "$ARCH"
 [ -f "$SRC/Contents/Resources/data/FLASHNETWORK9.DAT" ] || { echo "ERRO: DAT do plugin ausente no app" >&2; exit 1; }
-# encerra somente o Pelagic instalado (o executavel interno ainda se chama OrcaSlicer; nao mexe em outro OrcaSlicer)
+# encerra somente o Pelagic instalado (nao mexe em nenhum OrcaSlicer/Flash Studio)
 pkill -f "/Applications/Pelagic.app/Contents/MacOS/" 2>/dev/null || true
 rm -rf "$DST"
 ditto "$SRC" "$DST"
 xattr -dr com.apple.quarantine "$DST" 2>/dev/null || true
+# o executavel tambem se chama Pelagic (aparece no firewall do macOS, Monitor de Atividade, relatorios de erro)
+if [ -f "$DST/Contents/MacOS/OrcaSlicer" ]; then
+  mv "$DST/Contents/MacOS/OrcaSlicer" "$DST/Contents/MacOS/Pelagic"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable Pelagic" "$DST/Contents/Info.plist"
+fi
 # o catalogo de traducao e carregado como "Pelagic" (SLIC3R_APP_KEY); os .mo vem nomeados OrcaSlicer.mo
 for d in "$DST"/Contents/Resources/i18n/*/; do [ -f "$d/OrcaSlicer.mo" ] && cp "$d/OrcaSlicer.mo" "$d/Pelagic.mo"; done
 # pt_BR: recompila a partir do .po do repositorio (traducoes ajustadas do Pelagic)

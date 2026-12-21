@@ -51,6 +51,10 @@ namespace I18N {
 			return s;
 		s.Replace("Orca Slicer", "Pelagic");
 		s.Replace("OrcaSlicer", "Pelagic");
+		s.Replace("Orca Cloud", "Cloud");
+		s.Replace("OrcaCloud", "Cloud");
+		s.Replace("Orca will", "Pelagic will");
+		s.Replace("Orca can", "Pelagic can");
 		return s;
 	}
 	inline wxString translate(const char         *s) { return pb(wxGetTranslation(wxString(s, wxConvUTF8))); }

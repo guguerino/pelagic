@@ -556,7 +556,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     cv2->Add(heading(c2, PT("Ajustes durante a impressão")), 0, wxALL, 10);
     auto* a = new wxFlexGridSizer(3, 8, 14);
     auto  slider = [&](const wxString& name, ui::Slider*& s, int lo, int hi, int val) {
-        a->Add(new wxStaticText(c2, wxID_ANY, name, wxDefaultPosition, wxSize(240, -1)), 0, wxALIGN_CENTER_VERTICAL);
+        a->Add(new wxStaticText(c2, wxID_ANY, name, wxDefaultPosition, wxSize(210, -1)), 0, wxALIGN_CENTER_VERTICAL);
         s = new ui::Slider(c2, val, lo, hi);
         a->Add(s, 1, wxEXPAND);
         auto* lbl = new wxStaticText(c2, wxID_ANY, wxString::Format("%d%%  (%d–%d%%)", val, lo, hi), wxDefaultPosition, wxSize(150, -1));
@@ -567,7 +567,7 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     slider(PT("Ventoinha de resfriamento"), m_fan_cool, 0, 100, 0);
     slider(PT("Ventoinha auxiliar"), m_fan_aux, 0, 100, 0);
     slider(PT("Ventoinha da câmara"), m_fan_chamber, 0, 100, 0);
-    a->Add(new wxStaticText(c2, wxID_ANY, PT("Compensação Z"), wxDefaultPosition, wxSize(240, -1)), 0, wxALIGN_CENTER_VERTICAL);
+    a->Add(new wxStaticText(c2, wxID_ANY, PT("Compensação Z"), wxDefaultPosition, wxSize(210, -1)), 0, wxALIGN_CENTER_VERTICAL);
     m_z_off = spin(c2, -2.0, 2.0, 0.0, 0.01, 2, "mm");
     a->Add(m_z_off, 0);
     a->AddSpacer(1);
@@ -608,13 +608,10 @@ wxPanel* PelagicMachineView::build_temps_page(wxWindow* parent)
     cv3->Add(m_ambient, 0, wxALL, 14);
     cv3->AddSpacer(8);
     c3->SetSizer(cv3);
-    auto* tcols = new wxBoxSizer(wxHORIZONTAL);
-    auto* tl    = new wxBoxSizer(wxVERTICAL);
-    tl->Add(c1, 0, wxEXPAND | wxBOTTOM, 12);
-    tl->Add(c3, 0, wxEXPAND);
-    tcols->Add(tl, 1, wxEXPAND | wxRIGHT, 12);
-    tcols->Add(c2, 1, wxEXPAND);
-    v->Add(tcols, 0, wxEXPAND | wxALL, 12);
+    v->AddSpacer(6);
+    v->Add(c1, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 12);
+    v->Add(c2, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 12);
+    v->Add(c3, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 12);
 
     p->SetSizer(v);
     return p;
