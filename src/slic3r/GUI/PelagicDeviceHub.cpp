@@ -288,39 +288,8 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
                 }
                 return;
             }
-            wxDialog dlg(this, wxID_ANY, PT("Entrar na conta Creality"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE);
-            dlg.SetBackgroundColour(ui::kAbyss);
-            auto* v = new wxBoxSizer(wxVERTICAL);
-            auto lab = [&](const wxString& t) { auto* s = new wxStaticText(&dlg, wxID_ANY, t); s->SetForegroundColour(ui::kMist); return s; };
-            v->Add(lab(PT("E-mail (ou telefone, na China) da conta Creality Cloud")), 0, wxLEFT | wxRIGHT | wxTOP, 20);
-            auto* acc = new wxTextCtrl(&dlg, wxID_ANY, wxString(), wxDefaultPosition, wxSize(360, -1));
-            v->Add(acc, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
-            v->Add(lab(PT("Senha (enviada só à Creality; o Pelagic não a guarda)")), 0, wxLEFT | wxRIGHT | wxTOP, 14);
-            auto* pwd = new wxTextCtrl(&dlg, wxID_ANY, wxString(), wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD);
-            v->Add(pwd, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
-            v->Add(lab(PT("Região da conta")), 0, wxLEFT | wxRIGHT | wxTOP, 14);
-            auto* reg = new wxChoice(&dlg, wxID_ANY);
-            reg->Append(PT("Internacional")); reg->Append(PT("China"));
-            reg->SetSelection(0);
-            v->Add(reg, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
-            v->Add(dlg.CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 20);
-            dlg.SetSizerAndFit(v);
-            dlg.CentreOnParent();
-            if (dlg.ShowModal() != wxID_OK) return;
-            const std::string a = acc->GetValue().ToStdString(wxConvUTF8), pw = pwd->GetValue().ToStdString(wxConvUTF8);
-            const std::string region = reg->GetSelection() == 1 ? "china" : "global";
-            if (a.empty() || pw.empty()) return;
-            m_acct_cr_lbl->SetLabel(PT("Entrando…"));
-            wxWeakRef<PelagicDeviceHub> self(this);
-            std::thread([self, a, pw, region] {
-                const std::string err = CrealityCloud::get().login(a, pw, region);
-                wxGetApp().CallAfter([self, err] {
-                    if (!self) return;
-                    self->refresh();
-                    if (!err.empty() && !CrealityCloud::get().logged_in())
-                        wxMessageBox(wxString::FromUTF8(err), PT("Conta Creality"), wxOK | wxICON_WARNING, self);
-                });
-            }).detach();
+            PelagicAccount::show_creality_login(this);
+            refresh();
         });
         m_acct_ac_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
             auto& ac = AnycubicCloud::get();

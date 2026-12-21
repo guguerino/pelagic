@@ -13,6 +13,7 @@
 #include <wx/scrolwin.h>
 #include <wx/stattext.h>
 #include <wx/timer.h>
+#include <wx/weakref.h>
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
@@ -718,8 +719,12 @@ public:
         Fit();
         CentreOnParent();
         if (std::getenv("PELAGIC_TOUR")) { // development tour: close by itself after the screenshot
-            auto* t = new wxTimer(this);
-            Bind(wxEVT_TIMER, [this](wxTimerEvent&) { if (IsModal()) EndModal(wxID_CANCEL); });
+            wxWeakRef<wxDialog> weak(this); // the timer has no owner, so it can never fire on a destroyed dialog
+            auto*               t = new wxTimer();
+            t->Bind(wxEVT_TIMER, [t, weak](wxTimerEvent&) {
+                if (weak && weak->IsModal()) weak->EndModal(wxID_CANCEL);
+                wxTheApp->CallAfter([t] { delete t; });
+            });
             t->StartOnce(9000);
         }
     }

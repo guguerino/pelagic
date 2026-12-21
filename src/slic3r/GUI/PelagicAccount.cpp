@@ -3,6 +3,7 @@
 #include "GUI_App.hpp"
 #include "slic3r/Utils/FlashforgeAccount.hpp"
 #include "slic3r/Utils/AnycubicCloud.hpp"
+#include "slic3r/Utils/CrealityCloud.hpp"
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "slic3r/GUI/Widgets/WebView.hpp"
@@ -22,6 +23,7 @@
 #include <wx/weakref.h>
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <thread>
 
@@ -161,6 +163,7 @@ private:
         m_send->Enable(!b);
         m_msg->SetForegroundColour(b ? kMist : wxColour(0xFF, 0x8C, 0x7A));
         m_msg->SetLabel(text);
+        m_msg->Show(!text.empty());
         Layout();
     }
     void do_send()
@@ -214,6 +217,73 @@ private:
     wxStaticText* m_msg{};
 };
 
+
+namespace {
+// Shared by the two "brand's own page" sign-ins: a short instruction strip on top and a Cancel button below.
+wxWindow* make_steps_banner(wxWindow* parent, const std::vector<wxString>& lines, const wxString& warn, const wxString& domain, const wxString& note)
+{
+    auto* p = new wxPanel(parent);
+    p->SetBackgroundColour(kDeep);
+    auto* s = new wxBoxSizer(wxVERTICAL);
+    for (const auto& l : lines) {
+        auto* t = new wxStaticText(p, wxID_ANY, l);
+        t->SetForegroundColour(kFoam);
+        t->Wrap(parent->FromDIP(640));
+        s->Add(t, 0, wxLEFT | wxRIGHT | wxTOP, 10);
+    }
+    if (!warn.empty()) {
+        auto* w = new wxStaticText(p, wxID_ANY, warn);
+        w->SetForegroundColour(wxColour(0xF5, 0xB9, 0x4A));
+        w->Wrap(parent->FromDIP(640));
+        s->Add(w, 0, wxLEFT | wxRIGHT | wxTOP, 10);
+    }
+    // Where the page really comes from, so nobody has to wonder whether it is the brand's own site.
+    auto* d = new wxStaticText(p, wxID_ANY, wxString::FromUTF8("\xF0\x9F\x94\x92 ") + domain + wxString::FromUTF8("  \xC2\xB7  ") + note);
+    d->SetForegroundColour(wxColour(0xC8, 0xF0, 0xEA));
+    s->Add(d, 0, wxALL, 12);
+    p->SetSizer(s);
+    return p;
+}
+void add_footer(wxDialog* dlg, wxBoxSizer* v, wxStaticText*& status, const wxString& text, std::function<void()> reload = {})
+{
+    auto* row = new wxBoxSizer(wxHORIZONTAL);
+    status = new wxStaticText(dlg, wxID_ANY, text);
+    status->SetForegroundColour(kMist);
+    auto* cancel = new pelagic_ui::Button(dlg, PT("Cancelar"), pelagic_ui::Button::Ghost);
+    cancel->Bind(wxEVT_BUTTON, [dlg](wxCommandEvent&) { dlg->EndModal(wxID_CANCEL); });
+    row->Add(status, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, 12);
+    if (reload) {
+        auto* again = new pelagic_ui::Button(dlg, PT("Recarregar"), pelagic_ui::Button::Ghost);
+        again->Bind(wxEVT_BUTTON, [reload](wxCommandEvent&) { reload(); });
+        row->Add(again, 0, wxTOP | wxBOTTOM, 10);
+    }
+    row->Add(cancel, 0, wxALL, 10);
+    v->Add(row, 0, wxEXPAND);
+}
+// What the footer says while the brand's page loads, once it is up, and when it could not be reached.
+void load_state(wxStaticText* st, int state, const wxString& ready)
+{
+    if (!st) return;
+    st->SetForegroundColour(state == 2 ? wxColour(0xF5, 0xB9, 0x4A) : kMist);
+    st->SetLabel(state == 0 ? PT("Carregando a página… isso pode levar alguns segundos.")
+                 : state == 1 ? ready
+                              : PT("Não foi possível abrir a página. Confira a internet e clique em Recarregar."));
+}
+void tour_autoclose(wxDialog* dlg)
+{
+    if (!std::getenv("PELAGIC_TOUR")) return;
+    // A weak reference, not a timer bound to the dialog: the dialogs live on the stack and other timers (Anycubic polls
+    // every 1.5 s) share the same event type, so a dialog-owned timer would close early or fire on a dead object.
+    wxWeakRef<wxDialog> weak(dlg);
+    auto*               t = new wxTimer(); // no owner: nothing to outlive; deleted right after it fires
+    t->Bind(wxEVT_TIMER, [t, weak](wxTimerEvent&) {
+        if (weak && weak->IsModal()) weak->EndModal(wxID_CANCEL);
+        wxTheApp->CallAfter([t] { delete t; });
+    });
+    t->StartOnce(11000);
+}
+} // namespace
+
 // ------------------------------------------------------------------------------------------
 // Web login: the page Flash Studio shows for "Login/Register" (it hosts the Google/Apple/... buttons).
 // The page hands the tokens to the app through the "wx" script handler: {"command":"homepage_get_token",
@@ -223,9 +293,15 @@ class WebLoginDialog : public wxDialog
 {
 public:
     explicit WebLoginDialog(wxWindow* parent)
-        : wxDialog(parent, wxID_ANY, PT("Entrar na conta Flashforge (web)"), wxDefaultPosition, wxSize(560, 760), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
+        : wxDialog(parent, wxID_ANY, PT("Flashforge · página de login"), wxDefaultPosition, wxSize(820, 800), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
     {
+        SetBackgroundColour(kAbyss);
         auto* v = new wxBoxSizer(wxVERTICAL);
+        v->Add(make_steps_banner(this,
+                                 {PT("Entre com o e-mail e a senha da sua conta Flashforge, na janela de login abaixo. Quando terminar, esta janela fecha sozinha."),
+                                  PT("Se a janela de login não aparecer, clique em \"Login/Register\" no canto superior esquerdo da página (está em inglês).")},
+                                 wxEmptyString, "desktop.voxelshare.com", PT("VoxelShare, a nuvem oficial da Flashforge")),
+                 0, wxEXPAND);
         const wxString url = wxString::FromUTF8("https://desktop.voxelshare.com/en/home-desktop");
 #ifdef __WXOSX__
         // The VoxelShare page picks its OAuth client from the user agent: "Orca-Flashforge" means "desktop software",
@@ -255,10 +331,12 @@ public:
             m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &WebLoginDialog::on_message, this);
             m_browser->Bind(wxEVT_WEBVIEW_LOADED, &WebLoginDialog::on_loaded, this);
         }
-        m_status = new wxStaticText(this, wxID_ANY, PT("Clique em \"Login/Register\" e escolha Google, Apple ou outro método."));
-        v->Add(m_status, 0, wxALL, 8);
+        add_footer(this, v, m_status, PT("Carregando a página… isso pode levar alguns segundos."), [this] { if (m_browser) m_browser->Reload(); });
+        if (m_browser)
+            m_browser->Bind(wxEVT_WEBVIEW_ERROR, [this](wxWebViewEvent& e) { load_state(m_status, 2, wxEmptyString); e.Skip(); });
         SetSizer(v);
         CentreOnParent();
+        tour_autoclose(this);
     }
 
 private:
@@ -275,11 +353,12 @@ private:
             "function f(re){return els.filter(function(e){return e.children.length===0&&re.test((e.textContent||'').trim());})[0];}"
             "var li=f(/^Login\\s*\\/\\s*Register$/i);"
             "if(li){li.click();clearInterval(t);"
+            "try{window.wx.postMessage(JSON.stringify({command:'page_ready'}));}catch(e){}"
             // Inside the desktop app the page waits for the host to say where the user is; without an answer it assumes
             // China (phone login only, no Google/Apple/Facebook). Answer like the official client does for a non-China user.
             "var k=0;var r=setInterval(function(){k++;try{window.postMessage({command:'set_user_region',region:'EN'},'*');}catch(e){}if(k>=6)clearInterval(r);},700);"
             "return;}"
-            "if(n>40)clearInterval(t);},500);})()"));
+            "if(n>40){clearInterval(t);try{window.wx.postMessage(JSON.stringify({command:'page_slow'}));}catch(e){}}},500);})()"));
     }
 
     void on_message(wxWebViewEvent& evt)
@@ -290,6 +369,9 @@ private:
             return;
         const std::string cmd = j.value("command", std::string());
         BOOST_LOG_TRIVIAL(info) << "PelagicAccount web login: command=" << cmd; // never the payload
+        // The page tells us when it has really drawn (the "loaded" event alone fires before a script-built page shows anything).
+        if (cmd == "page_ready") { load_state(m_status, 1, PT("Aguardando você entrar…")); return; }
+        if (cmd == "page_slow") { load_state(m_status, 2, wxEmptyString); return; }
         if (cmd != "homepage_get_token" || !j.contains("data") || !j["data"].is_object())
             return;
         const auto&  d       = j["data"];
@@ -300,7 +382,7 @@ private:
             return;
         if (m_busy.exchange(true))
             return;
-        m_status->SetLabel(PT("Conta verificada. Conectando…"));
+        m_status->SetLabel(PT("Conta verificada. Conectando as suas impressoras…"));
         wxWeakRef<WebLoginDialog> self(this);
         std::thread([self, access, refresh, expires]() {
             std::string err = FlashforgeAccount::get().login_with_token(access, refresh, expires);
@@ -324,6 +406,192 @@ private:
 };
 } // namespace
 
+
+namespace {
+const wxColour kCardBg(0x0A, 0x22, 0x2E), kTideC(0x84, 0xB4, 0xBA), kWarnC(0xF5, 0xB9, 0x4A), kBadC(0xFF, 0x6B, 0x6B);
+
+// One look for every "sign in" step: who you are signing in to, what it gives you, where the password goes, and one
+// obvious button. Written for people who are not technical: short sentences, no jargon, errors that say what to do.
+class Sheet : public wxDialog
+{
+public:
+    Sheet(wxWindow* parent, const wxString& title, const wxString& headline, const wxString& lead, const std::vector<wxString>& points,
+          const wxString& go_label, const wxString& later_label = PT("Agora não"))
+        : wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE)
+    {
+        SetBackgroundColour(kAbyss);
+        m_root = new wxBoxSizer(wxVERTICAL);
+        auto* head = new wxBoxSizer(wxHORIZONTAL);
+        head->Add(new pelagic_ui::Illustration(this, pelagic_ui::Illustration::AccountKind, 84), 0, wxALL | wxALIGN_CENTER_VERTICAL, 16);
+        auto* tv = new wxBoxSizer(wxVERTICAL);
+        auto* h  = new wxStaticText(this, wxID_ANY, headline);
+        h->SetFont(pelagic_ui::font_of(h, 5, true));
+        h->SetForegroundColour(kFoam);
+        auto* l = new wxStaticText(this, wxID_ANY, lead);
+        l->SetForegroundColour(kMist);
+        l->Wrap(FromDIP(350));
+        tv->Add(h, 0, wxBOTTOM, 6);
+        tv->Add(l, 0);
+        head->Add(tv, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 16);
+        m_root->Add(head, 0, wxEXPAND);
+
+        auto* card = pelagic_ui::make_card(this);
+        auto* cv   = new wxBoxSizer(wxVERTICAL);
+        for (const auto& p : points) {
+            auto* r  = new wxBoxSizer(wxHORIZONTAL);
+            // "~text" is a note (info icon), anything else is something the user gets (check mark)
+            const bool note = !p.empty() && p[0] == '~';
+            auto* ck = new wxStaticText(card, wxID_ANY, wxString::FromUTF8(note ? "\xE2\x84\xB9" : "\xE2\x9C\x93"));
+            ck->SetForegroundColour(note ? kTideC : kCyan);
+            auto* t = new wxStaticText(card, wxID_ANY, note ? p.Mid(1) : p);
+            t->SetForegroundColour(kFoam);
+            t->Wrap(FromDIP(440));
+            r->Add(ck, 0, wxRIGHT, 10);
+            r->Add(t, 1);
+            cv->Add(r, 0, wxEXPAND | wxBOTTOM, 8);
+        }
+        auto* cp = new wxBoxSizer(wxVERTICAL);
+        cp->Add(cv, 1, wxEXPAND | wxALL, 14);
+        card->SetSizer(cp);
+        m_root->Add(card, 0, wxEXPAND | wxLEFT | wxRIGHT, 20);
+
+        m_body = new wxBoxSizer(wxVERTICAL);
+        m_root->Add(m_body, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
+
+        m_msg = new wxStaticText(this, wxID_ANY, wxEmptyString);
+        m_msg->SetForegroundColour(kBadC);
+        m_msg->Hide(); // shown only when there is something to say, so it leaves no empty gap
+        m_root->Add(m_msg, 0, wxLEFT | wxRIGHT | wxTOP, 20);
+
+        auto* bs = new wxBoxSizer(wxHORIZONTAL);
+        m_later  = new pelagic_ui::Button(this, later_label, pelagic_ui::Button::Ghost);
+        m_go     = new pelagic_ui::Button(this, go_label, pelagic_ui::Button::Primary);
+        m_go->SetMinSize(wxSize(FromDIP(180), FromDIP(40)));
+        m_later->SetMinSize(wxSize(FromDIP(110), FromDIP(40)));
+        bs->AddStretchSpacer();
+        bs->Add(m_later, 0, wxRIGHT, 10);
+        bs->Add(m_go, 0);
+        m_root->Add(bs, 0, wxEXPAND | wxALL, 20);
+        m_later->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
+    }
+
+    // In the UI tour the sheet closes by itself once its screenshot has been taken.
+    void finish()
+    {
+        SetSizerAndFit(m_root);
+        CentreOnParent();
+        tour_autoclose(this);
+    }
+
+    void bind_go(std::function<void()> fn) { m_go->Bind(wxEVT_BUTTON, [fn](wxCommandEvent&) { fn(); }); }
+
+protected:
+    wxTextCtrl* add_field(const wxString& label, const wxString& hint, bool password)
+    {
+        auto* l = new wxStaticText(this, wxID_ANY, label);
+        l->SetForegroundColour(kMist);
+        m_body->Add(l, 0, wxBOTTOM, 4);
+        auto* t = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(400), FromDIP(30)),
+                                 password ? (wxTE_PASSWORD | wxTE_PROCESS_ENTER) : wxTE_PROCESS_ENTER);
+        t->SetHint(hint);
+        t->SetBackgroundColour(kDeep);
+        t->SetForegroundColour(kFoam);
+        m_body->Add(t, 0, wxEXPAND | wxBOTTOM, 14);
+        return t;
+    }
+    void say(const wxString& text, const wxColour& colour)
+    {
+        m_msg->SetForegroundColour(colour);
+        m_msg->SetLabel(text);
+        m_msg->Wrap(FromDIP(480));
+        Layout();
+        Fit();
+    }
+    wxBoxSizer*             m_root{};
+    wxBoxSizer*             m_body{};
+    wxStaticText*           m_msg{};
+    pelagic_ui::Button *    m_go{}, *m_later{};
+};
+
+// "Before you sign in": what is about to happen, in plain words. Shown before the brand's own web page opens.
+bool show_intro(wxWindow* parent, const wxString& brand, const wxString& lead, const std::vector<wxString>& points, const wxString& go)
+{
+    Sheet dlg(parent, PT("Entrar na conta ") + brand, PT("Entrar na conta ") + brand, lead, points, go);
+    dlg.bind_go([&dlg] { dlg.EndModal(wxID_OK); });
+    dlg.finish();
+    return dlg.ShowModal() == wxID_OK;
+}
+} // namespace
+
+namespace {
+class CrealitySheet : public Sheet
+{
+public:
+    explicit CrealitySheet(wxWindow* parent)
+        : Sheet(parent, PT("Entrar na conta Creality"), PT("Entrar na conta Creality"),
+                PT("Use o mesmo e-mail e a mesma senha do aplicativo Creality Cloud no seu celular."),
+                {PT("Veja o estado e acompanhe a impressão ao vivo, de qualquer lugar."),
+                 PT("Pause, continue ou cancele a impressão e ligue a luz."),
+                 PT("~A senha vai só para a Creality. O Pelagic não a guarda: guarda apenas uma permissão de acesso, protegida neste computador.")},
+                PT("Entrar"))
+    {
+        m_user = add_field(PT("E-mail da conta Creality"), PT("seu-email@exemplo.com"), false);
+        m_pass = add_field(PT("Senha"), PT("Digite sua senha"), true);
+        m_china = new wxCheckBox(this, wxID_ANY, PT("Minha conta é da China (creality.cn)"));
+        m_china->SetForegroundColour(kTideC);
+        m_body->Add(m_china, 0, wxBOTTOM, 2);
+        auto* hc = new wxStaticText(this, wxID_ANY, PT("Só marque se você criou a conta no site chinês da Creality. Para a maioria das pessoas, deixe desmarcado."));
+        hc->SetForegroundColour(kTideC);
+        hc->Wrap(FromDIP(440));
+        m_body->Add(hc, 0, wxLEFT | wxBOTTOM, 24);
+        auto* hp = new wxStaticText(this, wxID_ANY, PT("Esqueceu a senha, ou entra na Creality com Google ou Apple? Crie ou recupere a senha no aplicativo Creality Cloud e volte aqui."));
+        hp->SetForegroundColour(kMist);
+        hp->Wrap(FromDIP(480));
+        m_body->Add(hp, 0, wxBOTTOM, 4);
+        finish();
+        m_go->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { submit(); });
+        m_pass->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { submit(); });
+        m_user->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { m_pass->SetFocus(); });
+        m_user->SetFocus();
+    }
+
+private:
+    void submit()
+    {
+        if (m_busy) return;
+        const std::string a = m_user->GetValue().ToStdString(wxConvUTF8), pw = m_pass->GetValue().ToStdString(wxConvUTF8);
+        if (a.empty() || pw.empty()) {
+            say(PT("Preencha o e-mail e a senha para continuar."), kWarnC);
+            return;
+        }
+        m_busy = true;
+        m_go->Enable(false);
+        say(PT("Entrando… isso leva alguns segundos."), kMist);
+        const std::string region = m_china->GetValue() ? "china" : "global";
+        wxWeakRef<CrealitySheet> self(this);
+        std::thread([self, a, pw, region] {
+            const std::string err = CrealityCloud::get().login(a, pw, region);
+            wxGetApp().CallAfter([self, err] {
+                if (!self) return;
+                self->m_busy = false;
+                if (err.empty() || CrealityCloud::get().logged_in()) {
+                    self->m_pass->Clear();
+                    self->EndModal(wxID_OK);
+                    return;
+                }
+                self->m_go->Enable(true);
+                self->say(PT("Não deu para entrar. Confira o e-mail e a senha e tente de novo.\n") + wxString::FromUTF8(err), kBadC);
+            });
+        }).detach();
+    }
+
+    wxTextCtrl* m_user{};
+    wxTextCtrl* m_pass{};
+    wxCheckBox* m_china{};
+    bool        m_busy{false};
+};
+} // namespace
+
 namespace {
 // Anycubic: Anycubic's own web page inside a private web view. The page keeps its session token in localStorage
 // ("XX-Token"); it is read from there once the user has signed in, then the dialog closes.
@@ -331,9 +599,15 @@ class AnycubicLoginDialog : public wxDialog
 {
 public:
     explicit AnycubicLoginDialog(wxWindow* parent)
-        : wxDialog(parent, wxID_ANY, PT("Entrar na conta Anycubic"), wxDefaultPosition, wxSize(560, 760), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER), m_timer(this)
+        : wxDialog(parent, wxID_ANY, PT("Anycubic · página de login"), wxDefaultPosition, wxSize(760, 800), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER), m_timer(this)
     {
+        SetBackgroundColour(kAbyss);
         auto* v = new wxBoxSizer(wxVERTICAL);
+        v->Add(make_steps_banner(this,
+                                 {PT("A página da Anycubic está em inglês. Preencha o e-mail (Email) e a senha (Password) e clique em \"Sign In\" (Entrar), que fica ativo depois de preencher os dois campos. Quando terminar, esta janela fecha sozinha.")},
+                                 wxString::FromUTF8("\xE2\x9A\xA0 ") + PT("A Anycubic permite um login por vez: o app do celular pode pedir para entrar de novo."),
+                                 "cloud-universe.anycubic.com", PT("página oficial da Anycubic")),
+                 0, wxEXPAND);
         const wxString url = wxString::FromUTF8("https://cloud-universe.anycubic.com/");
 #ifdef __WXOSX__
         wxWebViewConfiguration cfg = wxWebView::NewConfiguration();
@@ -354,17 +628,22 @@ public:
             Bind(wxEVT_TIMER, [this](wxTimerEvent&) { poll(); });
             m_timer.Start(1500);
         }
-        v->Add(new wxStaticText(this, wxID_ANY, PT("Entre normalmente na Anycubic. Entrar aqui pode desconectar o app da Anycubic.")), 0, wxALL, 8);
+        add_footer(this, v, m_status, PT("Carregando a página… isso pode levar alguns segundos."), [this] { m_polls = 0; if (m_browser) m_browser->Reload(); });
+        if (m_browser)
+            m_browser->Bind(wxEVT_WEBVIEW_ERROR, [this](wxWebViewEvent& e) { load_state(m_status, 2, wxEmptyString); e.Skip(); });
         SetSizer(v);
         CentreOnParent();
+        tour_autoclose(this);
     }
     ~AnycubicLoginDialog() override { m_timer.Stop(); }
 
 private:
     void poll()
     {
+        if (++m_polls == 14 && !m_ready) load_state(m_status, 2, wxEmptyString); // about 20 s without a drawn page
         if (m_browser && !m_done)
             m_browser->RunScriptAsync(wxString::FromUTF8(
+                "try{if(document.body&&document.body.innerText.length>30)window.wx.postMessage(JSON.stringify({command:'page_ready'}));}catch(e){}"
                 "try{var t=window.localStorage.getItem('XX-Token');"
                 "if(t&&t.length>16&&window.wx&&window.wx.postMessage)"
                 "window.wx.postMessage(JSON.stringify({command:'ac_token',token:t}));}catch(e){}"));
@@ -372,6 +651,10 @@ private:
     void on_message(wxWebViewEvent& evt)
     {
         nlohmann::json j = nlohmann::json::parse(evt.GetString().ToStdString(wxConvUTF8), nullptr, false);
+        if (!j.is_discarded() && j.is_object() && j.value("command", std::string()) == "page_ready") {
+            if (!m_ready) { m_ready = true; load_state(m_status, 1, PT("Aguardando você entrar…")); }
+            return;
+        }
         if (j.is_discarded() || !j.is_object() || j.value("command", std::string()) != "ac_token" || m_done)
             return;
         const std::string token = j.value("token", std::string());
@@ -391,21 +674,54 @@ private:
     wxWebView* m_browser{};
     wxTimer    m_timer;
     bool       m_done{false};
+    bool       m_ready{false};
+    int        m_polls{0};
+    wxStaticText* m_status{};
 };
 } // namespace
 
 void PelagicAccount::show_anycubic_login(wxWindow* parent)
 {
+    if (!show_intro(parent, PT("Anycubic"), PT("Vamos abrir a página oficial de login da Anycubic numa janela do Pelagic. Você digita seu e-mail e senha lá. A janela fecha sozinha quando você terminar."),
+                    {PT("Veja o estado das suas impressoras e use pausar, continuar e cancelar, de qualquer lugar."),
+                     PT("~Recurso experimental: a Anycubic não documenta esse acesso, então o estado pode atrasar ou falhar."),
+                     PT("~A senha é digitada na página da Anycubic. O Pelagic não a vê nem a guarda."),
+                     PT("~A Anycubic permite um login por vez: o aplicativo do celular pode pedir para entrar de novo.")},
+                    PT("Abrir o login")))
+        return;
     AnycubicLoginDialog dlg(parent);
     dlg.ShowModal();
+}
+
+bool PelagicAccount::show_creality_login(wxWindow* parent)
+{
+    CrealitySheet dlg(parent);
+    return dlg.ShowModal() == wxID_OK;
 }
 
 bool PelagicAccount::show_web_login(wxWindow* parent)
 {
     if (!FlashforgePrinterAgent::plugin_available())
         return false;
+    if (!show_intro(parent, PT("Flashforge"), PT("Vamos abrir a página oficial de login da Flashforge numa janela do Pelagic. Você entra com e-mail e senha, ou pelo outro método que a página oferecer. A janela fecha sozinha quando você terminar."),
+                    {PT("Veja a câmera, as temperaturas e o andamento, e controle a impressora de qualquer lugar."),
+                     PT("~A senha é digitada na página da Flashforge. O Pelagic não a vê nem a guarda."),
+                     PT("~A página pode aparecer em inglês. É normal: é a página oficial da Flashforge.")}, PT("Abrir o login")))
+        return false;
     WebLoginDialog dlg(parent);
     return dlg.ShowModal() == wxID_OK;
+}
+
+void PelagicAccount::tour(const std::string& what)
+{
+    if (what == "creality") { CrealitySheet dlg(nullptr); dlg.ShowModal(); }
+    else if (what == "intro-ff") {
+        show_intro(nullptr, PT("Flashforge"), PT("Vamos abrir a página oficial de login da Flashforge numa janela do Pelagic. Você entra com e-mail e senha, ou pelo outro método que a página oferecer. A janela fecha sozinha quando você terminar."),
+                   {PT("Veja a câmera, as temperaturas e o andamento, e controle a impressora de qualquer lugar."),
+                    PT("~A senha é digitada na página da Flashforge. O Pelagic não a vê nem a guarda."),
+                    PT("~A página pode aparecer em inglês. É normal: é a página oficial da Flashforge.")}, PT("Abrir o login"));
+    } else if (what == "web-ac") { AnycubicLoginDialog dlg(nullptr); dlg.ShowModal(); }
+    else if (what == "web-ff") { WebLoginDialog dlg(nullptr); dlg.ShowModal(); }
 }
 
 bool PelagicAccount::show_login(wxWindow* parent)

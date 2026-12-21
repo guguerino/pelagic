@@ -48,3 +48,16 @@ for b in Creality Anycubic; do
   done
   if [ -n "$ID" ]; then sleep 2; screencapture -x -o -l "$ID" "$OUT/remoto_$(echo $b | tr A-Z a-z).png" && echo "ok remoto_$b"; fi
 done
+
+# telas de entrar nas contas (cada uma fecha sozinha ~11 s depois de aparecer)
+frag=("Entrar na conta Creality" "Entrar na conta Flashforge" "Anycubic · página de login" "Flashforge · página de login")
+outn=(login_creality login_intro_flashforge login_web_anycubic login_web_flashforge)
+for i in 0 1 2 3; do
+  ID=""
+  for try in $(seq 1 60); do
+    ID=$(swift /tmp/pelagic_wid.swift "${frag[$i]}" 2>/dev/null | head -1)
+    [ -n "$ID" ] && break
+    sleep 1
+  done
+  if [ -n "$ID" ]; then sleep 3; screencapture -x -o -l "$ID" "$OUT/${outn[$i]}.png" && echo "ok ${outn[$i]}"; fi
+done

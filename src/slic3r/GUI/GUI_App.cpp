@@ -3870,6 +3870,11 @@ bool GUI_App::on_init_inner()
             const int rbase = start + 6 * gap + 6 * 12000 + 6000;
             wxCallLater(rbase, [] { PelagicDeviceHub::tour("remote:demo:creality"); });
             wxCallLater(rbase + 12000, [] { PelagicDeviceHub::tour("remote:demo:anycubic"); });
+            // the sign-in sheets, one every 12 s (each closes itself after its screenshot)
+            wxCallLater(rbase + 24000, [] { PelagicAccount::tour("creality"); });
+            wxCallLater(rbase + 36000, [] { PelagicAccount::tour("intro-ff"); });
+            wxCallLater(rbase + 48000, [] { PelagicAccount::tour("web-ac"); });
+            wxCallLater(rbase + 60000, [] { PelagicAccount::tour("web-ff"); });
         }
         if (std::getenv("PELAGIC_DEMO")) { // printer panel in its own window, one page per step
             const int base = start + 6 * gap;

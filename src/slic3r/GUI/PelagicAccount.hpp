@@ -4,6 +4,7 @@
 // Pelagic: Flashforge account UI (login dialog, "Conta" tab, startup prompt), like Flash Studio's login.
 // The credentials are typed by the user and handed straight to the official plugin; see FlashforgeAccount.
 
+#include <string>
 #include <wx/panel.h>
 #include "PelagicUi.hpp"
 
@@ -22,6 +23,10 @@ public:
     static bool show_web_login(wxWindow* parent);
     // Anycubic: the user signs in on Anycubic's own page; Pelagic only reads the session token the page keeps.
     static void show_anycubic_login(wxWindow* parent);
+    // Creality: e-mail and password go only to Creality's servers; the dialog signs in and closes when it works. True on success.
+    static bool show_creality_login(wxWindow* parent);
+    // Development aid (UI tour): shows one of the sign-in sheets so it can be captured. what = creality | intro-ff | web-ff | web-ac.
+    static void tour(const std::string& what);
     // At startup: restores the saved session; if there is none (or it expired) asks the user to log in.
     static void startup(wxWindow* parent);
 };
