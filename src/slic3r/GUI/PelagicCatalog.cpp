@@ -484,6 +484,13 @@ Flow::Flow(wxWindow* parent, int gap_dip) : wxPanel(parent), m_gap(gap_dip)
     Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); Relayout(); });
 }
 
+wxSize Flow::DoGetBestSize() const
+{
+    int minw = 0;
+    for (wxWindow* c : GetChildren()) minw = std::max(minw, c->GetMinSize().x);
+    return wxSize(minw, std::max(1, m_h));
+}
+
 void Flow::Clear()
 {
     DestroyChildren();

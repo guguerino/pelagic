@@ -6,6 +6,7 @@ OUT="${1:?pasta de saida}"; MODEL="${2:-}"; mkdir -p "$OUT"
 START=30; GAP=9
 pkill -f "/Applications/Pelagic.app/Contents/MacOS/" 2>/dev/null || true; sleep 2
 ENVARGS=(--env PELAGIC_TOUR=$START --env PELAGIC_DEMO=1)
+[ -n "${ACCOUNTS:-}" ] && ENVARGS+=(--env PELAGIC_TOUR_ACCOUNTS=1)
 [ -n "$MODEL" ] && ENVARGS+=(--env PELAGIC_TOUR_MODEL="$MODEL")
 open -a /Applications/Pelagic.app "${ENVARGS[@]}"
 cat > /tmp/pelagic_wid.swift <<'SW'

@@ -379,6 +379,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/MainFrame.cpp
     GUI/PelagicMachineFrame.cpp
     GUI/PelagicAccount.cpp
+    GUI/PelagicRemote.cpp
+    GUI/PelagicRemote.hpp
     GUI/PelagicCamera.cpp
     GUI/PelagicUi.cpp
     GUI/PelagicUi.hpp
@@ -819,6 +821,8 @@ set(SLIC3R_GUI_SOURCES
     Utils/SnapmakerPrinterAgent.hpp
     Utils/FlashforgePrinterAgent.cpp
     Utils/FlashforgeAccount.cpp
+    Utils/CrealityCloud.cpp
+    Utils/CrealityCloud.hpp
     Utils/FlashforgePrinterAgent.hpp
     Utils/flashforge/FlashNetwork.h
     Utils/flashforge/FlashNetworkIntfc.cpp

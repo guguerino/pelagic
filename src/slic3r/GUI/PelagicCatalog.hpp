@@ -83,6 +83,8 @@ public:
     explicit Flow(wxWindow* parent, int gap_dip = 14);
     void Clear();            // destroys the children
     void Relayout();
+protected:
+    wxSize DoGetBestSize() const override; // one column's width: the children wrap, so they must not widen the page
 private:
     int m_gap;
     int m_h{0};

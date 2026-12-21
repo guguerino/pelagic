@@ -3860,6 +3860,7 @@ bool GUI_App::on_init_inner()
         }
         // Device tab: the brand's models (step 4), then a model's detail dialog (step 5)
         wxCallLater(start + 2 * gap - 3000, [] { PelagicDeviceHub::tour("list"); });
+        wxCallLater(start + 2 * gap + 2500, [] { PelagicDeviceHub::tour("list"); }); // again after the tab is shown (scroll for PELAGIC_TOUR_ACCOUNTS)
         wxCallLater(start + 3 * gap - 3000, [] { PelagicDeviceHub::tour("brand:Creality"); });
         wxCallLater(start + 4 * gap, [] { PelagicDeviceHub::tour("details:Creality:Creality K2 Plus"); });
         if (std::getenv("PELAGIC_DEMO")) { // printer panel in its own window, one page per step

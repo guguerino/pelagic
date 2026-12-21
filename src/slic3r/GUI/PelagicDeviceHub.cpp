@@ -13,6 +13,8 @@
 #include "DeviceCore/DevManager.h"
 #include "slic3r/Utils/NetworkAgentFactory.hpp"
 #include "slic3r/Utils/FlashforgeAccount.hpp"
+#include "slic3r/Utils/CrealityCloud.hpp"
+#include "PelagicRemote.hpp"
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -22,6 +24,9 @@
 #include <wx/listbox.h>
 #include <wx/msgdlg.h>
 #include <wx/textdlg.h>
+#include <wx/dialog.h>
+#include <wx/textctrl.h>
+#include <wx/choice.h>
 #include <wx/simplebook.h>
 #include <wx/scrolwin.h>
 #include <wx/wrapsizer.h>
@@ -144,6 +149,15 @@ void PelagicDeviceHub::tour(const std::string& what)
     if (what == "list") {
         s_hub->m_forced_list = true;
         s_hub->m_brand_open.clear();
+        if (std::getenv("PELAGIC_TOUR_ACCOUNTS") && s_hub->m_list_scroll && s_hub->m_acct_ff_lbl) { // capture the CONTAS section
+            s_hub->m_list_scroll->Layout();
+            s_hub->m_list_scroll->FitInside();
+            int ppu = 0, ppy = 0, vx = 0, vy = 0;
+            s_hub->m_list_scroll->GetScrollPixelsPerUnit(&ppu, &ppy);
+            s_hub->m_list_scroll->GetViewStart(&vx, &vy);
+            const int y = s_hub->m_acct_ff_lbl->GetParent()->GetScreenPosition().y - s_hub->m_list_scroll->GetScreenPosition().y + vy * std::max(1, ppy);
+            s_hub->m_list_scroll->Scroll(0, std::max(0, (y - 20) / std::max(1, ppy)));
+        }
     } else if (what.rfind("brand:", 0) == 0) {
         s_hub->m_forced_list = true;
         s_hub->open_brand(what.substr(6));
@@ -244,7 +258,8 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
         };
         row(wxString::FromUTF8("Flashforge"), PT("Sem conta"), &m_acct_ff_lbl, &m_acct_ff_btn);
         row(wxString::FromUTF8("Bambu Lab"), PT("Sem conta"), &m_acct_bbl_lbl, &m_acct_bbl_btn);
-        row(wxString::FromUTF8("Creality  ·  Anycubic"), PT("Sem nuvem pública: o controle é pela rede local, sem conta."), nullptr, nullptr);
+        row(wxString::FromUTF8("Creality"), PT("Sem conta"), &m_acct_cr_lbl, &m_acct_cr_btn);
+        row(wxString::FromUTF8("Anycubic"), PT("Conta na nuvem: em breve. Pela rede local já funciona sem conta."), nullptr, nullptr);
         card->SetSizer(cv);
         col->Add(card, 0, wxEXPAND | wxBOTTOM, 20);
         m_acct_ff_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -257,8 +272,56 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
             }
             refresh();
         });
+        m_acct_cr_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            auto& cc = CrealityCloud::get();
+            if (cc.logged_in()) {
+                if (wxMessageBox(PT("Sair da conta Creality neste computador?"), PT("Conta Creality"), wxYES_NO | wxICON_QUESTION, this) == wxYES) {
+                    cc.logout();
+                    refresh();
+                }
+                return;
+            }
+            wxDialog dlg(this, wxID_ANY, PT("Entrar na conta Creality"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE);
+            dlg.SetBackgroundColour(ui::kAbyss);
+            auto* v = new wxBoxSizer(wxVERTICAL);
+            auto lab = [&](const wxString& t) { auto* s = new wxStaticText(&dlg, wxID_ANY, t); s->SetForegroundColour(ui::kMist); return s; };
+            v->Add(lab(PT("E-mail (ou telefone, na China) da conta Creality Cloud")), 0, wxLEFT | wxRIGHT | wxTOP, 20);
+            auto* acc = new wxTextCtrl(&dlg, wxID_ANY, wxString(), wxDefaultPosition, wxSize(360, -1));
+            v->Add(acc, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
+            v->Add(lab(PT("Senha (enviada só à Creality; o Pelagic não a guarda)")), 0, wxLEFT | wxRIGHT | wxTOP, 14);
+            auto* pwd = new wxTextCtrl(&dlg, wxID_ANY, wxString(), wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD);
+            v->Add(pwd, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
+            v->Add(lab(PT("Região da conta")), 0, wxLEFT | wxRIGHT | wxTOP, 14);
+            auto* reg = new wxChoice(&dlg, wxID_ANY);
+            reg->Append(PT("Internacional")); reg->Append(PT("China"));
+            reg->SetSelection(0);
+            v->Add(reg, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 20);
+            v->Add(dlg.CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 20);
+            dlg.SetSizerAndFit(v);
+            dlg.CentreOnParent();
+            if (dlg.ShowModal() != wxID_OK) return;
+            const std::string a = acc->GetValue().ToStdString(wxConvUTF8), pw = pwd->GetValue().ToStdString(wxConvUTF8);
+            const std::string region = reg->GetSelection() == 1 ? "china" : "global";
+            if (a.empty() || pw.empty()) return;
+            m_acct_cr_lbl->SetLabel(PT("Entrando…"));
+            wxWeakRef<PelagicDeviceHub> self(this);
+            std::thread([self, a, pw, region] {
+                const std::string err = CrealityCloud::get().login(a, pw, region);
+                wxGetApp().CallAfter([self, err] {
+                    if (!self) return;
+                    self->refresh();
+                    if (!err.empty() && !CrealityCloud::get().logged_in())
+                        wxMessageBox(wxString::FromUTF8(err), PT("Conta Creality"), wxOK | wxICON_WARNING, self);
+                });
+            }).detach();
+        });
         m_acct_bbl_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-            if (!wxGetApp().getAgent()) return;
+            if (!NetworkAgent::is_network_module_loaded() || !wxGetApp().getAgent()) {
+                // The Bambu cloud (login, printers, camera) runs through Bambu's own network plugin: offer to install it.
+                wxGetApp().show_network_plugin_download_dialog(false);
+                refresh();
+                return;
+            }
             if (wxGetApp().is_user_login(BBL_CLOUD_PROVIDER)) {
                 if (wxMessageBox(PT("Sair da conta Bambu Lab neste computador?"), PT("Conta Bambu Lab"), wxYES_NO | wxICON_QUESTION, this) == wxYES)
                     wxGetApp().request_user_logout(BBL_CLOUD_PROVIDER, true);
@@ -618,12 +681,12 @@ void PelagicDeviceHub::show_entry_details(int i)
 {
     if (i < 0 || i >= (int) m_entries.size()) return;
     const Entry& e = m_entries[i];
-    const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.cloud ? "Flashforge" : std::string());
+    const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.brand.empty() ? (e.cloud ? "Flashforge" : std::string()) : e.brand);
     std::vector<ui::Badge> badges;
     badges.push_back(status_badge(e.cloud, e.status));
     badges.push_back({e.cloud ? PT("Nuvem") : PT("Rede local"), e.cloud ? kCyan : wxColour(0x0F, 0x9B, 0xB0)});
     std::vector<ui::DetailRow> rows;
-    rows.push_back({PT("Marca"), e.cloud ? PT("Flashforge") : (mi ? wxString::FromUTF8(mi->brand) : PT("—"))});
+    rows.push_back({PT("Marca"), !e.brand.empty() ? wxString::FromUTF8(e.brand) : e.cloud ? PT("Flashforge") : (mi ? wxString::FromUTF8(mi->brand) : PT("—"))});
     rows.push_back({PT("Modelo"), wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model)});
     rows.push_back({PT("Endereço IP"), e.ip.empty() ? PT("—") : wxString::FromUTF8(e.ip)});
     rows.push_back({PT("Número de série"), e.serial.empty() ? PT("—") : wxString::FromUTF8(e.serial)});
@@ -643,6 +706,34 @@ void PelagicDeviceHub::connect_entry(int i)
     if (i < 0 || i >= (int) m_entries.size())
         return;
     const Entry e = m_entries[i];
+
+    if (e.brand == "Creality") {
+        const std::string name = e.id;
+        auto* rv = new PelagicRemoteView(
+            this, wxString::FromUTF8("Creality"),
+            [name]() {
+                RemoteInfo r;
+                r.brand = "Creality";
+                for (auto& d : CrealityCloud::get().devices())
+                    if (d.name == name) {
+                        r.found = true; r.title = d.alias.empty() ? d.name : d.alias; r.model = d.model; r.file = d.file;
+                        r.online = d.online; r.printing = d.printing(); r.paused = d.paused(); r.light = d.light;
+                        r.progress = d.progress; r.left_seconds = d.left_seconds;
+                        r.nozzle = d.nozzle; r.nozzle_target = d.nozzle_target; r.bed = d.bed; r.bed_target = d.bed_target;
+                        r.state_text = !d.online ? "Offline" : (d.printing() ? "Imprimindo" : (d.paused() ? "Pausada" : (d.state == 2 ? "Concluída" : (d.state == 3 ? "Falhou" : (d.state == 4 ? "Parada" : "Pronta")))));
+                    }
+                if (!r.found) r.state_text = "Não encontrada";
+                return r;
+            },
+            [name](const std::string& what) {
+                for (auto& d : CrealityCloud::get().devices())
+                    if (d.name == name) return CrealityCloud::get().command(d.tb_id, what);
+                return std::string("Impressora não encontrada na conta.");
+            },
+            [] { CrealityCloud::get().refresh_devices(); });
+        rv->Show();
+        return;
+    }
 
     if (e.cloud) {
         // Through the account: no LAN access code.
@@ -712,13 +803,13 @@ void PelagicDeviceHub::rebuild_machines()
         for (size_t i = 0; i < m_entries.size(); ++i) {
             const Entry& e = m_entries[i];
             auto* t = new ui::Tile(parent, wxSize(300, 250));
-            const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.cloud ? "Flashforge" : std::string());
+            const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.brand.empty() ? (e.cloud ? "Flashforge" : std::string()) : e.brand);
             std::vector<ui::Badge> badges;
             badges.push_back({e.cloud ? PT("Nuvem") : PT("Rede local"), e.cloud ? kCyan : wxColour(0x0F, 0x9B, 0xB0)});
             if (mi && mi->camera) badges.push_back({PT("Câmera"), kMist});
             wxString sub = wxString::FromUTF8(e.model.empty() && mi ? mi->short_name : e.model);
             if (!e.ip.empty()) sub += (sub.empty() ? "" : "  ·  ") + wxString::FromUTF8(e.ip);
-            wxString sub2 = e.ip.empty() ? (e.cloud ? PT("Conta Flashforge") : wxString::FromUTF8(e.model.c_str())) : wxString::FromUTF8(e.ip.c_str());
+            wxString sub2 = e.ip.empty() ? (e.cloud ? (e.brand.empty() ? PT("Conta Flashforge") : PT("Conta ") + wxString::FromUTF8(e.brand)) : wxString::FromUTF8(e.model.c_str())) : wxString::FromUTF8(e.ip.c_str());
             if (e.cloud && !e.model.empty() && !e.ip.empty()) sub2 = wxString::FromUTF8(e.model.c_str()) + PT("  ·  ") + sub2;
             t->set(machine_title(e.name, mi), sub2, ui::load_cover(mi ? mi->cover : std::string(), 520), badges, status_badge(e.cloud, e.status));
             const int idx = (int) i;
@@ -762,9 +853,25 @@ void PelagicDeviceHub::refresh()
                 if (bbl_in) bbl_name = wxGetApp().getAgent()->get_user_name(BBL_CLOUD_PROVIDER);
             } catch (...) {}
         }
-        m_acct_bbl_lbl->SetLabel(bbl_in ? PT("Conectada: ") + wxString::FromUTF8(bbl_name) : PT("Sem conta — precisa do plugin de rede da Bambu"));
-        m_acct_bbl_btn->SetLabel(bbl_in ? PT("Sair") : PT("Entrar…"));
+        const bool bbl_plugin = NetworkAgent::is_network_module_loaded();
+        m_acct_bbl_lbl->SetLabel(bbl_in ? PT("Conectada: ") + wxString::FromUTF8(bbl_name)
+                                        : (bbl_plugin ? PT("Sem conta — entre para ver e controlar suas Bambu de qualquer lugar")
+                                                      : PT("Falta o plugin de rede da Bambu (necessário para a conta, nuvem e câmera)")));
+        m_acct_bbl_btn->SetLabel(bbl_in ? PT("Sair") : (bbl_plugin ? PT("Entrar…") : PT("Instalar plugin…")));
         m_acct_bbl_btn->SetKind(bbl_in ? ui::Button::Secondary : ui::Button::Primary);
+        auto& cc = CrealityCloud::get();
+        const bool cr_in = cc.logged_in();
+        if (m_acct_cr_lbl->GetLabel() != PT("Entrando…") || cr_in || !cc.session_expired()) {
+            m_acct_cr_lbl->SetLabel(cr_in ? (cc.session_expired() ? PT("Sessão expirada — entre de novo") : PT("Conectada: ") + wxString::FromUTF8(cc.user()))
+                                          : PT("Sem conta — entre para ver e controlar suas Creality de qualquer lugar"));
+            m_acct_cr_btn->SetLabel(cr_in && !cc.session_expired() ? PT("Sair") : PT("Entrar…"));
+            m_acct_cr_btn->SetKind(cr_in && !cc.session_expired() ? ui::Button::Secondary : ui::Button::Primary);
+        }
+    }
+    if (!m_cr_restored) {   // reopen the saved Creality session once, in the background
+        m_cr_restored = true;
+        if (CrealityCloud::get().has_saved_session())
+            std::thread([] { CrealityCloud::get().restore(); }).detach();
     }
 
     // flashforge page
@@ -791,6 +898,17 @@ void PelagicDeviceHub::refresh()
         e.model  = d.model;
         e.status = d.status;
         cloud_serials.insert(d.serial);
+        entries.push_back(e);
+    }
+    for (auto& d : CrealityCloud::get().devices()) {
+        Entry e;
+        e.cloud  = true;
+        e.brand  = "Creality";
+        e.id     = d.name;
+        e.serial = d.name;
+        e.name   = d.alias.empty() ? d.name : d.alias;
+        e.model  = d.model;
+        e.status = !d.online ? "offline" : (d.printing() ? "printing" : (d.paused() ? "paused" : "ready"));
         entries.push_back(e);
     }
     if (auto* dev = wxGetApp().getDeviceManager()) {

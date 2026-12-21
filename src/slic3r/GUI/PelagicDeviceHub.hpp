@@ -72,8 +72,8 @@ private:
     // list page
     wxStaticText *m_ff_sub{}, *m_ff_hint{};
     pelagic_ui::Button *m_ff_login{};
-    wxStaticText      *m_acct_ff_lbl{}, *m_acct_bbl_lbl{};
-    pelagic_ui::Button *m_acct_ff_btn{}, *m_acct_bbl_btn{};
+    wxStaticText      *m_acct_ff_lbl{}, *m_acct_bbl_lbl{}, *m_acct_cr_lbl{};
+    pelagic_ui::Button *m_acct_ff_btn{}, *m_acct_bbl_btn{}, *m_acct_cr_btn{};
     wxScrolledWindow* m_list_scroll{};
     pelagic_ui::Flow*      m_machine_grid{};
     pelagic_ui::Flow*      m_brand_grid{};
@@ -101,15 +101,16 @@ private:
     struct Entry
     {
         bool        cloud = false;
-        std::string id, serial, topic, name, model, status, ip;
+        std::string id, serial, topic, name, model, status, ip, brand; // brand: "" (Flashforge / LAN) or "Creality" (account)
         bool        operator==(const Entry& o) const
         {
-            return cloud == o.cloud && id == o.id && name == o.name && model == o.model && status == o.status && ip == o.ip;
+            return cloud == o.cloud && brand == o.brand && id == o.id && name == o.name && model == o.model && status == o.status && ip == o.ip;
         }
     };
     std::vector<Entry> m_entries;
 
     bool        m_auto_tried{false};
+    bool        m_cr_restored{false};
     std::string m_last_brand;
     bool        m_forced_list{false};
     bool        m_stock{false};
