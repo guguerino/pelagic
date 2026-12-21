@@ -1173,3 +1173,6 @@ body.cloud-mode #LeftBoard
 .HeroTitle { font-size: 26px; font-weight: 700; color: #F2FFFD; }
 .HeroText  { font-size: 14px; color: #8FB8BC; margin-top: 4px; }
 .EmptyRecent { max-width: none !important; margin-right: 32px !important; }
+
+.EmptyRecent { display: flex; align-items: center; gap: 24px; }
+.EmptyRecent .EmptyArt { flex: 0 0 auto; }

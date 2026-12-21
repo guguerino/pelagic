@@ -692,9 +692,28 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         auto* hd = new wxStaticText(p, wxID_ANY, PT("Nome                                                                                          Tempo          Peso (g)     IFS"));
         hd->SetForegroundColour(kTide);
         v->Add(hd, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
+        m_files_hdr = hd;
     }
-    m_files->InsertItem(0, PT("Nenhum arquivo na impressora"));
     v->Add(m_files, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+    {   // empty state: illustration + message instead of a bare table
+        m_files_empty = ui::make_card(p);
+        auto* eh = new wxBoxSizer(wxHORIZONTAL);
+        eh->Add(new ui::Illustration(m_files_empty, ui::Illustration::FolderKind, 96), 0, wxALL | wxALIGN_CENTER_VERTICAL, 14);
+        auto* et = new wxBoxSizer(wxVERTICAL);
+        auto* t1 = new wxStaticText(m_files_empty, wxID_ANY, PT("Nenhum arquivo na impressora"));
+        t1->SetFont(ui::font_of(t1, 2, true));
+        t1->SetForegroundColour(kFoam);
+        auto* t2 = new wxStaticText(m_files_empty, wxID_ANY, PT("Envie um projeto fatiado pelo Pelagic ou toque em Atualizar lista."));
+        t2->SetForegroundColour(ui::kMist);
+        et->Add(t1, 0, wxBOTTOM, 4);
+        et->Add(t2, 0);
+        eh->Add(et, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 14);
+        m_files_empty->SetBackgroundColour(ui::kCard);
+        m_files_empty->SetSizer(eh);
+        v->Add(m_files_empty, 0, wxEXPAND | wxLEFT | wxRIGHT, 14);
+        m_files->Hide();
+        if (m_files_hdr) m_files_hdr->Hide();
+    }
     auto* opts = new wxBoxSizer(wxHORIZONTAL);
     m_opt_level     = new ui::Toggle(p, PT("Nivelar antes"));
     m_opt_flow      = new ui::Toggle(p, PT("Calibrar fluxo"));
@@ -820,7 +839,12 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     if (m_start_btn) m_start_btn->Enable(!printing);
     if (m_files_empty && m_files) {
         const bool empty = m_files->GetItemCount() == 0;
-        m_files_empty->Show(empty);
+        if (m_files_empty->IsShown() != empty) {
+            m_files_empty->Show(empty);
+            m_files->Show(!empty);
+            if (m_files_hdr) m_files_hdr->Show(!empty);
+            m_files->GetParent()->Layout();
+        }
     }
     for (auto* w : m_chamber_row)
         w->Show(temp_ok(s.chamber));
@@ -954,8 +978,6 @@ void PelagicMachineView::reload_files()
                 self->m_files->SetItem(idx, 2, wxString::Format("%.1f", f.weight_g));
                 self->m_files->SetItem(idx, 3, f.uses_station ? PT("sim") : PT("não"));
             }
-            if (list->empty())
-                self->m_files->InsertItem(0, PT("Nenhum arquivo na impressora"));
             self->set_note(list->empty() ? PT("Nenhum arquivo encontrado na impressora.") : wxString::Format(PT("%zu arquivos"), list->size()));
         });
     });

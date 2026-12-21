@@ -389,8 +389,9 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
                                                                                    "•  Entrada rápida com Google, Apple ou e-mail"));
     m_hint->SetForegroundColour(kMist);
     m_hint->Wrap(520);
-    auto* hp = new wxBoxSizer(wxVERTICAL);
-    hp->Add(m_hint, 0, wxALL, 18);
+    auto* hp = new wxBoxSizer(wxHORIZONTAL);
+    hp->Add(new pelagic_ui::Illustration(m_hint_card, pelagic_ui::Illustration::AccountKind, 128), 0, wxALL | wxALIGN_CENTER_VERTICAL, 18);
+    hp->Add(m_hint, 1, wxTOP | wxBOTTOM | wxRIGHT | wxALIGN_CENTER_VERTICAL, 18);
     m_hint_card->SetSizer(hp);
     v->Add(m_hint_card, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
     auto* top = new wxBoxSizer(wxHORIZONTAL);

@@ -354,7 +354,7 @@ function ShowRecentFileList( pList )
 	if(nTotal==0)
 	{
 		// Pelagic: friendly empty state instead of a blank page
-		strHtml='<div class="EmptyRecent"><div class="EmptyRecentTitle">Nenhum projeto recente</div><div class="EmptyRecentText">Abra um modelo (STL, 3MF, OBJ) ou comece um projeto novo. Seus projetos abertos aparecem aqui.</div></div>';
+		strHtml='<div class="EmptyRecent"><svg class="EmptyArt" viewBox="0 0 120 120" width="104" height="104"><circle cx="60" cy="64" r="50" fill="#0B3B4D" opacity=".55"/><path d="M34 40h24l6 8h22v40H34z" fill="#0A222E" stroke="#84B4BA" stroke-width="2.5" stroke-linejoin="round"/><rect x="46" y="62" width="28" height="12" rx="2" fill="#5BE6D6"/><path d="M44 80h32" stroke="#84B4BA" stroke-width="2.5" stroke-linecap="round"/><circle cx="88" cy="36" r="3" fill="#5BE6D6"/><circle cx="30" cy="30" r="2" fill="#5BE6D6" opacity=".6"/></svg><div class="EmptyRecentBody"><div class="EmptyRecentTitle">Nenhum projeto recente</div><div class="EmptyRecentText">Abra um modelo (STL, 3MF, OBJ) ou comece um projeto novo. Seus projetos abertos aparecem aqui.</div></div></div>';
 	}
 	for(let n=0;n<nTotal;n++)
 	{
