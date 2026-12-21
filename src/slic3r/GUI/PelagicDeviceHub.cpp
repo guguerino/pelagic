@@ -127,11 +127,14 @@ std::vector<pelagic_ui::ConnRow> conn_rows(const pelagic_ui::ModelInfo& m, const
 {
     std::vector<pelagic_ui::ConnRow> r;
     if (m.cloud)
-        r.push_back({PT("Nuvem do fabricante"), vendor == "BBL" ? PT("Via plugin Bambu") : PT("Disponível"), vendor == "BBL" ? 1 : 2});
+        r.push_back({PT("Nuvem do fabricante"), vendor == "BBL" ? PT("Via plugin Bambu · exige conta") : vendor == "Anycubic" ? PT("Experimental · exige conta") : PT("Disponível · exige conta"), vendor == "BBL" || vendor == "Anycubic" ? 1 : 2});
     else
         r.push_back({PT("Nuvem do fabricante"), PT("Ainda não disponível"), 0});
     r.push_back({PT("Rede local"), PT("Disponível"), 2});
-    r.push_back({PT("Câmera"), m.camera ? PT("Disponível") : PT("Depende do kit"), m.camera ? 2 : 1});
+    if (vendor == "Creality" || vendor == "Anycubic")
+        r.push_back({PT("Câmera"), m.camera ? PT("Só pela rede local") : PT("Depende do kit"), 1});
+    else
+        r.push_back({PT("Câmera"), m.camera ? PT("Disponível") : PT("Depende do kit"), m.camera ? 2 : 1});
     return r;
 }
 
@@ -542,7 +545,7 @@ void PelagicDeviceHub::show_model_details(const ui::ModelInfo& mref)
     std::vector<ui::Badge> badges;
     if (m.cloud) badges.push_back({PT("Nuvem"), kCyan});
     if (m.lan) badges.push_back({PT("Rede local"), wxColour(0x0F, 0x9B, 0xB0)});
-    if (m.camera) badges.push_back({PT("Câmera"), kMist});
+    if (m.camera) badges.push_back({m.vendor == "Creality" || m.vendor == "Anycubic" ? PT("Câmera local") : PT("Câmera"), kMist});
     std::vector<ui::DetailRow> rows;
     rows.push_back({PT("Lançamento"), ui::release_text(m)});
     rows.push_back({PT("Área de impressão"), m.bed_x > 0 ? wxString::Format("%.0f × %.0f × %.0f mm", m.bed_x, m.bed_y, m.bed_z) : PT("—")});

@@ -500,7 +500,7 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
         auto* b2 = mkbtn(PT("Limpar erro"), [](auto& a) { return a.clear_error(); });
         m_lock_ctrls.push_back(b1); // marking the bed empty or clearing an error mid-print could ruin the job
         m_lock_ctrls.push_back(b2);
-        group(PT("Manutenção"), PT("Mesa vazia / apagar erro (só com a impressora parada)"), {b1, b2});
+        group(PT("Manutenção"), PT("Só com a impressora parada"), {b1, b2});
     }
     auto* ap = new wxBoxSizer(wxVERTICAL);
     ap->Add(as, 1, wxEXPAND | wxALL, 16);
@@ -901,7 +901,7 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     m_progress->SetValue(static_cast<int>(std::lround(s.progress * 100)));
     m_percent->SetLabel(wxString::Format("%.0f%%", s.progress * 100));
     m_times->SetLabel(PT("Decorrido ") + hms(s.print_seconds) + PT("   •   Restante ") + hms(s.estimated_seconds - s.print_seconds));
-    m_layers->SetLabel(wxString::Format(PT("Camada %d / %d   •   preenchimento %.0f%%   •   %.0f mm/s"), s.layer, s.target_layer, s.fill_percent, s.speed_now));
+    m_layers->SetLabel(wxString::Format(PT("Camada %d / %d   •   %.0f%%   •   %.0f mm/s"), s.layer, s.target_layer, s.fill_percent, s.speed_now));
 
     const bool printing = s.is_printing();
     m_pause->Enable(s.status == "printing");
@@ -920,9 +920,9 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     }
     m_t_chamber->SetLabel(temp_ok(s.chamber) ? wxString::Format(PT("%.0f °C"), s.chamber) : PT("—"));
     m_t_chamber_s->SetLabel(temp_ok(s.chamber) ? wxString::Format(PT("alvo %.0f °C"), s.chamber_target) : PT("sem sensor"));
-    m_nozzle_now->SetLabel(wxString::Format(PT("%.0f / %.0f °C"), s.nozzle, s.nozzle_target));
-    m_bed_now->SetLabel(wxString::Format(PT("%.0f / %.0f °C"), s.bed, s.bed_target));
-    m_chamber_now->SetLabel(temp_ok(s.chamber) ? wxString::Format(PT("%.0f / %.0f °C"), s.chamber, s.chamber_target) : PT("sem sensor"));
+    m_nozzle_now->SetLabel(wxString::Format(PT("%.0f °C · alvo %.0f °C"), s.nozzle, s.nozzle_target));
+    m_bed_now->SetLabel(wxString::Format(PT("%.0f °C · alvo %.0f °C"), s.bed, s.bed_target));
+    m_chamber_now->SetLabel(temp_ok(s.chamber) ? wxString::Format(PT("%.0f °C · alvo %.0f °C"), s.chamber, s.chamber_target) : PT("sem sensor"));
 
     m_updating_controls = true;
     m_light->SetValue(s.light_on);
@@ -940,7 +940,8 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
         b->Enable(!printing);
     if (m_start_btn) m_start_btn->Enable(!printing);
     if (m_files_empty_text) {
-        const wxString t = PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
+        const wxString t = printing ? PT("A impressora está imprimindo e não lista os arquivos agora. O envio libera quando a impressão terminar.")
+                                    : PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
         if (m_files_empty_text->GetLabel() != t) { m_files_empty_text->SetLabel(t); m_files_empty->Layout(); }
     }
     if (m_files_empty && m_files) {

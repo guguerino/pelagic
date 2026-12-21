@@ -179,7 +179,9 @@ void PelagicRemoteView::update()
     l->Enable(!offline);
     l->SetLabel(i.light ? PT("Desligar luz") : PT("Ligar luz"));
     if (m_note->GetLabel().empty())
-        m_note->SetLabel(PT("A câmera ao vivo desta marca só está no app oficial ou pela rede local."));
+        m_note->SetLabel(i.brand == "Anycubic" ? PT("Recurso experimental: o estado pode atrasar ou falhar. A câmera ao vivo só está no app oficial ou pela rede local.")
+                                               : PT("A câmera ao vivo desta marca só está no app oficial ou pela rede local."));
+    m_note->Wrap(FromDIP(680));
     Layout();
 }
 

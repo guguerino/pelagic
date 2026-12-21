@@ -365,6 +365,12 @@ function ShowRecentFileList( pList )
 		let sPath=OneFile['path'];
 		let sImg=OneFile["image"] || sImages[sPath];
 		let sTime=OneFile['time'];
+		function PelagicDate(s){ // "2026-12-21 14:07:46" or "2022/3/24 20:33:10" -> "21/12/2026 14:07"
+			let m=/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})\s+(\d{1,2}):(\d{2})/.exec(s||'');
+			if(!m) return s;
+			let p=function(n){return ('0'+n).slice(-2);};
+			return p(m[3])+'/'+p(m[2])+'/'+m[1]+' '+p(m[4])+':'+m[5];
+		}
 		let sName=OneFile['project_name'];
 		let sPublished=OneFile['published'] == '1';
 		sImages[sPath] = sImg;
@@ -383,7 +389,7 @@ function ShowRecentFileList( pList )
 						'<a class="FileTip" title="'+sPath+'"></a>'+
 						'<div class="FileImg" ><img src="'+sImg+'" onerror="this.onerror=null;this.src=\'img/d.png\';"  alt="No Image"  />'+sLogoBadge+'</div>'+
 						'<div class="FileNamePack">'+sBadge+'<div class="FileName TextS1">'+sName+'</div></div>'+
-						'<div class="FileDate">'+sTime+'</div>'+
+						'<div class="FileDate">'+PelagicDate(sTime)+'</div>'+
 						'<div class="FileActions">'+
 							'<div class="FileActionsReveal '+btnStyle+' ButtonTypeWindow trans" fpath="'+btnPath+'" data-i18n="show_in_folder">Show in folder</div>'+
 							'<div class="FileActionsRemove ButtonStyleAlert ButtonTypeWindow" fpath="'+sPath+'">'+
