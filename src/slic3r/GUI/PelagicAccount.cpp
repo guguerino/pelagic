@@ -391,7 +391,8 @@ PelagicAccountPanel::PelagicAccountPanel(wxWindow* parent) : wxPanel(parent)
                                                                                    "•  Veja a câmera e o andamento da impressão\n"
                                                                                    "•  Controle temperaturas, movimento e filamentos (IFS)\n"
                                                                                    "•  Pause, continue ou cancele a distância\n"
-                                                                                   "•  Entrada rápida com Google, Apple ou e-mail"));
+                                                                                   "•  Entrada rápida com Google, Apple ou e-mail\n\n"
+                                                                                   "O controle pela rede local continua funcionando sem conta."));
     m_hint->SetForegroundColour(kMist);
     m_hint->Wrap(520);
     auto* hp = new wxBoxSizer(wxHORIZONTAL);
@@ -476,7 +477,7 @@ void PelagicAccountPanel::refresh()
         wxString name = wxString::FromUTF8(p.nickname.empty() ? p.email : p.nickname);
         m_who->SetLabel(PT("Conectado como ") + name);
     } else {
-        m_who->SetLabel(PT("Você não está conectado à conta Flashforge"));
+        m_who->SetLabel(PT("Conta Flashforge (opcional)"));
     }
     m_login->Show(!in);
     m_logout->Show(in);

@@ -458,6 +458,7 @@ wxPanel* PelagicMachineView::build_overview_page(wxWindow* parent)
     tile(PT("Bico"), m_t_nozzle, m_t_nozzle_s);
     tile(PT("Mesa"), m_t_bed, m_t_bed_s);
     tile(PT("Câmara térmica"), m_t_chamber, m_t_chamber_s);
+    m_chamber_tile = tiles->GetItem(tiles->GetItemCount() - 1)->GetSizer();
     ts->Add(tiles, 0, wxEXPAND);
     auto* tp = new wxBoxSizer(wxVERTICAL);
     tp->Add(ts, 1, wxEXPAND | wxALL, 16);
@@ -799,6 +800,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
         if (m_files_hdr) m_files_hdr->Hide();
     }
     auto* oc = ui::make_card(p);
+    m_files_opts = oc;
     auto* ov = new wxBoxSizer(wxVERTICAL);
     auto* ot = new wxStaticText(oc, wxID_ANY, PT("OPÇÕES AO IMPRIMIR"));
     ot->SetForegroundColour(kMist);
@@ -816,6 +818,7 @@ wxPanel* PelagicMachineView::build_files_page(wxWindow* parent)
     ov->Add(opts, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
     oc->SetSizer(ov);
     v->Add(oc, 0, wxEXPAND | wxALL, 14);
+    v->AddSpacer(8);
     auto* row = new wxBoxSizer(wxHORIZONTAL);
     auto* refresh = new ui::Button(p, PT("Atualizar lista"));
     auto* start   = new ui::Button(p, PT("Imprimir selecionado…"), ui::Button::Primary);
@@ -907,6 +910,10 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
     m_t_nozzle_s->SetLabel(wxString::Format(PT("alvo %.0f °C"), s.nozzle_target));
     m_t_bed->SetLabel(wxString::Format(PT("%.0f °C"), s.bed));
     m_t_bed_s->SetLabel(wxString::Format(PT("alvo %.0f °C"), s.bed_target));
+    if (m_chamber_tile && m_chamber_tile->IsShown(size_t(0)) != temp_ok(s.chamber)) {
+        m_chamber_tile->ShowItems(temp_ok(s.chamber));
+        m_t_chamber->GetParent()->Layout();
+    }
     m_t_chamber->SetLabel(temp_ok(s.chamber) ? wxString::Format(PT("%.0f °C"), s.chamber) : PT("—"));
     m_t_chamber_s->SetLabel(temp_ok(s.chamber) ? wxString::Format(PT("alvo %.0f °C"), s.chamber_target) : PT("sem sensor"));
     m_nozzle_now->SetLabel(wxString::Format(PT("%.0f / %.0f °C"), s.nozzle, s.nozzle_target));
@@ -929,12 +936,16 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
         b->Enable(!printing);
     if (m_start_btn) m_start_btn->Enable(!printing);
     if (m_files_empty_text) {
-        const wxString t = printing ? PT("A lista está vazia. Durante a impressão, enviar e iniciar arquivos fica bloqueado.")
-                                    : PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
+        const wxString t = PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
         if (m_files_empty_text->GetLabel() != t) { m_files_empty_text->SetLabel(t); m_files_empty->Layout(); }
     }
     if (m_files_empty && m_files) {
         const bool empty = m_files->GetItemCount() == 0;
+        if (m_files_opts && m_files_opts->IsShown() == empty) {
+            m_files_opts->Show(!empty);
+            if (m_start_btn) m_start_btn->Show(!empty);
+            m_files_opts->GetParent()->Layout();
+        }
         if (m_files_empty->IsShown() != empty) {
             m_files_empty->Show(empty);
             m_files->Show(!empty);

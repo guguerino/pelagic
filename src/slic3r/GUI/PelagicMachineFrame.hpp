@@ -99,6 +99,8 @@ private:
     wxPanel*      m_slots_panel{};
     wxStaticText* m_indep_label{};
     wxPanel*      m_indep_sw{};
+    wxSizer*      m_chamber_tile{};
+    wxWindow*     m_files_opts{};
     std::string   m_slots_signature;
     FlashforgeStatus m_last;
 

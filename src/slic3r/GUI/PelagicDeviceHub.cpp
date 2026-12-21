@@ -263,9 +263,9 @@ void PelagicDeviceHub::rebuild_brands()
         if (newest.camera) badges.push_back({PT("Câmera"), kMist});
         ui::Badge status;
         if (b.vendor == "Flashforge")
-            status = acc.logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0xF5, 0xB9, 0x4A)};
+            status = acc.logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
         else if (b.vendor == "BBL")
-            status = ui::Badge{PT("Plugin Bambu"), wxColour(0xF5, 0xB9, 0x4A)};
+            status = ui::Badge{PT("Plugin Bambu"), wxColour(0x84, 0xB4, 0xBA)};
         else
             status = ui::Badge{PT("Só rede local"), wxColour(0x84, 0xB4, 0xBA)};
         t->set(wxString::FromUTF8(b.name),
@@ -287,7 +287,7 @@ wxPanel* PelagicDeviceHub::build_brand_page(wxWindow* parent)
     page->SetBackgroundColour(kAbyss);
     auto* v = new wxBoxSizer(wxVERTICAL);
     auto* bar = new wxPanel(page);
-    bar->SetBackgroundColour(kDeep);
+    bar->SetBackgroundColour(pelagic_ui::kCard);
     auto* bs = new wxBoxSizer(wxHORIZONTAL);
     auto* back = new ui::Button(bar, PT("← Máquinas"), ui::Button::Ghost);
     bs->Add(back, 0, wxALL | wxALIGN_CENTER_VERTICAL, 8);
