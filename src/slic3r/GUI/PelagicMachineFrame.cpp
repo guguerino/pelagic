@@ -222,6 +222,7 @@ void PelagicMachineView::sync_banner()
     if (!m_print_banner || !m_book) return;
     const int  pg   = m_book->GetSelection();
     const bool want = m_last_printing && pg >= 0 && pg <= 4;
+    const bool info = pg == 5; // Conta: a calm teal strip instead of an empty band
     if (m_print_banner_text) {
         static const char* msgs[] = {"Impressão em andamento — Continuar só fica disponível quando a impressão estiver pausada; Pausar e Cancelar funcionam normalmente.", "Impressão em andamento — as predefinições de temperatura ficam bloqueadas; os ajustes ao vivo continuam disponíveis.",
                                      "Impressão em andamento — o movimento dos eixos e a extrusão ficam bloqueados para não estragar a peça.",
@@ -230,14 +231,19 @@ void PelagicMachineView::sync_banner()
         if (want) {
             const wxString t = wxString::FromUTF8("\xF0\x9F\x94\x92  ") + wxString::FromUTF8(msgs[pg]);
             if (m_print_banner_text->GetLabel() != t) m_print_banner_text->SetLabel(t);
+            m_print_banner_text->SetForegroundColour(ui::kWarn);
+        } else if (info) {
+            const wxString t = PT("Entrar na conta libera o controle e a câmera pela nuvem, de qualquer lugar.");
+            if (m_print_banner_text->GetLabel() != t) m_print_banner_text->SetLabel(t);
+            m_print_banner_text->SetForegroundColour(ui::kMist);
         }
     }
-    const wxColour bg = want ? wxColour(0x3A, 0x2E, 0x12) : kAbyss;
+    const wxColour bg = want ? wxColour(0x3A, 0x2E, 0x12) : (info ? wxColour(0x0B, 0x2B, 0x38) : kAbyss);
     if (m_print_banner->GetBackgroundColour() != bg) {
         m_print_banner->SetBackgroundColour(bg);
         m_print_banner->Refresh();
     }
-    if (!want && m_print_banner_text && m_print_banner_text->GetLabel() != " ") m_print_banner_text->SetLabel(" ");
+    if (!want && !info && m_print_banner_text && m_print_banner_text->GetLabel() != " ") m_print_banner_text->SetLabel(" ");
 }
 
 void PelagicMachineView::show_page(int index)
@@ -661,7 +667,7 @@ wxPanel* PelagicMachineView::build_motion_page(wxWindow* parent)
     home->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { run(PT("Origem"), [](auto& a) { return a.home_all(); }); });
     m_lock_ctrls.push_back(home);
     auto gap = [&]() { g->AddSpacer(1); };
-    gap();                       g->Add(move("Y +", "y", +1));  gap(); g->AddSpacer(FromDIP(40)); g->Add(move("Z +", "z", +1));
+    gap();                       g->Add(move("Y +", "y", +1));  gap(); g->AddSpacer(FromDIP(16)); g->Add(move("Z +", "z", +1));
     g->Add(move("X −", "x", -1)); g->Add(home);                  g->Add(move("X +", "x", +1)); gap(); gap();
     gap();                       g->Add(move("Y −", "y", -1));  gap(); gap(); g->Add(move("Z −", "z", -1));
     cv1->Add(g, 0, wxLEFT | wxRIGHT | wxBOTTOM, 18);
@@ -904,7 +910,7 @@ void PelagicMachineView::refresh_from(const FlashforgeStatus& s, bool connected)
         b->Enable(!printing);
     if (m_start_btn) m_start_btn->Enable(!printing);
     if (m_files_empty_text) {
-        const wxString t = printing ? PT("O envio de arquivos fica liberado quando a impressão terminar.")
+        const wxString t = printing ? PT("A lista está vazia. Durante a impressão, enviar e iniciar arquivos fica bloqueado.")
                                     : PT("Envie um projeto fatiado pelo Pelagic ou clique em Atualizar lista.");
         if (m_files_empty_text->GetLabel() != t) { m_files_empty_text->SetLabel(t); m_files_empty->Layout(); }
     }
