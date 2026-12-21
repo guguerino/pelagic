@@ -271,7 +271,12 @@ private:
             "(function(){var n=0;var t=setInterval(function(){n++;"
             "var els=[].slice.call(document.querySelectorAll('button,a,span,div,li'));"
             "function f(re){return els.filter(function(e){return e.children.length===0&&re.test((e.textContent||'').trim());})[0];}"
-            "var li=f(/^Login\\s*\\/\\s*Register$/i);if(li){li.click();clearInterval(t);return;}"
+            "var li=f(/^Login\\s*\\/\\s*Register$/i);"
+            "if(li){li.click();clearInterval(t);"
+            // Inside the desktop app the page waits for the host to say where the user is; without an answer it assumes
+            // China (phone login only, no Google/Apple/Facebook). Answer like the official client does for a non-China user.
+            "var k=0;var r=setInterval(function(){k++;try{window.postMessage({command:'set_user_region',region:'EN'},'*');}catch(e){}if(k>=6)clearInterval(r);},700);"
+            "return;}"
             "if(n>40)clearInterval(t);},500);})()"));
     }
 

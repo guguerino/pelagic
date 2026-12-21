@@ -43,17 +43,29 @@ PelagicCameraPanel::PelagicCameraPanel(wxWindow* parent) : wxPanel(parent)
         dc.Clear();
         const wxSize sz = m_surface->GetClientSize();
         const int cx = sz.x / 2, cy = sz.y / 2 - 14;
-        dc.SetPen(wxPen(wxColour(0x1F, 0x4D, 0x60), 3));
-        dc.SetBrush(*wxTRANSPARENT_BRUSH);
-        dc.DrawRoundedRectangle(cx - 34, cy - 22, 68, 44, 8);
-        dc.DrawCircle(cx, cy, 12);
+        dc.SetPen(*wxTRANSPARENT_PEN);
+        dc.SetBrush(wxBrush(wxColour(0x0C, 0x26, 0x32)));
+        dc.DrawCircle(cx, cy, 62);                       // plate
+        dc.SetPen(wxPen(wxColour(0x2C, 0x7A, 0x86), 3));
+        dc.SetBrush(wxBrush(wxColour(0x10, 0x34, 0x42)));
+        dc.DrawRoundedRectangle(cx - 36, cy - 20, 72, 48, 9); // body
+        dc.DrawRoundedRectangle(cx - 14, cy - 29, 28, 10, 3); // top hump
+        dc.SetBrush(wxBrush(wxColour(0x06, 0x18, 0x20)));
+        dc.DrawCircle(cx, cy + 4, 15);                    // lens
+        dc.SetPen(wxPen(wxColour(0x5B, 0xE6, 0xD6), 2));
+        dc.DrawCircle(cx, cy + 4, 7);
+        dc.SetPen(*wxTRANSPARENT_PEN);
+        dc.SetBrush(wxBrush(wxColour(0x5B, 0xE6, 0xD6)));
+        dc.DrawCircle(cx + 26, cy - 11, 3);               // indicator
+        dc.SetPen(wxPen(wxColour(0xF5, 0xB9, 0x4A), 3));  // "no signal" slash
+        dc.DrawLine(cx - 44, cy + 36, cx + 44, cy - 28);
         wxFont f = m_surface->GetFont();
         f.SetPointSize(f.GetPointSize() + 2);
         dc.SetFont(f);
         dc.SetTextForeground(wxColour(0x5F, 0x8F, 0x96));
         const wxString t = wxString::FromUTF8("Sem imagem da câmera");
         const wxSize ts = dc.GetTextExtent(t);
-        dc.DrawText(t, cx - ts.x / 2, cy + 40);
+        dc.DrawText(t, cx - ts.x / 2, cy + 74);
     });
     v->Add(m_surface, 1, wxEXPAND);
     m_msg = new wxStaticText(this, wxID_ANY, wxString::FromUTF8("Câmera desligada"));

@@ -3825,6 +3825,16 @@ bool GUI_App::on_init_inner()
     // Pelagic UI tour (development aid, used by pelagic/scripts/ui-tour.sh): with PELAGIC_TOUR=<start seconds>
     // the app walks through its main tabs by itself so each screen can be captured for review.
     // PELAGIC_TOUR_MODEL=<file> loads a model and slices it before the Preview step.
+    // Development aid (pelagic/scripts/shot.sh): PELAGIC_SHOT=login|guide opens that dialog after 25 s so it can be captured.
+    if (const char* shot = std::getenv("PELAGIC_SHOT")) {
+        const std::string what = shot;
+        auto* t = new wxTimer(); // development aid only: one-shot, intentionally leaked
+        t->Bind(wxEVT_TIMER, [this, what](wxTimerEvent&) {
+            if (what == "login") PelagicAccount::show_login(mainframe);
+            else if (what == "guide") run_wizard(RunReason::RR_USER);
+        });
+        t->StartOnce(25000);
+    }
     if (const char* tour = std::getenv("PELAGIC_TOUR")) {
         const int start = std::max(5, std::atoi(tour)) * 1000, gap = 9000;
         auto wxCallLater = [](int ms, std::function<void()> fn) {
