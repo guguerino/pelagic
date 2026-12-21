@@ -8,6 +8,7 @@
 #include <wx/stattext.h>
 #include <wx/msgdlg.h>
 
+#include <wx/utils.h>
 #include <thread>
 
 namespace Slic3r { namespace GUI {
@@ -19,7 +20,7 @@ static wxString PT(const char* s) { return wxString::FromUTF8(s); }
 
 PelagicRemoteView::PelagicRemoteView(wxWindow* parent, const wxString& brand, std::function<RemoteInfo()> getter,
                                      std::function<std::string(const std::string&)> command, std::function<void()> refresh)
-    : wxFrame(parent, wxID_ANY, U("Pelagic \xE2\x80\x94 ") + brand, wxDefaultPosition, wxSize(720, 560),
+    : wxFrame(parent, wxID_ANY, U("Pelagic \xE2\x80\x94 ") + brand, wxDefaultPosition, wxSize(720, 640),
               wxDEFAULT_FRAME_STYLE | wxFRAME_FLOAT_ON_PARENT),
       m_get(std::move(getter)), m_cmd(std::move(command)), m_refresh(std::move(refresh)), m_timer(this)
 {
@@ -96,6 +97,10 @@ PelagicRemoteView::PelagicRemoteView(wxWindow* parent, const wxString& brand, st
     m_note = new wxStaticText(this, wxID_ANY, wxEmptyString);
     m_note->SetForegroundColour(kTide);
     v->Add(m_note, 0, wxALL, 20);
+    auto* web = new ui::Button(this, PT("Abrir a nuvem da marca no navegador"), ui::Button::Ghost);
+    m_web = web;
+    web->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (!m_web_url.empty()) wxLaunchDefaultBrowser(wxString::FromUTF8(m_web_url.c_str())); });
+    v->Add(web, 0, wxLEFT | wxBOTTOM, 20);
     SetSizer(v);
 
     auto run = [this](const char* what, bool confirm) {
@@ -132,26 +137,39 @@ void PelagicRemoteView::update()
 {
     const RemoteInfo i = m_get();
     m_title->SetLabel(wxString::FromUTF8(i.title.empty() ? "Impressora" : i.title.c_str()));
-    m_sub->SetLabel(wxString::FromUTF8(i.model.c_str()) + U("  \xC2\xB7  ") + wxString::FromUTF8(i.brand.c_str()) + (i.live ? U("  \xC2\xB7  ao vivo") : wxString()));
+    {   // the model only when the name the user gave it does not already say it
+        wxString sub = wxString::FromUTF8(i.brand.c_str());
+        const wxString name = wxString::FromUTF8(i.title.c_str()).Lower(), model = wxString::FromUTF8(i.model.c_str());
+        if (!model.empty() && !name.Contains(model.Lower()) && !model.Lower().Contains(name)) sub = model;
+        sub += U("  \xC2\xB7  ") + (i.live ? wxString(U("atualiza ao vivo")) : wxString(U("atualiza a cada 30 s")));
+        m_sub->SetLabel(sub);
+    }
     auto* pill = static_cast<ui::Pill*>(m_pill);
     pill->Set(wxString::FromUTF8(i.state_text.c_str()), !i.online ? ui::kDanger : (i.printing ? ui::kCyan : (i.paused ? ui::kWarn : ui::kOk)));
     const bool offline = !i.found || !i.online;
     m_banner->SetLabel(!i.found ? U("   Impressora n\xC3\xA3o encontrada na conta.") : (offline ? U("   \xF0\x9F\x94\x92  Impressora desligada ou sem internet \xE2\x80\x94 os comandos ficam bloqueados.") : U("   ")));
     m_banner->SetBackgroundColour(offline ? wxColour(0x3A, 0x2E, 0x12) : kAbyss);
     const bool job = i.printing || i.paused;
-    m_file->SetLabel(job ? wxString::FromUTF8(i.file.empty() ? "Imprimindo" : i.file.c_str()) : PT("Nenhuma impressão em andamento"));
+    m_file->SetLabel(job ? wxString::FromUTF8(i.file.empty() ? "Imprimindo" : i.file.c_str()) : (offline ? PT("Impressora indisponível") : PT("Pronta para imprimir")));
     m_pct->SetLabel(job && i.progress >= 0 ? wxString::Format("%d%%", i.progress) : wxString(U("\xE2\x80\x94")));
     static_cast<ui::Bar*>(m_bar)->SetValue(job && i.progress > 0 ? i.progress : 0);
     if (job && i.left_seconds > 0)
         m_left->SetLabel(wxString::Format(PT("Faltam %d:%02d h"), i.left_seconds / 3600, (i.left_seconds / 60) % 60));
     else
         m_left->SetLabel(wxEmptyString);
-    m_temps->SetLabel(i.has_temps ? wxString::Format(PT("Bico %.0f / %.0f °C     Mesa %.0f / %.0f °C"), i.nozzle, i.nozzle_target, i.bed, i.bed_target)
+    auto temp = [](const wxString& n, double cur, double tgt) {
+        return tgt > 0 ? wxString::Format(PT("%s %.0f → %.0f °C"), n, cur, tgt) : wxString::Format(PT("%s %.0f °C · desligado"), n, cur);
+    };
+    m_temps->SetLabel(i.has_temps ? temp(PT("Bico"), i.nozzle, i.nozzle_target) + wxString("          ") + temp(PT("Mesa"), i.bed, i.bed_target)
                                   : PT("A nuvem desta marca não informa as temperaturas"));
     m_pct->Show(job);
     static_cast<ui::Bar*>(m_bar)->Show(job);
     m_left->Show(job && i.left_seconds > 0);
-    for (void* b : {m_pause, m_resume, m_cancel}) static_cast<ui::Button*>(b)->Show(job);
+    static_cast<ui::Button*>(m_pause)->Show(i.printing);
+    static_cast<ui::Button*>(m_resume)->Show(i.paused);
+    static_cast<ui::Button*>(m_cancel)->Show(job);
+    m_web_url = i.web_url;
+    static_cast<ui::Button*>(m_web)->Show(!i.web_url.empty());
     static_cast<ui::Button*>(m_pause)->Enable(!offline && i.printing);
     static_cast<ui::Button*>(m_resume)->Enable(!offline && i.paused);
     static_cast<ui::Button*>(m_cancel)->Enable(!offline && job);
@@ -160,7 +178,7 @@ void PelagicRemoteView::update()
     l->Enable(!offline);
     l->SetLabel(i.light ? PT("Desligar luz") : PT("Ligar luz"));
     if (m_note->GetLabel().empty())
-        m_note->SetLabel(PT("Via nuvem da marca. A câmera ao vivo só existe no app da marca ou pela rede local."));
+        m_note->SetLabel(PT("A câmera ao vivo desta marca só está no app oficial ou pela rede local."));
     Layout();
 }
 

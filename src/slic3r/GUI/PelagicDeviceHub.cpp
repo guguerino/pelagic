@@ -263,7 +263,7 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
         row(wxString::FromUTF8("Flashforge"), PT("Sem conta"), &m_acct_ff_lbl, &m_acct_ff_btn);
         row(wxString::FromUTF8("Bambu Lab"), PT("Sem conta"), &m_acct_bbl_lbl, &m_acct_bbl_btn);
         row(wxString::FromUTF8("Creality"), PT("Sem conta"), &m_acct_cr_lbl, &m_acct_cr_btn);
-        row(wxString::FromUTF8("Anycubic (experimental)"), PT("Sem conta"), &m_acct_ac_lbl, &m_acct_ac_btn);
+        row(wxString::FromUTF8("Anycubic"), PT("Sem conta"), &m_acct_ac_lbl, &m_acct_ac_btn);
         card->SetSizer(cv);
         col->Add(card, 0, wxEXPAND | wxBOTTOM, 20);
         m_acct_ff_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -390,12 +390,16 @@ void PelagicDeviceHub::rebuild_brands()
         if (b.vendor == "Flashforge")
             status = acc.logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
         else if (b.vendor == "BBL")
-            status = ui::Badge{PT("Plugin Bambu"), wxColour(0x84, 0xB4, 0xBA)};
+            status = NetworkAgent::is_network_module_loaded() ? ui::Badge{PT("Conta via plugin"), wxColour(0x84, 0xB4, 0xBA)} : ui::Badge{PT("Falta o plugin"), wxColour(0xF5, 0xB9, 0x4A)};
+        else if (b.vendor == "Creality")
+            status = CrealityCloud::get().logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
+        else if (b.vendor == "Anycubic")
+            status = AnycubicCloud::get().logged_in() ? ui::Badge{PT("Conta conectada"), wxColour(0x6B, 0xE5, 0x9B)} : ui::Badge{PT("Sem conta"), wxColour(0x84, 0xB4, 0xBA)};
         else
             status = ui::Badge{PT("Só rede local"), wxColour(0x84, 0xB4, 0xBA)};
         t->set(wxString::FromUTF8(b.name),
-               newest.release ? wxString::Format(PT("%d modelos · mais recente %d"), (int) b.models.size(), newest.release / 100)
-                              : wxString::Format(PT("%d modelos"), (int) b.models.size()),
+               newest.release ? wxString::Format(b.models.size() == 1 ? PT("%d modelo · lançado em %d") : PT("%d modelos · mais recente %d"), (int) b.models.size(), newest.release / 100)
+                              : wxString::Format(b.models.size() == 1 ? PT("%d modelo") : PT("%d modelos"), (int) b.models.size()),
                ui::load_cover(hero_of(b).cover, 520), badges, status);
         const std::string vendor = b.vendor;
         t->Bind(wxEVT_BUTTON, [this, vendor](wxCommandEvent&) { open_brand(vendor); });
@@ -462,7 +466,7 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
     if (m_model_search) m_model_search->Show(b->models.size() > 12);
     m_model_grid->Clear();
     m_brand_title->SetLabel(wxString::FromUTF8(b->name));
-    m_brand_sub->SetLabel(wxString::Format(PT("%d modelos · do mais recente ao mais antigo · %s"), (int) b->models.size(), b->cloud ? PT("nuvem + rede local") : PT("controle pela rede local")));
+    m_brand_sub->SetLabel(wxString::Format(b->models.size() == 1 ? PT("%d modelo · %s") : PT("%d modelos · do mais recente ao mais antigo · %s"), (int) b->models.size(), b->cloud ? PT("nuvem + rede local") : PT("controle pela rede local")));
     bool uni_cam = true, uni_cloud = true;
     for (auto& m : b->models) { uni_cam = uni_cam && m.camera == b->models.front().camera; uni_cloud = uni_cloud && m.cloud == b->models.front().cloud; }
     int last_year = -1;
@@ -724,11 +728,11 @@ RemoteInfo demo_remote_info(const std::string& id)
     RemoteInfo r;
     r.found = true; r.online = true; r.live = true;
     if (id == "demo:creality") {
-        r.brand = "Creality"; r.title = "K1 Max da oficina"; r.model = "Creality K1 Max";
+        r.web_url = "https://www.crealitycloud.com"; r.brand = "Creality"; r.title = "K1 Max da oficina"; r.model = "Creality K1 Max";
         r.printing = true; r.file = "suporte_camera_v3.gcode"; r.progress = 62; r.left_seconds = 5400;
         r.nozzle = 219.6; r.nozzle_target = 220; r.bed = 59.8; r.bed_target = 60; r.light = true; r.state_text = "Imprimindo";
     } else {
-        r.brand = "Anycubic"; r.title = "Kobra 3 Combo"; r.model = "Anycubic Kobra 3 Combo";
+        r.web_url = "https://cloud-universe.anycubic.com"; r.brand = "Anycubic"; r.title = "Kobra 3 Combo"; r.model = "Anycubic Kobra 3 Combo";
         r.printing = false; r.has_light = false; r.progress = 0; r.nozzle = 24.1; r.nozzle_target = 0; r.bed = 23.4; r.bed_target = 0; r.state_text = "Pronta";
     }
     return r;
@@ -755,6 +759,7 @@ void PelagicDeviceHub::connect_entry(int i)
             [id]() {
                 RemoteInfo r;
                 r.brand = "Anycubic";
+                r.web_url = "https://cloud-universe.anycubic.com";
                 for (auto& d : AnycubicCloud::get().devices())
                     if (d.id == id) {
                         r.found = true; r.title = d.name.empty() ? d.model : d.name; r.model = d.model; r.file = d.file;
@@ -783,6 +788,7 @@ void PelagicDeviceHub::connect_entry(int i)
             [name]() {
                 RemoteInfo r;
                 r.brand = "Creality";
+                r.web_url = "https://www.crealitycloud.com";
                 r.live = CrealityCloud::get().realtime();
                 for (auto& d : CrealityCloud::get().devices())
                     if (d.name == name) {
@@ -872,6 +878,7 @@ void PelagicDeviceHub::rebuild_machines()
         wxWindow* parent = g;
         for (size_t i = 0; i < m_entries.size(); ++i) {
             const Entry& e = m_entries[i];
+            if (g == m_conn_grid && !e.brand.empty()) continue; // the Flashforge picker lists Flashforge and LAN machines only
             auto* t = new ui::Tile(parent, wxSize(300, 250));
             const ui::ModelInfo* mi = ui::guess_model(e.model.empty() ? e.name : e.model, e.brand.empty() ? (e.cloud ? "Flashforge" : std::string()) : e.brand);
             std::vector<ui::Badge> badges;
@@ -912,7 +919,7 @@ void PelagicDeviceHub::refresh()
     m_ff_hint->SetLabel(wxString());
     {   // accounts card
         m_acct_ff_lbl->SetLabel(in ? PT("Conectada: ") + wxString::FromUTF8(acc.profile().nickname.empty() ? acc.profile().email : acc.profile().nickname)
-                                   : PT("Sem conta — entre para controlar de qualquer lugar"));
+                                   : PT("Sem conta — controle total e câmera, de qualquer lugar"));
         m_acct_ff_btn->SetLabel(in ? PT("Sair") : PT("Entrar…"));
         m_acct_ff_btn->SetKind(in ? ui::Button::Secondary : ui::Button::Primary);
         bool bbl_in = false;
@@ -925,15 +932,15 @@ void PelagicDeviceHub::refresh()
         }
         const bool bbl_plugin = NetworkAgent::is_network_module_loaded();
         m_acct_bbl_lbl->SetLabel(bbl_in ? PT("Conectada: ") + wxString::FromUTF8(bbl_name)
-                                        : (bbl_plugin ? PT("Sem conta — entre para ver e controlar suas Bambu de qualquer lugar")
+                                        : (bbl_plugin ? PT("Sem conta — controle total e câmera (usa o plugin da Bambu)")
                                                       : PT("Falta o plugin de rede da Bambu (necessário para a conta, nuvem e câmera)")));
         m_acct_bbl_btn->SetLabel(bbl_in ? PT("Sair") : (bbl_plugin ? PT("Entrar…") : PT("Instalar plugin…")));
         m_acct_bbl_btn->SetKind(bbl_in ? ui::Button::Secondary : ui::Button::Primary);
         auto& cc = CrealityCloud::get();
         const bool cr_in = cc.logged_in();
         if (m_acct_cr_lbl->GetLabel() != PT("Entrando…") || cr_in || !cc.session_expired()) {
-            m_acct_cr_lbl->SetLabel(cr_in ? (cc.session_expired() ? PT("Sessão expirada — entre de novo") : PT("Conectada: ") + wxString::FromUTF8(cc.user()))
-                                          : PT("Sem conta — entre para ver e controlar suas Creality de qualquer lugar"));
+            m_acct_cr_lbl->SetLabel(cr_in ? (cc.session_expired() ? PT("Sessão expirada — entre de novo") : PT("Conectada: ") + wxString::FromUTF8(cc.user()) + wxString::Format(PT("  ·  %d impressora(s)"), (int) cc.devices().size()))
+                                          : PT("Sem conta — estado ao vivo, pausar, continuar, cancelar e luz"));
             m_acct_cr_btn->SetLabel(cr_in && !cc.session_expired() ? PT("Sair") : PT("Entrar…"));
             m_acct_cr_btn->SetKind(cr_in && !cc.session_expired() ? ui::Button::Secondary : ui::Button::Primary);
         }
@@ -941,8 +948,8 @@ void PelagicDeviceHub::refresh()
     {
         auto& ac = AnycubicCloud::get();
         const bool in = ac.logged_in();
-        m_acct_ac_lbl->SetLabel(in ? (ac.session_expired() ? PT("Sessão expirada — entre de novo") : PT("Conectada: ") + wxString::FromUTF8(ac.user()))
-                                   : PT("Sem conta — entre para ver suas Anycubic de qualquer lugar (atualiza a cada 30 s)"));
+        m_acct_ac_lbl->SetLabel(in ? (ac.session_expired() ? PT("Sessão expirada — entre de novo") : PT("Conectada: ") + wxString::FromUTF8(ac.user()) + wxString::Format(PT("  ·  %d impressora(s)"), (int) ac.devices().size()))
+                                   : PT("Experimental — estado, pausar, continuar e cancelar"));
         m_acct_ac_btn->SetLabel(in && !ac.session_expired() ? PT("Sair") : PT("Entrar…"));
         m_acct_ac_btn->SetKind(in && !ac.session_expired() ? ui::Button::Secondary : ui::Button::Primary);
     }

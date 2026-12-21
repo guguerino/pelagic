@@ -97,15 +97,17 @@ void classify(ModelInfo& m)
     } else if (m.vendor == "Creality") {
         const bool klipper = has_any(m.name, {" K1", " K2", " Hi", "SPARKX", "Ender-3 V3", "Ender-3 V4", "Sermoon", "Ender-5 Max"});
         m.lan = true;
+        m.cloud = klipper; // Creality Cloud lists the Wi-Fi printers of the account (K1 / K2 / Hi / Ender-3 V3 ...)
         m.camera = klipper;
-        m.connection_note = klipper ? "Rede local por Moonraker/Klipper (envio e acompanhamento). Nuvem Creality: ainda não disponível no Pelagic."
-                                    : "Rede local via OctoPrint, Moonraker ou placa Wi-Fi compatível. Nuvem Creality: ainda não disponível no Pelagic.";
+        m.connection_note = klipper ? "Conta Creality Cloud: estado ao vivo, pausar, continuar, cancelar e luz, de qualquer lugar. Rede local por Moonraker/Klipper (envio e câmera)."
+                                    : "Rede local via OctoPrint, Moonraker ou placa Wi-Fi compatível.";
     } else if (m.vendor == "Anycubic") {
         const bool modern = has_any(m.name, {"Kobra 2", "Kobra 3", "Kobra S1", "Kobra X"});
         m.lan = true;
+        m.cloud = modern; // Anycubic Cloud (experimental): state and pause / resume / cancel
         m.camera = modern;
-        m.connection_note = modern ? "Rede local por Moonraker (Rinkhals) ou OctoPrint. Nuvem Anycubic: ainda não disponível no Pelagic."
-                                   : "Rede local por OctoPrint ou Klipper. Nuvem Anycubic: ainda não disponível no Pelagic.";
+        m.connection_note = modern ? "Conta Anycubic Cloud (experimental): estado e pausar, continuar, cancelar. Rede local por Moonraker (Rinkhals) ou OctoPrint."
+                                   : "Rede local por OctoPrint ou Klipper.";
     } else {
         m.lan = true;
         m.connection_note = "Rede local por OctoPrint, Moonraker, PrusaLink ou o protocolo nativo do fabricante, conforme o modelo.";
@@ -164,7 +166,7 @@ std::vector<BrandInfo> build_catalog()
                 return a.name < c.name;
             });
             b.featured = vendor == "Flashforge" || vendor == "BBL" || vendor == "Creality" || vendor == "Anycubic";
-            b.cloud_note = vendor == "Creality" || vendor == "Anycubic" ? "Nuvem do fabricante: ainda não disponível. Controle remoto pela rede local." : "";
+            b.cloud_note = "";
             out.push_back(std::move(b));
         } catch (...) {
         }
@@ -718,7 +720,7 @@ public:
         if (std::getenv("PELAGIC_TOUR")) { // development tour: close by itself after the screenshot
             auto* t = new wxTimer(this);
             Bind(wxEVT_TIMER, [this](wxTimerEvent&) { if (IsModal()) EndModal(wxID_CANCEL); });
-            t->StartOnce(14000);
+            t->StartOnce(9000);
         }
     }
 };

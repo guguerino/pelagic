@@ -1118,8 +1118,10 @@ void GUI_App::post_init()
     hms_query = new HMSQuery();
 
     m_show_gcode_window = app_config->get_bool("show_gcode_window");
+    // Pelagic: Bambu's network plugin is only offered when the user asks for a Bambu account (Device tab > Contas > "Instalar
+    // plugin"), never as a start-up popup in front of Flashforge / Creality / Anycubic work.
     if (m_networking_need_update) {
-        show_network_plugin_download_dialog(false);
+        BOOST_LOG_TRIVIAL(info) << "Bambu network plugin not installed; it is offered from the Contas section";
     }
 
     // Start preset sync after project opened, otherwise we could have preset change during project opening which could cause crash 

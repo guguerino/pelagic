@@ -15,6 +15,7 @@ namespace Slic3r { namespace GUI {
 struct RemoteInfo
 {
     std::string brand, title, model, file;
+    std::string web_url; // the brand's own cloud page, offered as a button
     bool        has_temps = true; // false when the brand's cloud does not tell
     bool        live = false; // updated by push (live channel) instead of polling
     bool        found = false, online = false, printing = false, paused = false, light = false, has_light = true;
@@ -39,7 +40,8 @@ private:
     std::function<void()>                            m_refresh;
     wxTimer                                          m_timer;
     wxStaticText *m_title{}, *m_sub{}, *m_banner{}, *m_file{}, *m_pct{}, *m_left{}, *m_temps{}, *m_note{};
-    void         *m_pill{}, *m_bar{}, *m_pause{}, *m_resume{}, *m_cancel{}, *m_light{};
+    void         *m_pill{}, *m_bar{}, *m_pause{}, *m_resume{}, *m_cancel{}, *m_light{}, *m_web{};
+    std::string   m_web_url;
     bool          m_busy{false};
 };
 
