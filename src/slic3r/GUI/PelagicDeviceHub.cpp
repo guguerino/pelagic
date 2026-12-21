@@ -224,7 +224,7 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
 
     // brands
     col->Add(section_label(p, PT("MARCAS COMPATÍVEIS")), 0, wxBOTTOM, 4);
-    col->Add(text(p, PT("Escolha a marca para ver os modelos, do lançamento mais recente ao mais antigo."), kMist), 0, wxBOTTOM, 10);
+    col->Add(text(p, PT("Escolha a marca para ver os modelos de cada uma, do mais recente ao mais antigo."), kMist), 0, wxBOTTOM, 10);
     m_brand_grid = new ui::Flow(p);
     col->Add(m_brand_grid, 0, wxEXPAND | wxBOTTOM, 14);
     col->Add(section_label(p, PT("OUTRAS MARCAS")), 0, wxBOTTOM, 10);
@@ -326,6 +326,8 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
     bool uni_cam = true, uni_cloud = true;
     for (auto& m : b->models) { uni_cam = uni_cam && m.camera == b->models.front().camera; uni_cloud = uni_cloud && m.cloud == b->models.front().cloud; }
     int last_year = -1;
+    int recent_cut = 0; // "Novo" = released in the last 6 months
+    { const wxDateTime now = wxDateTime::Now(); int y = now.GetYear(), mo = (int) now.GetMonth() + 1 - 6; if (mo < 1) { mo += 12; --y; } recent_cut = y * 100 + mo; }
     for (auto& m : b->models) {
         const int year = m.release / 100;
         if (year != last_year) {
@@ -341,8 +343,7 @@ void PelagicDeviceHub::open_brand(const std::string& vendor)
         std::vector<ui::Badge> badges;
         // what is the same for the whole brand is said once in the header, only what differs is shown per model
         if (m.cloud && !uni_cloud) badges.push_back({PT("Nuvem"), kCyan});
-        if (m.camera && !uni_cam) badges.push_back({PT("Câmera"), kMist});
-        if (m.release >= 202506) badges.push_back({PT("Novo"), wxColour(0x6B, 0xE5, 0x9B)});
+        if (m.release >= recent_cut) badges.push_back({PT("Novo"), wxColour(0x6B, 0xE5, 0x9B)});
         ui::Badge st; // the year is the group heading; the month stays in the subtitle
         t->set(wxString::FromUTF8(m.short_name), PT("Lançamento ") + ui::release_text(m), ui::load_cover(m.cover, 520), badges, st);
         const std::string name = m.name;
