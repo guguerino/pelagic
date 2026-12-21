@@ -73,4 +73,10 @@ Legenda: OK = verificado aqui; ? = implementado, falta teste com hardware/uso re
 - `PELAGIC_DEMO=1`: o painel abre com uma impressora de demonstracao (sem rede nem conta).
 - `pelagic/scripts/ui-tour.sh <pasta> [modelo]`: percorre as abas, fatia o modelo e captura cada janela do Pelagic (e as 6 paginas do painel, identificadas pelo titulo).
 
-**Pendencias**: envio de impressao pela nuvem a partir do fatiador (hoje so LAN); miniaturas e timelapse pela nuvem; Anycubic (apenas avaliado); telas derivadas do Orca (legenda do Preview, painel de configuracoes) so receberam cores/traducao.
+**Contas e nuvens por marca** (aba Dispositivo > Contas; detalhes em `pelagic/PLANO-MULTIMARCA.md`)
+- Flashforge: plugin oficial (nuvem + LAN + camera). Bambu Lab: plugin de rede da Bambu, instalado so quando o usuario pede (nunca como popup).
+- Creality: `Utils/CrealityCloud` (login, lista, comandos HTTP; estado ao vivo por MQTT em `Utils/MqttLite`). Anycubic (experimental): `Utils/AnycubicCloud` (login na pagina da Anycubic, estado por HTTPS a cada 30 s, comandos). Nenhum dos dois foi validado com conta real.
+- Sessoes guardadas cifradas (AES-256-GCM) por `Utils/SessionStore` em `<dados>/<marca>.session`. Vista remota: `PelagicRemote`.
+- Tour: `ACCOUNTS=1 pelagic/scripts/ui-tour.sh` rola ate Contas e captura `remoto_creality/anycubic.png` (demo); em tour nao ha prompt de restauracao.
+
+**Pendencias**: envio de impressao pela nuvem a partir do fatiador (hoje so LAN); miniaturas e timelapse pela nuvem; validar Creality/Anycubic com conta real; telas derivadas do Orca (legenda do Preview, painel de configuracoes) so receberam cores/traducao.
