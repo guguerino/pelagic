@@ -30,6 +30,12 @@ Tudo na mesma aba **Dispositivo** (lista de máquinas + seção Contas), sem tel
   Comandos: `POST .../api/rest/iotrouter/rpc/twoway/<tbId>` com `{"method":"set","params":{"pause":1|0,"stop":1,"lightSw":0|1}}`.
 - Estado por polling (30 s), sem MQTT público. Sem câmera na nuvem (só no app) → câmera só por LAN (K-series: MJPEG).
 - Risco: endpoints podem mudar sem aviso; validado pela comunidade em K1 Max; K2/Hi a confirmar com a máquina do usuário.
+- **Atualização (código-fonte do Creality Print, AGPL-3.0, lido):** o app oficial usa MQTT em `tcp://mqtt.crealitycloud.com:1883`
+  (`.cn` na China; só porta 1883, sem TLS), usuário `<id-do-app>:11:<versão>`, senha `<userId>:<token>`, assina
+  `v1/devices/me/rpc/request/+`, registra impressoras com `addMonitorDevice` em `v1/devices/me/attributes/<id>` e recebe
+  `params.deviceIoTchanged{dn, timeseries|attributes}` (responde `{"code":0}` em `rpc/response/<id>`). Implementado em
+  `MqttLite` + `CrealityCloud` (tempo real; polling só como rede de segurança). Não há plugin separado a carregar: o Creality
+  Print é um único executável. Risco: o token trafega sem criptografia, igual ao app oficial.
 - **Decisão:** provedor próprio `CrealityCloud` (token guardado cifrado, senha nunca salva) + comandos fixos acima.
 
 ### Anycubic — média/baixa (API não oficial, em disputa)

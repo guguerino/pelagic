@@ -822,6 +822,8 @@ set(SLIC3R_GUI_SOURCES
     Utils/FlashforgePrinterAgent.cpp
     Utils/FlashforgeAccount.cpp
     Utils/CrealityCloud.cpp
+    Utils/MqttLite.cpp
+    Utils/MqttLite.hpp
     Utils/CrealityCloud.hpp
     Utils/FlashforgePrinterAgent.hpp
     Utils/flashforge/FlashNetwork.h

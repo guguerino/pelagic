@@ -11,6 +11,8 @@
 // All methods that talk to the network block; call them from a worker thread. They return "" on success, otherwise a
 // message for the user.
 
+#include "MqttLite.hpp"
+
 #include <atomic>
 #include <functional>
 #include <mutex>
@@ -48,6 +50,7 @@ public:
     std::string user() const;
     bool        has_saved_session() const;
     bool        session_expired() const { return m_expired; }
+    bool        realtime() const { return m_push_ok; } // true while the live MQTT channel is up
     std::vector<CrealityCloudDevice> devices() const;
 
     // region: "global" or "china". The account is the e-mail (or phone, China).
@@ -68,12 +71,17 @@ private:
     void        notify();
     void        start_poller();
     void        save_session() const;
+    void        realtime_connect();   // MQTT push of the cloud (same broker/protocol as the official Creality Print)
+    void        on_push(const std::string& topic, const std::string& payload);
 
     mutable std::mutex           m_mutex;
     std::string                  m_token, m_uid, m_account, m_region = "global";
     std::vector<CrealityCloudDevice> m_devices;
     std::atomic<bool>            m_logged_in{false}, m_expired{false}, m_stop{false};
     std::thread                  m_poller;
+    MqttLite                     m_mqtt;
+    std::atomic<bool>            m_push_ok{false};
+    std::atomic<int>             m_push_wait{0};
     std::function<void()>        m_on_change;
 };
 

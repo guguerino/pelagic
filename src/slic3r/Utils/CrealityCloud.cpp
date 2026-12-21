@@ -16,6 +16,7 @@
 #include <wx/utils.h>
 
 #include <chrono>
+#include <unistd.h>
 #include <cstring>
 #include <fstream>
 
@@ -237,6 +238,8 @@ std::string CrealityCloud::restore()
 void CrealityCloud::logout()
 {
     m_logged_in = false;
+    m_push_ok   = false;
+    m_mqtt.disconnect();
     {
         std::lock_guard<std::mutex> l(m_mutex);
         m_token.clear(); m_uid.clear(); m_account.clear(); m_devices.clear();
@@ -250,11 +253,16 @@ void CrealityCloud::start_poller()
 {
     if (m_poller.joinable()) return;
     m_stop   = false;
+    m_push_wait = 15; // open the live channel right away
     m_poller = std::thread([this] {
         int waited = 0;
         while (!m_stop) {
             std::this_thread::sleep_for(std::chrono::seconds(1));
-            if (++waited < 30) continue;
+            if (m_logged_in && !m_expired && !m_mqtt.connected() && ++m_push_wait >= 15) { // (re)open the live channel
+                m_push_wait = 0;
+                realtime_connect();
+            }
+            if (++waited < (m_push_ok ? 120 : 30)) continue; // with the live channel the list is only a safety net
             waited = 0;
             if (m_logged_in && !m_expired) refresh_devices();
         }
@@ -330,7 +338,88 @@ std::string CrealityCloud::refresh_devices()
         m_devices = std::move(list);
     }
     notify();
+    if (m_mqtt.connected()) { // make sure the cloud pushes every printer of the account
+        json dn = json::array();
+        { std::lock_guard<std::mutex> l(m_mutex); for (auto& d : m_devices) dn.push_back(d.name); }
+        if (!dn.empty())
+            m_mqtt.publish("v1/devices/me/attributes/" + std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count()),
+                           json{{"method", "set"}, {"params", {{"addMonitorDevice", {{"dn", dn}}}}}}.dump());
+    }
     return {};
+}
+
+void CrealityCloud::realtime_connect()
+{
+    std::string token, uid, region;
+    { std::lock_guard<std::mutex> l(m_mutex); token = m_token; uid = m_uid; region = m_region; }
+    if (token.empty() || uid.empty()) return;
+    const std::string host = region == "china" ? "mqtt.crealitycloud.cn" : "mqtt.crealitycloud.com";
+    const std::string err  = m_mqtt.connect(
+        host, 1883, "pelagic_" + std::to_string((long) getpid()), "pelagic_" + std::to_string((long) getpid()) + ":11:7.3.28", uid + ":" + token, 20,
+        [this](const std::string& t, const std::string& p) { on_push(t, p); },
+        [this] { m_push_ok = false; notify(); });
+    if (!err.empty()) {
+        m_push_ok = false;
+        BOOST_LOG_TRIVIAL(info) << "CrealityCloud: live channel unavailable (" << err << ")";
+        if (err == "bad_credentials" || err == "not_authorized") { m_expired = true; notify(); }
+        return;
+    }
+    m_mqtt.subscribe("v1/devices/me/rpc/request/+");
+    m_push_ok = true;
+    BOOST_LOG_TRIVIAL(info) << "CrealityCloud: live channel up";
+    refresh_devices(); // also registers the printers to monitor
+}
+
+void CrealityCloud::on_push(const std::string& topic, const std::string& payload)
+{
+    static const std::string prefix = "v1/devices/me/rpc/request/";
+    if (topic.rfind(prefix, 0) != 0) return;
+    m_mqtt.publish("v1/devices/me/rpc/response/" + topic.substr(prefix.size()), "{\"code\":0}");
+    json j = json::parse(payload, nullptr, false);
+    if (j.is_discarded() || !j.contains("params") || !j["params"].is_object() || !j["params"].contains("deviceIoTchanged")) return;
+    const json& ch = j["params"]["deviceIoTchanged"];
+    const std::string dn = str_of(ch, "dn");
+    if (dn.empty()) return;
+    auto value = [](json v) -> json { // ThingsBoard style: either a plain value or a list of {ts, value}
+        if (v.is_array()) { if (v.empty()) return json(); v = v.back(); }
+        if (v.is_object() && v.contains("value")) return v["value"];
+        return v;
+    };
+    auto as_num = [](const json& v, double& out) {
+        if (v.is_number()) { out = v.get<double>(); return true; }
+        if (v.is_string()) { try { out = std::stod(v.get<std::string>()); return true; } catch (...) {} }
+        return false;
+    };
+    bool changed = false;
+    {
+        std::lock_guard<std::mutex> l(m_mutex);
+        for (auto& d : m_devices) {
+            if (d.name != dn) continue;
+            auto apply = [&](const json& group) {
+                if (!group.is_object()) return;
+                for (auto it = group.begin(); it != group.end(); ++it) {
+                    const std::string k = it.key();
+                    const json v = value(it.value());
+                    double n = 0;
+                    if (k == "state" && as_num(v, n)) { d.state = (int) n; changed = true; }
+                    else if (k == "nozzleTemp" && as_num(v, n)) { d.nozzle = n; changed = true; }
+                    else if ((k == "bedTemp" || k == "bedTemp0") && as_num(v, n)) { d.bed = n; changed = true; }
+                    else if (k == "nozzleTemp2" && as_num(v, n)) { d.nozzle_target = n; changed = true; }
+                    else if (k == "bedTemp2" && as_num(v, n)) { d.bed_target = n; changed = true; }
+                    else if (k == "printProgress" && as_num(v, n)) { d.progress = (int) n; changed = true; }
+                    else if (k == "printLeftTime" && as_num(v, n)) { d.left_seconds = (int) n; changed = true; }
+                    else if (k == "printFileName" && v.is_string()) { d.file = v.get<std::string>(); changed = true; }
+                    else if ((k == "lightSw" || k == "led_state") && as_num(v, n)) { d.light = n == 1; changed = true; }
+                    else if (k == "deviceState" && as_num(v, n)) { d.online = n == 1; changed = true; }
+                    else if (k == "connect" && as_num(v, n)) { d.online = n == 1; changed = true; }
+                }
+            };
+            if (ch.contains("timeseries")) apply(ch["timeseries"]);
+            if (ch.contains("attributes")) apply(ch["attributes"]);
+            break;
+        }
+    }
+    if (changed) notify();
 }
 
 std::string CrealityCloud::command(const std::string& tb_id, const std::string& what)

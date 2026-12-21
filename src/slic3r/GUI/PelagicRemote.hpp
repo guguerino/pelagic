@@ -15,6 +15,7 @@ namespace Slic3r { namespace GUI {
 struct RemoteInfo
 {
     std::string brand, title, model, file;
+    bool        live = false; // updated by push (live channel) instead of polling
     bool        found = false, online = false, printing = false, paused = false, light = false, has_light = true;
     int         progress = 0, left_seconds = 0;
     double      nozzle = 0, nozzle_target = 0, bed = 0, bed_target = 0;

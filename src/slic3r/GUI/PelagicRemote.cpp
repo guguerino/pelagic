@@ -132,7 +132,7 @@ void PelagicRemoteView::update()
 {
     const RemoteInfo i = m_get();
     m_title->SetLabel(wxString::FromUTF8(i.title.empty() ? "Impressora" : i.title.c_str()));
-    m_sub->SetLabel(wxString::FromUTF8(i.model.c_str()) + U("  \xC2\xB7  ") + wxString::FromUTF8(i.brand.c_str()));
+    m_sub->SetLabel(wxString::FromUTF8(i.model.c_str()) + U("  \xC2\xB7  ") + wxString::FromUTF8(i.brand.c_str()) + (i.live ? U("  \xC2\xB7  ao vivo") : wxString()));
     auto* pill = static_cast<ui::Pill*>(m_pill);
     pill->Set(wxString::FromUTF8(i.state_text.c_str()), !i.online ? ui::kDanger : (i.printing ? ui::kCyan : (i.paused ? ui::kWarn : ui::kOk)));
     const bool offline = !i.found || !i.online;

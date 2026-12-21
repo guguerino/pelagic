@@ -714,6 +714,7 @@ void PelagicDeviceHub::connect_entry(int i)
             [name]() {
                 RemoteInfo r;
                 r.brand = "Creality";
+                r.live = CrealityCloud::get().realtime();
                 for (auto& d : CrealityCloud::get().devices())
                     if (d.name == name) {
                         r.found = true; r.title = d.alias.empty() ? d.name : d.alias; r.model = d.model; r.file = d.file;
