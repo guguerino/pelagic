@@ -343,7 +343,7 @@ void PelagicDeviceHub::refresh()
             e.serial = d.serial;
             e.topic  = d.topic;
             e.name   = d.name.empty() ? d.model : d.name;
-            e.name += "   ·   " + std::string("conta") + (d.status.empty() ? "" : "   ·   " + d.status);
+            e.name += "   —   conta Flashforge" + (d.status.empty() ? std::string() : "   —   " + d.status);
             cloud_serials.insert(d.serial);
             entries.push_back(e);
         }
@@ -354,7 +354,7 @@ void PelagicDeviceHub::refresh()
                     continue; // already offered through the account
                 Entry e;
                 e.id   = kv.first;
-                e.name = o->get_dev_name() + "   ·   " + o->get_dev_ip() + "   ·   rede local (precisa do código)";
+                e.name = o->get_dev_name() + "   —   " + o->get_dev_ip() + "   —   rede local";
                 entries.push_back(e);
             }
         }
@@ -380,7 +380,7 @@ void PelagicDeviceHub::refresh()
         }
         m_found_hint->SetLabel(entries.empty() ? (in ? PT("Nenhuma impressora na conta nem na rede. Vincule uma na aba Conta do painel.")
                                                       : PT("Entre na conta Flashforge para controlar suas impressoras de qualquer lugar, ou ligue uma na rede local."))
-                                               : PT("Escolha a impressora e clique em Conectar."));
+                                               : PT("Impressoras da conta conectam direto. Na rede local, o Pelagic pede o código de acesso."));
     }
     Layout();
 }
