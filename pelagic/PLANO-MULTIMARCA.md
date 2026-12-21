@@ -45,6 +45,11 @@ Tudo na mesma aba **Dispositivo** (lista de máquinas + seção Contas), sem tel
   extrair/redistribuir esse certificado**; usaremos só HTTP (polling ~30–60 s). Documentação da comunidade diz que a Anycubic tenta bloquear o MQTT.
 - Login simultâneo: entrar no Pelagic pode derrubar o Slicer Next/app (aviso ao usuário).
 - LAN: Kobra 3/S1 têm MQTT local TLS sem conta (fase posterior).
+- **Atualização:** o Anycubic Slicer Next (instalado) traz a nuvem em bibliotecas fechadas (`libcloud_sdk_cpp`, `libcloud_mqtt`), com API C++
+  instável e o certificado de cliente MQTT embutido; o repositório público do Slicer Next não contém esse código. Por isso **não** carregamos essas
+  bibliotecas nem extraímos o certificado. Implementado `AnycubicCloud` (experimental): login na própria página da Anycubic (o Pelagic só lê o
+  token da sessão), lista e estado por HTTPS a cada 30 s, pausar/continuar/cancelar quando a nuvem informa o trabalho em andamento.
+  Campos de progresso, arquivo e temperaturas não são documentados: aparecem só se vierem na resposta.
 - **Decisão:** provedor próprio `AnycubicCloud` por HTTP.
 
 ### Remoto para quem só tem LAN
