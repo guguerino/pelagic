@@ -865,6 +865,9 @@ void PelagicDeviceHub::connect_entry(int i)
         }
         if (auto* c = wxGetApp().app_config)
             c->set("pelagic_last_flashforge_dev", e.id); // reconnect to it next time
+        // Leave the machine list (it stays up after "← Máquinas"), so the control view shows once connected.
+        m_forced_list = false;
+        m_brand_open.clear();
         m_found_hint->SetLabel(PT("Conectando pela conta Flashforge…"));
         FlashforgePrinterAgent::CloudTarget t{e.id, e.serial, e.topic, e.name};
         ag->post_task([ag, t] { ag->connect_cloud(t); });
