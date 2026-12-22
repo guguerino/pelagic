@@ -1053,6 +1053,11 @@ void PelagicDeviceHub::refresh()
             MachineObject* o = kv.second;
             if (!o || cloud_serials.count(kv.first))
                 continue; // already offered through the account
+            // Orca registers a machine on its own from the host written in a vendor preset (for example
+            // the example address in the Creality Hi profile), with a placeholder code and the address as
+            // its name. It was never added by the user and nothing answers there, so it is not a machine.
+            if (o->get_dev_name() == o->get_dev_ip() && o->get_access_code() == "88888888")
+                continue;
             Entry e;
             e.id     = kv.first;
             e.serial = kv.first;
