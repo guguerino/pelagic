@@ -686,7 +686,7 @@ public:
                  PT("~A senha vai só para a Creality. O Pelagic não a guarda: guarda apenas uma permissão de acesso, protegida neste computador.")},
                 PT("Entrar"))
     {
-        m_social = new pelagic_ui::Button(this, PT("Entrar com Google, Apple ou Facebook"), pelagic_ui::Button::Secondary);
+        m_social = new pelagic_ui::Button(this, PT("Entrar com Google, Apple, Facebook ou X"), pelagic_ui::Button::Secondary);
         m_social->SetMinSize(wxSize(-1, FromDIP(40)));
         m_body->Add(m_social, 0, wxEXPAND | wxBOTTOM, 10);
         auto* orl = new wxStaticText(this, wxID_ANY, PT("ou use e-mail e senha"));

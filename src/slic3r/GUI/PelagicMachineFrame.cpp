@@ -153,8 +153,8 @@ FlashforgeStatus demo_status()
 {
     FlashforgeStatus s;
     s.valid = true; s.name = "Creator 5"; s.model_pid_hex = "0x0028"; s.firmware = "2.0.0-1.3.1"; s.ip = "192.168.15.35";
-    s.status = "printing"; s.file_name = "Chaveiro Pelagic 5cm - 24 un.3mf"; s.progress = 0.45; s.print_seconds = 3464; s.estimated_seconds = 6288;
-    s.layer = 41; s.target_layer = 246; s.fill_percent = 15; s.speed_now = 120; s.speed_percent = 100;
+    s.status = "printing"; s.file_name = "Chaveiro Pelagic 5cm - 24 un.3mf"; s.progress = 0.55; s.print_seconds = 3464; s.estimated_seconds = 6288;
+    s.layer = 135; s.target_layer = 246; s.fill_percent = 15; s.speed_now = 120; s.speed_percent = 100;
     s.nozzle = 209; s.nozzle_target = 210; s.bed = 60; s.bed_target = 60; s.chamber = -75; s.chamber_target = 0;
     s.light_on = true; s.disk_free_gb = 9.8; s.total_print_minutes = 12480; s.tvoc = 0.02;
     s.has_station = true; s.station_slots = 4; s.station_current = 1;
