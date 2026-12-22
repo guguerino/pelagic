@@ -42,3 +42,10 @@ else
 fi
 codesign --verify --deep "$DST" >/dev/null 2>&1 && echo "assinatura ok" || echo "AVISO: assinatura nao verificada"
 echo "OK: instalado em $DST (canal $CHANNEL)"
+
+# Os .app da pasta de build (e os validadores de perfil) entram no Launch Services e aparecem
+# como "Orca Slicer" no "Abrir com". Tira todos do registro; so os de /Applications devem ficar.
+LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+find "$ROOT/build" -name "*.app" -maxdepth 5 -prune 2>/dev/null | while read -r a; do "$LSREG" -u "$a" >/dev/null 2>&1; done
+echo "Launch Services: apps da pasta de build removidos do 'Abrir com'"
