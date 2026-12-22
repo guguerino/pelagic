@@ -1,0 +1,599 @@
+{
+"print_extruder_variant": {
+"category": "Impressora",
+"what": "Um nome interno que indica qual variante de extrusora (o mecanismo que empurra o filamento) o perfil de processo foi pensado para usar. O padrão é \"Direct Drive Standard\", ou seja, extrusora direta de tipo comum.",
+"how": "O Pelagic usa esse texto para casar o perfil de impressão com a variante de extrusora do perfil da impressora. Normalmente é preenchido sozinho pelo perfil e não aparece como um ajuste que você precise girar.",
+"recommended": "Deixe como está. Só mude se estiver criando um perfil próprio para uma impressora com mais de uma variante de extrusora, e use o mesmo nome que consta no perfil da impressora.",
+"tip": "Se um perfil de impressão não aparece para a sua impressora, conferir se esse nome é igual ao da variante da impressora pode explicar o motivo.",
+"warn": "Um nome diferente do perfil da impressora pode fazer o fatiador ignorar valores específicos daquela extrusora.",
+"caption": "Etiqueta que liga o perfil à extrusora",
+"illus": { "type": "card", "title": "Variante de extrusora", "items": ["Direct Drive Standard (padrão)", "Campo de texto interno", "Liga o perfil de impressão ao da impressora", "Normalmente não precisa mexer"] }
+},
+"printable_area": {
+"category": "Impressora",
+"what": "O retângulo da mesa onde a impressora consegue imprimir, definido por quatro pontos (cantos) em milímetros. O padrão é uma mesa quadrada de 200 x 200 mm com origem no canto frontal esquerdo.",
+"how": "O fatiador desenha a mesa virtual com esses cantos e não deixa você posicionar peças fora dela. Os valores vêm do perfil da impressora e devem corresponder à área real que o bico alcança.",
+"more_title": "Área maior",
+"more": "Cabem peças maiores na tela, mas se for maior que a real, a impressora pode bater no limite do eixo.",
+"less_title": "Área menor",
+"less": "Cria uma margem de segurança, porém limita o tamanho das peças que o fatiador aceita.",
+"values": [
+{ "label": "Mesa pequena", "value": "180 x 180 mm", "note": "impressoras compactas" },
+{ "label": "Padrão do campo", "value": "200 x 200 mm", "note": "valor inicial" },
+{ "label": "Mesa comum", "value": "220 x 220 mm", "note": "muito usada em modelos populares" },
+{ "label": "Mesa grande", "value": "300 x 300 mm", "note": "depende do modelo" }
+],
+"recommended": "Use as dimensões do perfil da sua impressora. Só edite se medir a área útil real e souber o motivo.",
+"tip": "Para ter uma margem de segurança nas bordas, reduza 2 a 5 mm de cada lado em vez de usar a área total.",
+"warn": "Valores maiores que o curso real da impressora podem fazer o carro bater no fim do eixo.",
+"caption": "Mesa de 200 x 200 mm com origem no canto",
+"illus": { "type": "bed", "w": 200, "h": 200, "label": "Área de impressão 200 x 200 mm" }
+},
+"printer_extruder_id": {
+"category": "Impressora",
+"what": "O número de identificação (1, 2, 3...) da extrusora a que um conjunto de ajustes se refere. O padrão é 1, a primeira (e na maioria das impressoras, única) extrusora.",
+"how": "Em impressoras com mais de uma extrusora, o fatiador usa esse número para saber a qual delas cada perfil de ajustes pertence. Em impressoras com uma só extrusora ele fica sempre em 1.",
+"recommended": "Deixe em 1 em impressoras comuns. É um campo interno do perfil, que normalmente não se edita.",
+"tip": "Você só precisa pensar nele ao configurar uma máquina com múltiplas extrusoras ou cabeçotes.",
+"caption": "Numeração das extrusoras",
+"illus": { "type": "card", "title": "Número da extrusora", "items": ["1 = primeira extrusora (padrão)", "2, 3... em máquinas com várias", "Campo interno do perfil", "Impressoras comuns: sempre 1"] }
+},
+"printer_extruder_variant": {
+"category": "Impressora",
+"what": "Um nome interno que descreve o tipo de extrusora da impressora, como \"Direct Drive Standard\" (extrusora direta de vazão padrão). Serve para o fatiador identificar a variante certa do hardware.",
+"how": "Perfis de impressão e de filamento podem ter valores diferentes para cada variante de extrusora. O fatiador compara esse nome com o do perfil de impressão para escolher os valores corretos.",
+"recommended": "Não altere. O perfil da impressora já traz o nome correto. Só edite se estiver criando um perfil para uma máquina com variantes diferentes de extrusora.",
+"tip": "Se mexer no nome, mude também o campo equivalente do perfil de impressão para que continuem iguais.",
+"warn": "Nomes divergentes entre perfis podem fazer ajustes específicos da extrusora não serem aplicados.",
+"caption": "Etiqueta da variante da extrusora",
+"illus": { "type": "card", "title": "Variante da extrusora", "items": ["Padrão: Direct Drive Standard", "Texto interno, não é um número", "Deve coincidir com o perfil de impressão", "Normalmente não precisa mexer"] }
+},
+"printer_model": {
+"category": "Impressora",
+"what": "O nome ou modelo da impressora, como o fatiador o identifica. Por padrão fica vazio em perfis genéricos e é preenchido nos perfis de fábrica.",
+"how": "É usado para agrupar perfis (de impressora, filamento e impressão) que combinam entre si e para mostrar o modelo certo nas listas. Não altera a qualidade da impressão.",
+"recommended": "Deixe o valor do perfil. Se criar um perfil próprio, pode escrever o modelo da sua máquina (por exemplo, o nome comercial) só para organização.",
+"tip": "Um nome claro ajuda a achar o perfil na lista quando você tem várias impressoras.",
+"caption": "Identificação do modelo",
+"illus": { "type": "card", "title": "Tipo de impressora", "items": ["Texto livre: nome do modelo", "Organiza e liga perfis compatíveis", "Não muda a forma de imprimir", "Padrão: vazio em perfis genéricos"] }
+},
+"relative_correction": {
+"category": "Impressora",
+"what": "Um fator de correção interno, um número por extrusora, com padrão 1 (sem correção). Este campo não tem rótulo nem descrição no fatiador, então é tratado como um dado técnico do perfil.",
+"how": "Pelo nome e pelo padrão, é um multiplicador relativo: 1 deixa tudo como está, valores acima ou abaixo de 1 ajustam algo proporcionalmente. O mínimo permitido é 0. O efeito exato depende do uso interno do fatiador.",
+"recommended": "Mantenha em 1. Só altere se uma documentação do seu perfil ou da sua impressora mandar fazer isso.",
+"warn": "Sem saber a que se aplica, alterar pode causar medidas ou fluxos incorretos. Em caso de dúvida, deixe o padrão.",
+"caption": "1 = sem correção",
+"illus": { "type": "scale", "min": 0, "max": 2, "unit": "x", "grad": "none", "left": "reduz", "right": "aumenta", "markers": [{ "v": 1, "t": "padrão (sem correção)", "rec": true }, { "v": 0.9, "t": "-10%" }, { "v": 1.1, "t": "+10%" }] }
+},
+"retract_after_wipe": {
+"category": "Retração",
+"what": "Depois que o bico faz a limpeza (o movimento de arrastar sobre a última linha para tirar plástico), esta opção define quanto de filamento ainda é puxado para dentro, como porcentagem do comprimento total de retração.",
+"how": "É uma retração rápida logo após a limpeza. O fatiador limita esse valor a 100% menos o que já foi retraído antes da limpeza. Por padrão é 0%, pois a retração toda costuma ocorrer antes.",
+"more_title": "Mais %",
+"more": "Mais filamento é puxado depois da limpeza, o que pode ajudar a evitar o pingo no deslocamento, mas reduz o que sobra para o 'antes'.",
+"less_title": "0%",
+"less": "Nada é recolhido depois da limpeza; toda a retração acontece antes ou durante.",
+"values": [
+{ "label": "Padrão", "value": "0 %", "note": "retração toda antes da limpeza" },
+{ "label": "Dividido", "value": "50 %", "note": "metade antes e metade depois" }
+],
+"recommended": "Deixe em 0% e ajuste junto com 'Retração antes da limpeza'. A soma dos dois não pode passar de 100%.",
+"tip": "Se houver fiozinhos de plástico ao fim das limpezas, teste mover parte da retração para depois da limpeza.",
+"warn": "Só tem efeito com a opção de limpar ao retrair ligada.",
+"caption": "Parte da retração feita depois da limpeza",
+"illus": { "type": "scale", "min": 0, "max": 100, "unit": "%", "grad": "none", "left": "nada depois", "right": "tudo depois", "markers": [{ "v": 0, "t": "padrão", "rec": true }, { "v": 50, "t": "metade" }] }
+},
+"retract_before_wipe": {
+"category": "Retração",
+"what": "Quanto do filamento é puxado de volta rapidamente antes da limpeza do bico, como porcentagem do comprimento total da retração. O padrão é 100%: toda a retração acontece antes de limpar.",
+"how": "Antes do bico arrastar sobre a última linha para limpar, o fatiador recolhe esse percentual do filamento, reduzindo a pressão no bico. O que sobrar da retração é feito durante ou depois.",
+"more_title": "100%",
+"more": "Retração completa antes de limpar; é o jeito mais simples e funciona bem na maioria dos casos.",
+"less_title": "Menos que 100%",
+"less": "Parte da retração fica para durante ou depois da limpeza, útil quando o bico ainda pinga ao limpar.",
+"values": [
+{ "label": "Padrão", "value": "100 %", "note": "retração toda antes" },
+{ "label": "Dividido", "value": "50 %", "note": "o resto depois da limpeza" }
+],
+"recommended": "Deixe em 100%. Se tiver pingos durante a limpeza, teste valores menores combinando com a retração depois da limpeza.",
+"warn": "Só faz efeito com a limpeza ao retrair ligada.",
+"caption": "Parte da retração feita antes da limpeza",
+"illus": { "type": "scale", "min": 0, "max": 100, "unit": "%", "grad": "none", "left": "pouco antes", "right": "tudo antes", "markers": [{ "v": 100, "t": "padrão", "rec": true }, { "v": 50, "t": "metade" }] }
+},
+"retract_lift_above": {
+"category": "Retração",
+"what": "A altura mínima, em mm, a partir da qual o salto do eixo Z (levantar o bico ao retrair) passa a valer. Abaixo dessa altura o bico não levanta. O padrão é 0 mm, ou seja, vale desde a primeira camada.",
+"how": "O salto só ocorre quando a altura Z está acima deste limite e abaixo do limite superior, se houver um. Isso permite, por exemplo, não levantar o bico nas primeiras camadas para não arrastar a peça da mesa.",
+"more_title": "Valor maior",
+"more": "O salto só começa mais alto na peça, poupando as camadas iniciais.",
+"less_title": "0 mm",
+"less": "O salto vale desde o começo da impressão.",
+"values": [
+{ "label": "Padrão", "value": "0 mm", "note": "salto em toda a altura" },
+{ "label": "Pular a base", "value": "0,6 mm", "note": "sem salto nas primeiras camadas" },
+{ "label": "Evitar primeira camada", "value": "0,2 mm", "note": "a partir da 2ª camada" }
+],
+"recommended": "Deixe em 0 mm. Só aumente se o salto nas primeiras camadas atrapalhar a aderência.",
+"tip": "Funciona junto com o limite superior, que define até que altura o salto vale.",
+"caption": "Altura Z a partir da qual há salto",
+"illus": { "type": "scale", "min": 0, "max": 5, "unit": "mm", "grad": "none", "left": "mesa", "right": "mais alto", "markers": [{ "v": 0, "t": "padrão", "rec": true }, { "v": 0.6, "t": "pula a base" }] }
+},
+"retract_lift_below": {
+"category": "Retração",
+"what": "A altura máxima, em mm, até a qual o salto do eixo Z (levantar o bico ao retrair) vale. Acima dessa altura o bico deixa de levantar. O padrão é 0, que significa sem limite superior.",
+"how": "Se o valor for positivo, o salto só ocorre quando a altura Z está entre o limite inferior e este valor. Com 0, o salto vale em qualquer altura acima do limite inferior.",
+"more_title": "Valor maior",
+"more": "O salto vale em uma faixa mais alta da peça.",
+"less_title": "0",
+"less": "Sem limite: o salto vale até o fim da impressão.",
+"values": [
+{ "label": "Sem limite", "value": "0 mm", "note": "padrão" },
+{ "label": "Só na base", "value": "5 mm", "note": "salto apenas nos primeiros 5 mm" }
+],
+"recommended": "Deixe em 0 (sem limite). Use só se quiser saltar apenas em uma faixa de altura específica.",
+"tip": "Combine com o limite inferior para definir uma faixa, por exemplo, salto apenas entre 0,6 e 20 mm.",
+"caption": "Altura Z até a qual há salto",
+"illus": { "type": "scale", "min": 0, "max": 50, "unit": "mm", "grad": "none", "left": "mesa", "right": "mais alto", "markers": [{ "v": 0, "t": "sem limite", "rec": true }, { "v": 20, "t": "ex.: até 20 mm" }] }
+},
+"retract_lift_enforce": {
+"category": "Retração",
+"what": "Escolhe em quais tipos de superfície o salto do eixo Z (levantar o bico ao retrair) é realmente aplicado: em todas, só no topo, só na base ou em topo e base. O padrão é Todas as superfícies.",
+"how": "Esse filtro soma-se aos limites de altura inferior e superior. Por exemplo, em 'Só topo' o bico só levanta ao se deslocar sobre superfícies voltadas para cima, evitando saltos desnecessários no resto.",
+"values": [
+{ "label": "Todas as superfícies", "value": "Todas", "note": "padrão, salta em qualquer lugar" },
+{ "label": "Só topo", "value": "Só no topo", "note": "salta sobre superfícies voltadas para cima" },
+{ "label": "Só base", "value": "Só na base", "note": "salta sobre superfícies voltadas para baixo" },
+{ "label": "Topo e base", "value": "Topo e base", "note": "ambos, sem paredes laterais" }
+],
+"recommended": "Deixe em Todas as superfícies. Restringir só vale a pena se quiser reduzir o tempo gasto com saltos.",
+"tip": "Menos saltos deixam a impressão um pouco mais rápida, mas aumentam o risco de o bico esbarrar na peça.",
+"warn": "Restringir demais pode fazer o bico arrastar em áreas sem salto.",
+"caption": "Onde o salto de Z é aplicado",
+"illus": { "type": "card", "title": "Em quais superfícies saltar", "items": ["Todas as superfícies (padrão)", "Só no topo", "Só na base", "Topo e base"] }
+},
+"retract_restart_extra": {
+"category": "Retração",
+"what": "Uma quantidade extra de filamento, em mm, empurrada ao retomar a extrusão depois de uma retração, além do que foi puxado de volta. O padrão é 0 mm.",
+"how": "Depois do deslocamento, o extrusor devolve o filamento recuado e acrescenta esse extra. É raramente necessário: serve para compensar quando a linha logo após o deslocamento sai fraca ou falhada.",
+"more_title": "Mais extra",
+"more": "Compensa falhas no começo da linha, mas muito extra deixa um pequeno caroço de plástico.",
+"less_title": "0 mm",
+"less": "Devolve exatamente o que foi retraído.",
+"values": [
+{ "label": "Padrão", "value": "0 mm", "note": "quase sempre suficiente" },
+{ "label": "Compensação leve", "value": "0,1 a 0,2 mm", "note": "se o começo da linha falha" }
+],
+"recommended": "Deixe em 0 mm. Só aumente em pequenos passos se notar falhas logo após cada retração.",
+"warn": "Valores altos causam excesso de plástico (bolinhas) no início das linhas.",
+"caption": "Extra empurrado ao retomar",
+"illus": { "type": "retraction", "dist": 0.8 }
+},
+"retract_when_changing_layer": {
+"category": "Retração",
+"what": "Força uma retração (puxar o filamento um pouco para trás) toda vez que a impressora muda de camada. Por padrão fica desligada.",
+"how": "Na troca de camada o bico sobe e se desloca até o ponto inicial da próxima. Com a opção ligada, o filamento é recolhido nesse momento para evitar pingos ou fios na costura da peça.",
+"more_title": "Ligado",
+"more": "Menos fiozinhos e pingos na troca de camada, em troca de um pouco mais de retrações (e desgaste do filamento).",
+"less_title": "Desligado",
+"less": "Sem retração extra na troca de camada; mais rápido, mas pode deixar marcas na costura em alguns materiais.",
+"recommended": "Deixe desligado e ligue se perceber pingos ou fios na costura da peça, principalmente com PETG.",
+"tip": "Costuma ajudar em materiais que escorrem muito, como PETG.",
+"caption": "Retrair na subida de camada",
+"illus": { "type": "compare", "a": { "title": "Desligado", "illus": { "type": "retraction", "dist": 0 } }, "b": { "title": "Ligado", "illus": { "type": "retraction", "dist": 0.8 } } }
+},
+"retraction_length": {
+"category": "Retração",
+"what": "Quanto filamento o extrusor puxa de volta antes de um deslocamento longo, para o bico não pingar plástico no caminho. Com 0 a retração fica desligada. O padrão é 0,8 mm.",
+"how": "Antes de o bico viajar sem imprimir, o filamento recua essa distância, aliviando a pressão no bico. Ao chegar, ele volta e a extrusão recomeça. Extrusora direta costuma precisar de menos que extrusora com tubo (Bowden).",
+"more_title": "Maior",
+"more": "Menos fiozinhos e pingos, mas risco de entupimento e desgaste do filamento se for exagerado.",
+"less_title": "Menor",
+"less": "Menos desgaste do filamento, porém mais fios entre as partes da peça.",
+"values": [
+{ "label": "Extrusora direta", "value": "0,5 a 1,0 mm", "note": "PLA, PETG comuns" },
+{ "label": "Padrão", "value": "0,8 mm", "note": "ponto de partida" },
+{ "label": "Extrusora com tubo (Bowden)", "value": "3 a 6 mm", "note": "depende do comprimento do tubo" },
+{ "label": "TPU (flexível)", "value": "0 a 1 mm", "note": "retração mínima" }
+],
+"recommended": "0,8 mm para extrusora direta. Para tubo Bowden, comece em 4 mm. Ajuste de 0,2 em 0,2 mm olhando os fiozinhos.",
+"tip": "Faça uma torre de teste de retração para achar o valor ideal do seu filamento.",
+"warn": "Valores altos demais podem entupir o bico, principalmente em extrusora direta.",
+"caption": "Distância de recuo do filamento",
+"illus": { "type": "retraction", "dist": 0.8 }
+},
+"retraction_minimum_travel": {
+"category": "Retração",
+"what": "A distância mínima de deslocamento, em mm, a partir da qual a retração é acionada. Deslocamentos menores que isso não retraem. O padrão é 2 mm.",
+"how": "Em trajetos muito curtos o plástico quase não tem tempo de pingar, então retrair só gasta tempo e desgasta o filamento. Essa distância define o limite entre 'curto demais' e 'longo o bastante'.",
+"more_title": "Maior",
+"more": "Menos retrações, impressão mais rápida e menos desgaste, com mais risco de fiozinhos em trajetos médios.",
+"less_title": "Menor",
+"less": "Retrai quase sempre, deixando a peça mais limpa e a impressão mais lenta.",
+"values": [
+{ "label": "Mais limpo", "value": "1 mm", "note": "retrai em quase todo deslocamento" },
+{ "label": "Padrão", "value": "2 mm", "note": "equilíbrio" },
+{ "label": "Mais rápido", "value": "5 mm", "note": "menos retrações" }
+],
+"recommended": "Deixe em 2 mm. Aumente até 3 a 5 mm se houver retrações demais; diminua se aparecerem fios curtos.",
+"tip": "Em materiais flexíveis, menos retrações ajudam a evitar travamentos.",
+"caption": "Deslocamento mínimo para retrair",
+"illus": { "type": "scale", "min": 0, "max": 10, "unit": "mm", "grad": "none", "left": "retrai sempre", "right": "retrai pouco", "markers": [{ "v": 1, "t": "mais limpo" }, { "v": 2, "t": "padrão", "rec": true }, { "v": 5, "t": "mais rápido" }] }
+},
+"retraction_speed": {
+"category": "Retração",
+"what": "A velocidade com que o filamento é puxado de volta durante a retração. O padrão é 30 mm/s.",
+"how": "Puxar rápido corta o fio de plástico antes de ele pingar, mas rápido demais pode fazer o motor perder passos ou a engrenagem 'moer' o filamento. Lento demais deixa o bico pingar durante o recuo.",
+"more_title": "Mais rápido",
+"more": "Retração mais seca e com menos fios, com risco de moer o filamento ou perder passos.",
+"less_title": "Mais lento",
+"less": "Mais suave com o filamento, porém com maior chance de pingos.",
+"values": [
+{ "label": "Suave", "value": "20 mm/s", "note": "filamentos flexíveis" },
+{ "label": "Padrão", "value": "30 mm/s", "note": "PLA e PETG" },
+{ "label": "Rápido", "value": "40 a 60 mm/s", "note": "extrusora direta potente" }
+],
+"recommended": "30 mm/s para começar. Suba aos poucos se ainda houver fios e o filamento não estiver sendo moído.",
+"tip": "Se ouvir o extrusor 'estalando' na retração, reduza a velocidade.",
+"warn": "Velocidade alta demais pode moer o filamento e causar falhas.",
+"caption": "Velocidade do recuo do filamento",
+"illus": { "type": "scale", "min": 0, "max": 80, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{ "v": 20, "t": "suave" }, { "v": 30, "t": "padrão", "rec": true }, { "v": 50, "t": "rápido" }] }
+},
+"support_cooling_filter": {
+"category": "Impressora",
+"what": "Uma opção sem rótulo nem descrição no arquivo. Pelo nome, indica se a impressora tem um filtro de resfriamento (por exemplo, filtragem do ar da câmara). O padrão é desligado.",
+"how": "Provavelmente só informa ao fatiador que a máquina possui esse acessório, para ele liberar ajustes relacionados. Não muda sozinha a forma como a peça é impressa.",
+"more_title": "Ligado",
+"more": "O fatiador considera que a impressora tem o filtro.",
+"less_title": "Desligado",
+"less": "O fatiador trata a impressora como sem esse acessório.",
+"recommended": "Deixe como no perfil da impressora. Só ligue se souber que a sua máquina tem esse recurso.",
+"warn": "Descrição inferida pelo nome: confirme na documentação da sua impressora antes de mexer.",
+"caption": "Acessório de filtragem",
+"illus": { "type": "compare", "a": { "title": "Desligado", "illus": { "type": "icon", "kind": "ok", "caption": "Sem filtro" } }, "b": { "title": "Ligado", "illus": { "type": "fan", "value": 50, "note": "Com filtro" } } }
+},
+"support_fast_purge_mode": {
+"category": "Impressora",
+"what": "Informa ao fatiador que a impressora aceita o modo de purga rápida, que usa uma temperatura e um multiplicador de fluxo otimizados para limpar o bico mais depressa. O padrão é desligado.",
+"how": "Ao trocar de filamento ou cor, parte do plástico antigo precisa sair do bico. Em máquinas compatíveis, esse modo faz essa limpeza com mais rapidez, em vez do procedimento padrão.",
+"more_title": "Ligado",
+"more": "Libera o modo de purga rápida, que gasta menos tempo na limpeza.",
+"less_title": "Desligado",
+"less": "Usa o procedimento de purga normal.",
+"recommended": "Deixe como no perfil. Só ligue se a documentação da sua impressora indicar suporte ao modo de purga rápida.",
+"warn": "Ligar em máquina sem suporte pode gerar comandos que o firmware não entende.",
+"caption": "Purga rápida na troca de filamento",
+"illus": { "type": "compare", "a": { "title": "Desligado", "illus": { "type": "icon", "kind": "time", "caption": "Purga normal" } }, "b": { "title": "Ligado", "illus": { "type": "icon", "kind": "speed", "caption": "Purga rápida" } } }
+},
+"support_parallel_printheads": {
+"category": "Impressora",
+"what": "Habilita os ajustes de impressoras que conseguem usar vários cabeçotes de impressão ao mesmo tempo, imprimindo mais de uma peça (ou parte) em paralelo. O padrão é desligado.",
+"how": "Ligar faz o fatiador mostrar e considerar as configurações específicas desse tipo de máquina. Em impressoras comuns, de um só cabeçote, não faz sentido ligar.",
+"more_title": "Ligado",
+"more": "Exibe as opções para máquinas com cabeçotes em paralelo.",
+"less_title": "Desligado",
+"less": "Impressora tratada como de um só cabeçote (comportamento normal).",
+"recommended": "Deixe desligado, a menos que sua impressora realmente tenha cabeçotes que trabalham ao mesmo tempo.",
+"warn": "Ligar em máquina comum pode atrapalhar o posicionamento e o G-code gerado.",
+"caption": "Cabeçotes em paralelo",
+"illus": { "type": "compare", "a": { "title": "Desligado", "illus": { "type": "nozzle", "d": 0.4, "note": "1 cabeçote" } }, "b": { "title": "Ligado", "illus": { "type": "card", "title": "Cabeçotes em paralelo", "items": ["Vários cabeçotes ao mesmo tempo", "Só para máquinas especiais"] } } }
+},
+"travel_slope": {
+"category": "Retração",
+"what": "O ângulo da subida do bico no salto de Z do tipo Rampa ou Espiral, em graus. Com 90° o salto vira um levantamento reto (normal). O padrão é 3°.",
+"how": "Em vez de subir reto, o bico sobe em diagonal ao se deslocar, num ângulo suave. Ângulo pequeno faz uma subida longa e delicada; ângulo grande, uma subida curta e mais vertical.",
+"more_title": "Ângulo maior",
+"more": "Subida mais íngreme e curta, mais perto do salto reto, com mais chance de marcas.",
+"less_title": "Ângulo menor",
+"less": "Subida mais suave e longa, que reduz fios e marcas, mas exige trajeto livre mais comprido.",
+"values": [
+{ "label": "Muito suave", "value": "1 a 3°", "note": "padrão é 3°" },
+{ "label": "Moderado", "value": "10 a 20°", "note": "trajetos curtos" },
+{ "label": "Reto (normal)", "value": "90°", "note": "equivale ao salto normal" }
+],
+"recommended": "Mantenha 3° com salto em Rampa. Aumente se os trajetos forem curtos demais para a rampa.",
+"tip": "Só vale para os tipos de salto Rampa e Espiral.",
+"caption": "Ângulo da subida do bico",
+"illus": { "type": "scale", "min": 0, "max": 90, "unit": "°", "grad": "none", "left": "subida suave", "right": "subida reta", "markers": [{ "v": 3, "t": "padrão", "rec": true }, { "v": 15, "t": "moderado" }, { "v": 90, "t": "salto normal" }] }
+},
+"volumetric_speed_coefficients": {
+"category": "Filamento",
+"what": "Uma lista de números (coeficientes de um polinômio) que descreve como a vazão máxima do filamento varia, usada internamente por calibrações. Sem rótulo nem descrição no arquivo. O padrão é vazio.",
+"how": "Pelo nome, são constantes de uma fórmula que relaciona a velocidade volumétrica máxima (quantos mm³ de plástico por segundo o bico dá conta) a outra grandeza. Em geral são preenchidos por calibração automática, não à mão.",
+"recommended": "Deixe vazio. Só preencha se uma calibração ou perfil pronto fornecer esses números.",
+"warn": "Valores digitados sem saber o formato podem limitar a velocidade de forma inesperada.",
+"caption": "Dado técnico de calibração",
+"illus": { "type": "card", "title": "Coeficientes de vazão", "items": ["Lista de números de uma fórmula", "Vem de calibração", "Padrão: vazio", "Não costuma ser editado à mão"] }
+},
+"wipe": {
+"category": "Retração",
+"what": "Ao retrair, o bico se move um pouco ao longo do último trecho impresso, como quem limpa a ponta, para tirar plástico que vazou. Isso reduz bolinhas ao voltar a imprimir depois do deslocamento. O padrão é desligado.",
+"how": "Enquanto o filamento é puxado para trás, o bico continua andando sobre a linha que acabou de fazer, arrastando o excesso para o próprio caminho da peça, em vez de deixá-lo cair em outro lugar.",
+"more_title": "Ligado",
+"more": "Menos bolinhas e fios no início de cada trecho, com um pequeno custo em tempo.",
+"less_title": "Desligado",
+"less": "Mais rápido e simples, mas com mais chance de pontos de excesso depois de deslocamentos.",
+"recommended": "Ligue se aparecerem bolinhas ou 'espinhas' ao retomar a impressão após deslocamentos, especialmente com PETG. Para PLA seco, o padrão costuma bastar.",
+"tip": "Use junto com a distância de limpeza para controlar quanto o bico anda sobre a linha.",
+"caption": "Bico limpa na última linha",
+"illus": { "type": "gcode", "lines": ["G1 X50 Y20 E1.2 F1800", "G1 X52 Y20 E-0.8 F1800 ; retrai limpando", "G0 X120 Y80 F9000 ; desloca"], "hl": 1 }
+},
+"wipe_distance": {
+"category": "Retração",
+"what": "Quanto o bico anda sobre o último caminho impresso, em mm, ao limpar durante a retração. O padrão é 1 mm.",
+"how": "Um percurso de limpeza mais longo precisa de mais tempo e movimento. Dependendo da duração dessa limpeza e da velocidade e do tamanho da retração, pode sobrar filamento a recuar; o fatiador usa a opção de retração antes da limpeza para decidir se faz isso antes ou depois.",
+"more_title": "Maior",
+"more": "Limpa mais e deixa menos plástico no bico, mas a limpeza demora um pouco mais.",
+"less_title": "Menor",
+"less": "Mais rápido, com limpeza mais curta e menos efeito.",
+"values": [
+{ "label": "Curto", "value": "0,5 mm", "note": "limpeza leve" },
+{ "label": "Padrão", "value": "1 mm", "note": "equilíbrio" },
+{ "label": "Mais longo", "value": "2 a 3 mm", "note": "bico que vaza bastante" }
+],
+"recommended": "1 mm. Aumente um pouco se o bico ainda deixar caroços ao sair de um deslocamento.",
+"warn": "Só tem efeito com 'Limpar ao retrair' ligado.",
+"caption": "Percurso da limpeza",
+"illus": { "type": "scale", "min": 0, "max": 5, "unit": "mm", "grad": "none", "left": "limpa menos", "right": "limpa mais", "markers": [{ "v": 0.5, "t": "curto" }, { "v": 1, "t": "padrão", "rec": true }, { "v": 3, "t": "longo" }] }
+},
+"z_hop": {
+"category": "Retração",
+"what": "Sempre que há uma retração, o bico sobe um pouco para ficar mais alto que a peça durante o deslocamento. É esse levantamento, em mm. O padrão é 0,4 mm.",
+"how": "O bico se levanta, se desloca e desce de novo. Isso evita que ele esbarre ou arraste em partes já impressas. Subir em espiral também pode reduzir fiozinhos. Com 0, não há salto.",
+"more_title": "Mais alto",
+"more": "Mais folga para não bater na peça, mas mais tempo e mais chance de fiozinhos no trajeto.",
+"less_title": "Mais baixo",
+"less": "Impressão mais rápida, com risco de o bico raspar em partes salientes.",
+"values": [
+{ "label": "Desligado", "value": "0 mm", "note": "sem salto" },
+{ "label": "Fino", "value": "0,2 mm", "note": "camadas finas" },
+{ "label": "Padrão", "value": "0,4 mm", "note": "uso geral" },
+{ "label": "Folgado", "value": "0,8 mm", "note": "peças com partes altas e deformações" }
+],
+"recommended": "0,4 mm quando a peça tiver cantos que levantam ou o bico bater nela. Se não houver problema, 0 mm acelera a impressão.",
+"tip": "Use o tipo de salto 'Rampa' ou 'Espiral' para reduzir fios e marcas.",
+"warn": "Saltos altos em muitos deslocamentos aumentam bastante o tempo de impressão.",
+"caption": "Altura do salto do bico",
+"illus": { "type": "zhop", "h": 0.4 }
+},
+"z_hop_types": {
+"category": "Retração",
+"what": "O jeito como o bico sobe no salto de Z: reto (Normal), em diagonal (Rampa), em espiral (Espiral) ou escolhido automaticamente pelo fatiador (Auto). O padrão é Rampa.",
+"how": "Normal sobe reto e desce reto. Rampa sobe em diagonal enquanto já se desloca, o que reduz fios. Espiral faz um pequeno círculo ao subir. Auto deixa o fatiador decidir conforme o trajeto.",
+"values": [
+{ "label": "Auto", "value": "Auto", "note": "o fatiador escolhe" },
+{ "label": "Normal", "value": "Normal", "note": "sobe reto, simples" },
+{ "label": "Rampa (padrão)", "value": "Rampa", "note": "suave, menos fios" },
+{ "label": "Espiral", "value": "Espiral", "note": "círculo ao subir, ajuda contra fios" }
+],
+"recommended": "Rampa (padrão) funciona bem na maioria dos casos. Use Normal se o trajeto for curto demais para uma rampa.",
+"tip": "O ângulo da rampa é controlado por 'Ângulo de deslocamento'.",
+"caption": "Estilo do salto de Z",
+"illus": { "type": "zhop", "h": 0.4 }
+},
+"print_host": {
+"category": "Rede da impressora",
+"what": "O endereço da sua impressora na rede (nome, número IP ou URL), para o Pelagic poder enviar arquivos de impressão (G-code) diretamente a ela, sem usar cartão ou pen drive.",
+"how": "Você digita o endereço como aparece no navegador ao acessar a impressora, por exemplo um número como 192.168.0.50 ou um nome como minha-impressora.local. O fatiador usa esse endereço para falar com o serviço da impressora.",
+"values": [
+{ "label": "Número IP", "value": "192.168.0.50", "note": "exemplo de rede doméstica" },
+{ "label": "Nome na rede", "value": "minha-impressora.local", "note": "se o roteador reconhecer nomes" },
+{ "label": "URL completa", "value": "http://192.168.0.50", "note": "com http:// ou https://" }
+],
+"recommended": "Use o endereço que abre a página da impressora no seu navegador. Prefira um IP fixo para não precisar trocar depois.",
+"tip": "Para achar o IP, olhe o menu de rede da impressora ou a lista de dispositivos do roteador.",
+"warn": "Evite escrever usuário e senha dentro do endereço; use os campos próprios de usuário e senha.",
+"caption": "Endereço da impressora na rede",
+"illus": { "type": "card", "title": "Endereço da impressora", "items": ["Número IP, ex.: 192.168.0.50", "Ou nome na rede (.local)", "Ou URL com http:// / https://", "O mesmo que abre no navegador"] }
+},
+"printhost_apikey": {
+"category": "Rede da impressora",
+"what": "Uma chave de acesso (API key) ou senha que a impressora exige para aceitar arquivos enviados pela rede. Funciona como uma senha para o Pelagic ter permissão de falar com ela.",
+"how": "Ao enviar um arquivo, o fatiador apresenta essa chave à impressora para provar que está autorizado. Normalmente você a gera na página de configuração do serviço da impressora e cola aqui.",
+"recommended": "Gere a chave no painel da sua impressora ou do serviço dela e cole aqui. Não compartilhe a chave com ninguém.",
+"tip": "Se o envio falhar com 'não autorizado', gere uma chave nova e substitua.",
+"warn": "Trate como senha: não publique perfis exportados nem capturas de tela que mostrem este campo preenchido.",
+"caption": "Chave ou senha de acesso",
+"illus": { "type": "card", "title": "Chave de acesso", "items": ["Gerada no painel da impressora", "Cole aqui (é como uma senha)", "Não compartilhe", "Sem ela, o envio é recusado"] }
+},
+"printhost_user": {
+"category": "Rede da impressora",
+"what": "O nome de usuário usado para entrar no serviço da impressora na rede, quando ela pede login e senha. Este campo não traz descrição no arquivo.",
+"how": "Ao enviar um arquivo, o fatiador usa este usuário junto com a senha para se identificar. Só é usado quando o tipo de autorização pede usuário e senha (autenticação HTTP digest).",
+"recommended": "Preencha apenas se sua impressora exigir login. Use o mesmo usuário que você usa no painel dela.",
+"tip": "Se a impressora usa só chave de API, deixe este campo vazio.",
+"warn": "Nunca repita no usuário uma senha ou chave real em locais públicos.",
+"caption": "Usuário de acesso à impressora",
+"illus": { "type": "card", "title": "Usuário", "items": ["Nome de login da impressora", "Usado junto com a senha", "Só se a impressora pedir login", "Vazio quando usa chave de API"] }
+},
+"printhost_password": {
+"category": "Rede da impressora",
+"what": "A senha usada para entrar no serviço da impressora na rede, junto com o usuário. Este campo não traz descrição no arquivo.",
+"how": "O fatiador envia usuário e senha à impressora para conseguir mandar o arquivo de impressão. É usado quando o tipo de autorização é usuário e senha (HTTP digest).",
+"recommended": "Preencha só se a impressora pedir senha. Use a mesma senha do painel dela.",
+"tip": "Se a impressora usa chave de API, deixe vazio e use o campo de chave.",
+"warn": "É uma senha de verdade: não compartilhe o perfil exportado nem capturas de tela com este campo preenchido.",
+"caption": "Senha de acesso à impressora",
+"illus": { "type": "card", "title": "Senha", "items": ["Senha de login da impressora", "Usada com o usuário", "Não compartilhe", "Vazio quando usa chave de API"] }
+},
+"printhost_port": {
+"category": "Rede da impressora",
+"what": "Identifica qual impressora, entre as que o serviço de rede gerencia, deve receber o arquivo. Segundo a descrição do arquivo, é o 'nome da impressora'. O rótulo da tela é apenas 'Impressora'.",
+"how": "Alguns serviços controlam várias impressoras no mesmo endereço; nesses casos este campo diz para qual delas enviar. Em máquinas únicas costuma ficar vazio.",
+"recommended": "Deixe vazio se a rede tem só uma impressora. Preencha com o nome exato que o serviço mostra, se houver várias.",
+"tip": "O nome precisa ser idêntico ao exibido pelo serviço, inclusive letras maiúsculas e minúsculas.",
+"warn": "Descrição conservadora: o uso exato varia conforme o tipo de serviço escolhido.",
+"caption": "Nome da impressora no serviço",
+"illus": { "type": "card", "title": "Impressora no serviço", "items": ["Nome da impressora a receber o arquivo", "Útil quando há várias no mesmo endereço", "Vazio: impressora única", "Escreva igual ao serviço"] }
+},
+"printhost_cafile": {
+"category": "Rede da impressora",
+"what": "Um arquivo de certificado (formato .crt ou .pem) que o Pelagic usa para confirmar que a impressora é mesmo ela em conexões seguras (HTTPS). Se vazio, usa os certificados do próprio sistema.",
+"how": "Ao conectar por HTTPS, o fatiador verifica o certificado do servidor. Se a impressora usa um certificado próprio, não reconhecido pelo sistema, você aponta aqui o arquivo da autoridade que o assinou.",
+"recommended": "Deixe vazio na maior parte dos casos. Só informe o arquivo se a impressora usar HTTPS com certificado próprio.",
+"tip": "O arquivo costuma ser exportado do próprio serviço da impressora.",
+"warn": "Não use certificados de origem desconhecida: eles definem em quem o fatiador confia.",
+"caption": "Certificado para conexão segura",
+"illus": { "type": "card", "title": "Certificado HTTPS", "items": ["Arquivo .crt ou .pem", "Prova que a impressora é confiável", "Vazio: usa os do sistema", "Só para certificado próprio"] }
+},
+"printhost_authorization_type": {
+"category": "Rede da impressora",
+"what": "Define como o Pelagic se identifica perante a impressora: por chave de API (uma senha única gerada pela impressora) ou por usuário e senha (HTTP digest). O padrão é chave de API.",
+"how": "Escolher a forma certa faz o fatiador usar os campos correspondentes: o de chave de API, ou os de usuário e senha. O outro par fica sem uso.",
+"values": [
+{ "label": "Chave de API", "value": "API key", "note": "padrão, só uma chave" },
+{ "label": "HTTP digest", "value": "Usuário e senha", "note": "login com os dois campos" }
+],
+"recommended": "Use a forma que o serviço da sua impressora pedir. Para a maioria dos serviços, chave de API.",
+"tip": "Se não souber qual, olhe nas configurações de acesso do painel da impressora.",
+"caption": "Como se identificar na impressora",
+"illus": { "type": "compare", "a": { "title": "Chave de API", "illus": { "type": "card", "title": "Chave", "items": ["Uma chave única", "Padrão"] } }, "b": { "title": "Usuário e senha", "illus": { "type": "card", "title": "Login", "items": ["Usuário + senha", "HTTP digest"] } } }
+},
+"printhost_ssl_ignore_revoke": {
+"category": "Rede da impressora",
+"what": "Ignora a checagem de certificados revogados (cancelados) em conexões seguras HTTPS. Útil quando essa checagem falha por falta de acesso ao servidor que a faz. O padrão é desligado.",
+"how": "Normalmente o fatiador consulta se o certificado da impressora foi cancelado. Em redes locais com certificado próprio, essa consulta pode ser impossível e a conexão falha; ligar a opção pula a consulta.",
+"more_title": "Ligado",
+"more": "A conexão funciona mesmo sem poder checar a revogação, com menos verificação de segurança.",
+"less_title": "Desligado",
+"less": "Mais seguro: o certificado é sempre verificado.",
+"recommended": "Deixe desligado. Ligue apenas se a conexão HTTPS com sua impressora, em rede local, falhar por causa do certificado.",
+"warn": "Reduz uma verificação de segurança; use só em rede que você controla.",
+"caption": "Pular checagem de revogação",
+"illus": { "type": "compare", "a": { "title": "Desligado", "illus": { "type": "icon", "kind": "ok", "caption": "Verifica o certificado" } }, "b": { "title": "Ligado", "illus": { "type": "card", "title": "Não verifica", "items": ["Pula a checagem", "Menos seguro"] } } }
+},
+"print_host_webui": {
+"category": "Rede da impressora",
+"what": "O endereço (URL) da página de controle da impressora, caso seja diferente do endereço usado para enviar arquivos. Serve para abrir o painel da impressora pelo navegador a partir do Pelagic.",
+"how": "Se o painel web fica no mesmo endereço do envio, deixe vazio. Se estiver em outra porta ou endereço, escreva aqui a URL completa dele para o fatiador abrir no lugar certo.",
+"values": [
+{ "label": "Mesmo endereço", "value": "vazio", "note": "usa o endereço de envio" },
+{ "label": "Outra porta", "value": "http://192.168.0.50:8080", "note": "exemplo" }
+],
+"recommended": "Deixe vazio, a não ser que o painel da impressora esteja em outro endereço.",
+"tip": "Copie a URL da barra de endereços do navegador quando estiver no painel da impressora.",
+"caption": "Endereço do painel da impressora",
+"illus": { "type": "card", "title": "Painel da impressora", "items": ["URL da página de controle", "Vazio: usa o endereço de envio", "Ex.: http://192.168.0.50:8080", "Abre no navegador"] }
+},
+"host_type": {
+"category": "Rede da impressora",
+"what": "O tipo de programa ou serviço que roda na sua impressora e recebe os arquivos pela rede. Cada tipo fala de um jeito, então o fatiador precisa saber qual é. O padrão é OctoPrint.",
+"how": "Você escolhe da lista o serviço que a sua máquina usa (por exemplo OctoPrint, Moonraker, PrusaLink, Duet, Repetier e outros). O fatiador monta o envio no formato que aquele serviço entende.",
+"values": [
+{ "label": "OctoPrint", "value": "octoprint", "note": "padrão; muito usado com Raspberry Pi" },
+{ "label": "Moonraker (Klipper)", "value": "moonraker", "note": "impressoras com Klipper" },
+{ "label": "PrusaLink", "value": "prusalink", "note": "impressoras Prusa" },
+{ "label": "Duet", "value": "duet", "note": "placas Duet" }
+],
+"recommended": "Escolha o serviço que realmente roda na sua impressora. Em dúvida, consulte o manual ou o painel que você abre no navegador.",
+"tip": "Se o painel da sua impressora lembra o OctoPrint ou o Mainsail/Fluidd, o tipo costuma ser OctoPrint ou Moonraker.",
+"warn": "Escolher o tipo errado faz o envio falhar.",
+"caption": "Qual serviço a impressora usa",
+"illus": { "type": "card", "title": "Tipo de serviço", "items": ["OctoPrint (padrão)", "Moonraker / Klipper", "PrusaLink, Duet, Repetier...", "Escolha o que a impressora usa"] }
+},
+"flashforge_serial_number": {
+"category": "Rede da impressora",
+"what": "O número de série da impressora Flashforge, exigido pela conexão local dessa marca para aceitar o envio de arquivos pela rede.",
+"how": "O fatiador envia esse número junto com o arquivo para identificar a máquina. Só importa se o tipo de serviço escolhido for o da Flashforge; nas demais marcas fica vazio.",
+"recommended": "Preencha com o número de série exatamente como está na etiqueta ou no menu da impressora, apenas se usar o envio de rede da Flashforge.",
+"tip": "O número costuma estar na etiqueta da máquina ou no menu de informações dela.",
+"warn": "Digite sem espaços e conferindo cada caractere: um erro faz a conexão ser recusada.",
+"caption": "Número de série da Flashforge",
+"illus": { "type": "card", "title": "Número de série", "items": ["Exigido só pela Flashforge", "Está na etiqueta da máquina", "Digite exatamente igual", "Outras marcas: deixe vazio"] }
+},
+"adaptive_layer_height": {
+"category": "Qualidade",
+"what": "Faz o fatiador variar a altura de cada camada automaticamente (exceto a primeira), usando camadas finas onde há curvas e detalhes e mais grossas em partes retas. O padrão é desligado.",
+"how": "O fatiador analisa a inclinação das superfícies. Onde a peça tem curvas suaves ou topos arredondados, usa camadas mais finas para ficar liso; em paredes retas, usa camadas mais grossas para ganhar tempo.",
+"more_title": "Ligado",
+"more": "Curvas mais lisas com menos tempo que usar camada fina em tudo, mas o resultado pode ser menos previsível.",
+"less_title": "Desligado",
+"less": "Altura de camada constante, mais simples e previsível.",
+"recommended": "Deixe desligado no dia a dia. Experimente em peças orgânicas, como figuras e esferas, onde o escalonamento incomoda.",
+"tip": "Veja a prévia das camadas antes de imprimir para conferir se o tempo e o resultado valem a pena.",
+"warn": "Pode se mostrar incompatível com algumas opções, como suportes sob medida.",
+"caption": "Altura de camada variável",
+"illus": { "type": "compare", "a": { "title": "Desligado", "illus": { "type": "layers_side", "h": 0.2 } }, "b": { "title": "Ligado", "illus": { "type": "layers_side", "compare": [0.1, 0.28], "labels": ["curvas finas", "retas grossas"] } } }
+},
+"wipe_tower_x": {
+"category": "Troca de cor",
+"what": "A posição horizontal (eixo X, da esquerda para a direita) da torre de limpeza na mesa, em mm. A medida é do canto frontal esquerdo da torre. O padrão é 15 mm.",
+"how": "A torre de limpeza é uma pequena coluna impressa ao lado da peça para limpar o bico a cada troca de cor ou filamento. Este valor define onde ela fica, a partir da borda esquerda da mesa.",
+"more_title": "Maior",
+"more": "A torre vai mais para a direita da mesa.",
+"less_title": "Menor",
+"less": "A torre fica mais perto da borda esquerda.",
+"values": [
+{ "label": "Padrão", "value": "15 mm", "note": "perto da borda esquerda" },
+{ "label": "Centro (mesa de 220 mm)", "value": "100 mm", "note": "exemplo" }
+],
+"recommended": "Deixe o padrão e arraste a torre na tela se precisar mudar. Mantenha-a longe da peça e dentro da mesa.",
+"tip": "Mover a torre diretamente na prévia atualiza este valor automaticamente.",
+"warn": "Uma posição que a deixe fora da mesa ou sobre a peça gera erro ou colisão.",
+"caption": "Posição da torre no eixo X",
+"illus": { "type": "bed", "w": 220, "h": 220, "label": "Torre de limpeza a 15 mm da borda esquerda (X)" }
+},
+"wipe_tower_y": {
+"category": "Troca de cor",
+"what": "A posição de frente para trás (eixo Y) da torre de limpeza na mesa, em mm. A medida é do canto frontal esquerdo da torre. O padrão é 220 mm.",
+"how": "A torre de limpeza é uma coluna impressa ao lado da peça para limpar o bico a cada troca de cor ou filamento. Este valor define a posição dela no sentido frente-trás, contado a partir da frente da mesa.",
+"more_title": "Maior",
+"more": "A torre vai mais para o fundo da mesa.",
+"less_title": "Menor",
+"less": "A torre fica mais perto da frente da mesa.",
+"values": [
+{ "label": "Padrão", "value": "220 mm", "note": "fundo de uma mesa grande" },
+{ "label": "Mesa menor", "value": "180 mm", "note": "ajuste para mesas de 200 mm" }
+],
+"recommended": "Deixe o padrão e arraste a torre na tela se precisar mudar. Garanta que ela fique dentro da mesa e longe da peça.",
+"tip": "Em mesas menores que o padrão, reduza este valor para a torre não sair da área.",
+"warn": "Se a mesa for menor que 220 mm no eixo Y, a torre pode ficar fora da área imprimível.",
+"caption": "Posição da torre no eixo Y",
+"illus": { "type": "bed", "w": 220, "h": 220, "label": "Torre de limpeza a 220 mm da frente (Y)" }
+},
+"filament_colour_type": {
+"category": "Filamento",
+"what": "Campo interno do filamento. O rótulo no arquivo fala em dureza mínima do bico (HRC) exigida para o filamento, mas o nome do campo sugere outro uso (tipo de cor); a descrição aqui é conservadora. O padrão é \"1\".",
+"how": "Pelo rótulo, a dureza do bico (escala HRC) serviria para avisar se ele aguenta filamentos abrasivos; 0 significaria não checar. Pelo nome, o campo também pode indicar o tipo de cor. O uso real é interno do fatiador.",
+"recommended": "Não altere. O perfil do filamento já traz o valor certo. Só mexa se souber o motivo.",
+"warn": "Descrição incerta: o rótulo e o nome do campo não coincidem, então confirme antes de alterar.",
+"caption": "Campo interno do filamento",
+"illus": { "type": "card", "title": "Campo interno do filamento", "items": ["Padrão: \"1\"", "Rótulo cita dureza do bico (HRC)", "Nome sugere tipo de cor", "Não costuma ser editado"] }
+},
+"filament_multi_colour": {
+"category": "Filamento",
+"what": "Uma lista de cores para um filamento multicolorido, como um carretel que muda de cor ao longo do fio. Sem rótulo nem descrição no arquivo. O padrão é vazio.",
+"how": "Pelo nome, guarda as várias cores que o filamento tem, normalmente em códigos de cor (como #FF0000). Serve para o fatiador mostrar a peça com essas cores na prévia, não para mudar a impressão.",
+"recommended": "Deixe vazio para filamentos de uma cor só. Preencha apenas se usar um filamento que muda de cor ao longo do carretel e quiser vê-lo na prévia.",
+"tip": "O formato esperado costuma ser uma lista de códigos de cor.",
+"warn": "Descrição inferida pelo nome do campo; confirme antes de usar.",
+"caption": "Cores de um filamento multicolorido",
+"illus": { "type": "card", "title": "Filamento multicolorido", "items": ["Lista de cores do carretel", "Ex.: códigos como #FF0000", "Padrão: vazio", "Afeta a prévia, não a impressão"] }
+},
+"material_type": {
+"category": "Filamento",
+"what": "O tipo de material, com opções como Tough (resistente), Flexible (flexível), Casting (para fundição), Dental e Heat-resistant (resistente a calor). Esses nomes são típicos de resinas de impressoras de resina. O padrão é Tough. Sem rótulo no arquivo.",
+"how": "Serve para classificar o material nos perfis, em especial os de resina. Em impressoras comuns de filamento (FDM), o campo é irrelevante e não altera a impressão.",
+"values": [
+{ "label": "Resistente", "value": "Tough", "note": "padrão" },
+{ "label": "Flexível", "value": "Flexible", "note": "peças que dobram" },
+{ "label": "Fundição", "value": "Casting", "note": "modelos que viram molde" },
+{ "label": "Dental", "value": "Dental", "note": "uso odontológico" },
+{ "label": "Resistente a calor", "value": "Heat-resistant", "note": "suporta temperatura maior" }
+],
+"recommended": "Deixe o padrão. Em impressoras de filamento comuns não precisa mexer.",
+"warn": "Descrição conservadora: inferida dos nomes das opções, por falta de explicação no arquivo.",
+"caption": "Classe do material",
+"illus": { "type": "card", "title": "Tipo de material", "items": ["Tough (padrão)", "Flexible", "Casting, Dental", "Heat-resistant"] }
+},
+"material_vendor": {
+"category": "Filamento",
+"what": "O nome do fabricante ou fornecedor do material. Sem rótulo nem descrição no arquivo; por padrão fica vazio.",
+"how": "Pelo nome, serve apenas como informação de catálogo, para organizar perfis por marca. Não altera como a peça é fatiada ou impressa.",
+"recommended": "Deixe vazio ou escreva a marca do material para se organizar. Não afeta o resultado da impressão.",
+"tip": "Anotar a marca ajuda a achar o perfil certo quando você tem vários materiais parecidos.",
+"warn": "Descrição inferida pelo nome do campo; trate como campo de texto informativo.",
+"caption": "Fabricante do material",
+"illus": { "type": "card", "title": "Fabricante", "items": ["Texto livre com o nome da marca", "Só organiza os perfis", "Padrão: vazio", "Não afeta a impressão"] }
+}
+}

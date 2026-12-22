@@ -5,6 +5,8 @@
 #include <map>
 #include <tuple>
 #include <wx/string.h>
+#include <wx/image.h>
+#include "../PelagicUi.hpp"
 
 static bool gDarkMode = false;
 
@@ -55,6 +57,18 @@ static std::map<wxColour, wxColour> gDarkColors{
     {"#BFE1DE", "#0E3A47"}, // rgb(191, 225, 222)  Dropdown checked item background color > ORCA color with %25 opacity
     {"#E5F0EE", "#0E2F3C"}, // rgb(229, 240, 238)  Combo / Dropdown focused background color > ORCA color with %10 opacity
 };
+
+// Pelagic test channel ("Pelagic Test.app"): rotate every themed colour from teal/navy to red so the test build is unmistakable
+static const bool gTestTint = [] {
+    if (!Slic3r::GUI::pelagic_ui::is_test_channel()) return false;
+    for (auto& kv : gDarkColors) {
+        wxImage::HSVValue hsv = wxImage::RGBtoHSV(wxImage::RGBValue(kv.second.Red(), kv.second.Green(), kv.second.Blue()));
+        hsv.hue = std::fmod(hsv.hue + 170.0 / 360.0, 1.0);
+        wxImage::RGBValue rgb = wxImage::HSVtoRGB(hsv);
+        kv.second = wxColour(rgb.red, rgb.green, rgb.blue);
+    }
+    return true;
+}();
 
 std::tuple<double, double, double> StateColor::GetLAB(const wxColour& color) {
     // Convert color to RGB color space

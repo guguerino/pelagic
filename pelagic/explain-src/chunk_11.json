@@ -1,0 +1,497 @@
+{
+"bbl_calib_mark_logo": {
+ "category": "Impressora",
+ "what": "Mostra na visualização da mesa as marcas e o logotipo de calibração automática que algumas impressoras desenham antes de imprimir. É só um elemento visual do fatiador.",
+ "how": "Impressoras com calibração automática (por exemplo, de nivelamento ou de fluxo) imprimem pequenas marcas em um canto da mesa. Ligada, esta opção desenha essas marcas na pré-visualização para você saber que parte da mesa será usada.",
+ "more_title": "Ligado", "more": "A pré-visualização mostra as marcas de calibração, e você enxerga o espaço que elas ocupam na mesa.",
+ "less_title": "Desligado", "less": "A mesa aparece limpa na visualização. Não muda o que a impressora faz, apenas o que você vê.",
+ "recommended": "Mantenha como está no perfil da sua impressora. Se ela não tem calibração automática, esta opção não muda nada.",
+ "tip": "Se uma peça grande parecer encostar em um canto da mesa, ligue esta opção para ver se as marcas estão no caminho.",
+ "caption": "Mesa com a área das marcas de calibração",
+ "illus": { "type": "bed", "w": 256, "h": 256, "label": "marcas de calibração" }
+},
+"bed_custom_model": {
+ "category": "Impressora",
+ "what": "Um arquivo 3D (geralmente STL) que o fatiador desenha no lugar da mesa padrão, só para deixar a visualização parecida com a sua impressora de verdade.",
+ "how": "Em vez da placa retangular genérica, o Pelagic carrega o modelo que você indicar e o mostra sob as peças. Não afeta o G-code nem o fatiamento, apenas a aparência.",
+ "recommended": "Deixe em branco, a não ser que queira uma visualização personalizada. Perfis prontos de impressoras já costumam trazer o modelo certo.",
+ "tip": "Use um arquivo leve. Modelos com milhões de triângulos deixam a visualização lenta.",
+ "warn": "Se o arquivo for movido ou apagado, o fatiador volta a mostrar a mesa padrão.",
+ "caption": "Visualização da mesa (apenas aparência)",
+ "illus": { "type": "bed", "w": 220, "h": 220, "label": "modelo personalizado da mesa" }
+},
+"bed_custom_texture": {
+ "category": "Impressora",
+ "what": "Uma imagem (por exemplo, PNG ou SVG) usada como textura sobre a superfície da mesa na visualização, como o desenho da placa PEI da sua impressora.",
+ "how": "O fatiador estica a imagem sobre a área de impressão. Serve só para deixar o ambiente virtual familiar e para marcar zonas da mesa; não altera a fatia nem o G-code.",
+ "recommended": "Deixe vazio para usar a textura padrão. Escolha uma imagem quadrada ou na proporção da sua mesa para não distorcer.",
+ "tip": "Uma textura com régua ou marcas de centro ajuda a posicionar peças com precisão.",
+ "caption": "Textura aplicada na mesa virtual",
+ "illus": { "type": "bed", "w": 220, "h": 220, "label": "textura personalizada" }
+},
+"compatible_printers": {
+ "category": "Perfis",
+ "what": "A lista de impressoras com as quais este perfil (filamento ou processo) pode ser usado. Ela decide em quais impressoras o perfil aparece para escolha.",
+ "how": "Quando você seleciona uma impressora, o Pelagic mostra apenas os perfis cuja lista a inclui. Se a lista estiver vazia, o perfil costuma ficar disponível para todas as impressoras.",
+ "recommended": "Deixe vazio se quiser usar o perfil com qualquer impressora. Marque impressoras específicas se os valores só fazem sentido nelas (por exemplo, temperatura ou retração).",
+ "tip": "Ao copiar um perfil para outra impressora, lembre-se de incluí-la aqui, senão ele não aparece.",
+ "illus": { "type": "card", "title": "Perfil visível em...", "items": ["Impressora A (marcada)", "Impressora B (marcada)", "Impressora C (não marcada: perfil oculto)"] }
+},
+"compatible_prints": {
+ "category": "Perfis",
+ "what": "A lista de perfis de processo (qualidade, velocidade, camadas) com os quais este filamento é compatível. Funciona como um filtro de combinações aceitas.",
+ "how": "Perfis de filamento podem restringir os perfis de processo em que aparecem, por exemplo um filamento flexível que só faz sentido com processos lentos. Vazio costuma significar 'sem restrição'.",
+ "recommended": "Deixe vazio para filamentos de uso geral. Use a lista só se o filamento exigir processos específicos.",
+ "tip": "Se um filamento 'sumiu' ao trocar o processo, confira se o perfil de processo atual está listado aqui.",
+ "illus": { "type": "card", "title": "Filamento compatível com...", "items": ["Processo 0,20 mm padrão (marcado)", "Processo 0,12 mm fino (marcado)", "Processo 0,28 mm rápido (não marcado: filamento oculto)"] }
+},
+"default_filament_profile": {
+ "category": "Impressora",
+ "what": "O perfil de filamento que o Pelagic seleciona automaticamente quando você troca para esta impressora.",
+ "how": "Cada impressora pode ter um filamento favorito (por exemplo, o PLA que você mais usa). Ao escolher a impressora, o fatiador já carrega esse filamento com suas temperaturas e retrações.",
+ "recommended": "Escolha o filamento que você mais usa nessa impressora, geralmente um PLA genérico.",
+ "tip": "Troque aqui se você passou a usar outro material no dia a dia, assim não precisa selecionar toda vez.",
+ "illus": { "type": "card", "title": "Ao selecionar a impressora", "items": ["Impressora escolhida", "Filamento padrão carregado automaticamente", "Você ainda pode trocar a qualquer momento"] }
+},
+"default_nozzle_volume_type": {
+ "category": "Impressora",
+ "what": "Define o tipo de bico, quanto ao volume de plástico que ele consegue derreter e empurrar, que as extrusoras desta impressora usam por padrão: padrão, alto fluxo, híbrido, entre outros.",
+ "how": "Bicos de alto fluxo têm câmara de fusão maior e aguentam velocidades e vazões maiores. O fatiador usa esse tipo para escolher os perfis e limites de fluxo corretos.",
+ "values": [
+  { "label": "Standard (padrão)", "value": "Standard", "note": "bico comum, a maioria das impressoras" },
+  { "label": "High Flow (alto fluxo)", "value": "High Flow", "note": "bico para vazões maiores" },
+  { "label": "TPU High Flow", "value": "TPU High Flow", "note": "alto fluxo ajustado para flexíveis" }
+ ],
+ "recommended": "Use Standard, a menos que sua impressora tenha bico de alto fluxo instalado de fábrica.",
+ "warn": "Escolher um tipo diferente do bico realmente instalado pode gerar limites de vazão errados e subextrusão.",
+ "caption": "Bico de 0,4 mm padrão",
+ "illus": { "type": "nozzle", "d": 0.4, "note": "tipo de volume do bico" }
+},
+"default_print_profile": {
+ "category": "Impressora",
+ "what": "O perfil de processo (camadas, velocidades, paredes e preenchimento) que o Pelagic seleciona automaticamente ao trocar para esta impressora.",
+ "how": "Cada impressora pode ter um processo favorito, como '0,20 mm padrão'. Ao escolher a impressora, o fatiador já aplica essa combinação de qualidade e velocidade.",
+ "recommended": "Escolha o processo de 0,20 mm padrão para a impressora, que é o ponto de partida mais equilibrado.",
+ "tip": "Se você costuma imprimir só com um perfil de qualidade, defina-o aqui para ganhar tempo.",
+ "illus": { "type": "layers_side", "h": 0.2, "first": true }
+},
+"default_sla_material_profile": {
+ "category": "Impressora",
+ "what": "Campo interno para o perfil de material de impressoras de resina (SLA). Não tem uso em impressoras comuns de filamento (FDM).",
+ "how": "Herança de quando o fatiador também trabalhava com resina: guardaria qual material de resina carregar por padrão. Em impressoras FDM, ele fica vazio e não é lido.",
+ "recommended": "Deixe vazio. Não há nada para configurar aqui em impressoras de filamento.",
+ "warn": "Esta opção não aparece com rótulo na interface; não precisa ser alterada.",
+ "illus": { "type": "card", "title": "Uso em impressoras de resina (SLA)", "items": ["Não se aplica a impressoras FDM", "Mantenha vazio", "Alterar não muda o fatiamento"] }
+},
+"default_sla_print_profile": {
+ "category": "Impressora",
+ "what": "Campo interno para o perfil de impressão de impressoras de resina (SLA). Não tem uso em impressoras comuns de filamento (FDM).",
+ "how": "Seria o equivalente de 'processo padrão' para resina. Em impressoras FDM, ele fica vazio e é ignorado pelo fatiador.",
+ "recommended": "Deixe vazio. Nada para configurar aqui em impressoras de filamento.",
+ "warn": "Esta opção não tem rótulo na interface; não precisa ser alterada.",
+ "illus": { "type": "card", "title": "Uso em impressoras de resina (SLA)", "items": ["Não se aplica a impressoras FDM", "Mantenha vazio", "Alterar não muda o fatiamento"] }
+},
+"deretraction_speed": {
+ "category": "Retração",
+ "what": "A velocidade com que o filamento é empurrado de volta para o bico depois de uma retração (o 'recuo' que evita fiozinhos durante os deslocamentos).",
+ "how": "Depois de se mover sem imprimir, a extrusora devolve o filamento que recuou. Zero significa usar a mesma velocidade da retração. Empurrar rápido demais pode derrubar o filamento ou fazer o motor pular.",
+ "more_title": "Mais rápida", "more": "Menos tempo parado, mas risco de pulos na extrusora e de pontos falhos logo após o deslocamento.",
+ "less_title": "Mais lenta", "less": "Recarga mais suave e confiável, útil para filamentos flexíveis e Bowden; deixa a impressão um pouco mais lenta.",
+ "values": [
+  { "label": "Igual à retração", "value": "0 mm/s", "note": "padrão do perfil" },
+  { "label": "Direct drive comum", "value": "30 a 40 mm/s", "note": "PLA, PETG, ABS" },
+  { "label": "Flexível (TPU)", "value": "10 a 20 mm/s", "note": "evita enrolar o filamento" }
+ ],
+ "recommended": "Deixe em 0 para acompanhar a velocidade da retração. Só reduza para materiais flexíveis ou se ouvir a extrusora estalando.",
+ "caption": "Velocidade de recarga do filamento",
+ "illus": { "type": "scale", "min": 0, "max": 80, "unit": "mm/s", "grad": "speed", "left": "mais lenta", "right": "mais rápida", "markers": [ { "v": 0, "t": "igual à retração", "rec": true }, { "v": 30, "t": "direct drive" }, { "v": 15, "t": "flexível" } ] }
+},
+"enable_filament_dynamic_map": {
+ "category": "Multimaterial",
+ "what": "Permite que, durante a impressão, o filamento usado seja mapeado dinamicamente a outros filamentos físicos, em vez de ficar fixo em um slot escolhido antes de começar.",
+ "how": "Em impressoras com vários filamentos carregados, o sistema pode reatribuir qual rolo físico é usado quando um acaba ou para otimizar trocas. Só faz sentido com hardware que suporte isso.",
+ "more_title": "Ligado", "more": "O mapeamento pode mudar durante a impressão, conforme a impressora decide.",
+ "less_title": "Desligado", "less": "Cada cor usa sempre o filamento escolhido antes de fatiar. Comportamento previsível.",
+ "recommended": "Deixe desligado, que é o padrão. Ligue apenas se sua impressora multifilamento documentar esse recurso.",
+ "tip": "Em impressoras de um só filamento, esta opção não tem efeito.",
+ "illus": {
+  "type": "compare",
+  "a": { "title": "Desligado", "illus": { "type": "card", "title": "Mapeamento fixo", "items": ["Cor 1 = slot 1", "Cor 2 = slot 2", "Nada muda durante a impressão"] } },
+  "b": { "title": "Ligado", "illus": { "type": "card", "title": "Mapeamento dinâmico", "items": ["Cor 1 = slot 1 ou 3", "Reatribuído durante a impressão", "Depende do hardware"] } }
+ }
+},
+"enable_long_retraction_when_cut": {
+ "category": "Retração",
+ "what": "Ativa uma retração longa do filamento quando a impressora corta o filamento durante uma troca. É um recurso de impressoras com cortador de filamento embutido.",
+ "how": "Depois do corte, o filamento precisa recuar bastante para sair do bico e do caminho de alimentação. Com esta opção, o fatiador gera uma retração mais longa que a de um deslocamento normal.",
+ "recommended": "Deixe desligado (0), que é o padrão. Só use se a sua impressora tiver cortador de filamento e o perfil de fábrica a ativar.",
+ "warn": "Em impressoras sem cortador, uma retração longa pode puxar o filamento para fora da extrusora.",
+ "caption": "Retração longa, bem maior que a comum",
+ "illus": { "type": "retraction", "dist": 5 }
+},
+"extruder_colour": {
+ "category": "Impressora",
+ "what": "A cor que o Pelagic usa para representar esta extrusora na tela. Serve apenas como ajuda visual, sem relação com a cor real do filamento nem com o G-code.",
+ "how": "Em impressoras com várias extrusoras, atribuir uma cor a cada uma ajuda a identificar qual é qual na pré-visualização e na lista de filamentos.",
+ "recommended": "Deixe vazio para usar a cor do filamento. Defina uma cor só se quiser diferenciar as extrusoras visualmente.",
+ "tip": "Use cores bem distintas (por exemplo, azul e laranja) para evitar confusão em peças com dois filamentos.",
+ "illus": { "type": "card", "title": "Apenas ajuda visual", "items": ["Extrusora 1 = azul", "Extrusora 2 = laranja", "Não muda a impressão"] }
+},
+"extruder_max_nozzle_count": {
+ "category": "Impressora",
+ "what": "O número máximo de bicos que cada extrusora pode ter ou alternar. Quase todas as impressoras têm um bico por extrusora (valor 1).",
+ "how": "Em máquinas especiais que trocam ou combinam bicos por extrusora, o fatiador usa este limite para saber quantos bicos físicos existem por extrusora.",
+ "values": [
+  { "label": "Impressora comum", "value": "1", "note": "um bico por extrusora" },
+  { "label": "Sistema com troca de bicos", "value": "2 ou mais", "note": "só se o hardware tiver" }
+ ],
+ "recommended": "Mantenha 1. Mude apenas se o fabricante do perfil da impressora indicar outro valor.",
+ "warn": "Valor maior que o hardware real pode gerar comandos de troca de bico que a impressora não entende.",
+ "caption": "Um bico por extrusora",
+ "illus": { "type": "nozzle", "d": 0.4, "note": "1 bico por extrusora" }
+},
+"extruder_nozzle_stats": {
+ "category": "Impressora",
+ "what": "Um registro interno com quantos bicos físicos cada extrusora possui, separado por tipo de volume (padrão, alto fluxo etc.). Preenchido pelo próprio Pelagic.",
+ "how": "O fatiador guarda essa contagem para saber qual combinação de bicos está instalada e escolher limites de fluxo corretos. Normalmente você não edita este texto à mão.",
+ "recommended": "Não altere. O valor é mantido automaticamente pelo Pelagic ou pelo perfil da impressora.",
+ "warn": "Editar o texto manualmente pode deixar o perfil inconsistente; prefira usar as telas de configuração da impressora.",
+ "illus": { "type": "card", "title": "Registro interno", "items": ["Extrusora 1: 1 bico padrão", "Extrusora 2: 1 bico alto fluxo", "Mantido automaticamente"] }
+},
+"extruder_type": {
+ "category": "Impressora",
+ "what": "O tipo de extrusora da sua impressora: direct drive (o motor que empurra o filamento fica junto do bico) ou Bowden (o motor fica fora e empurra por um tubo).",
+ "how": "Neste fatiador esta opção só define o valor inicial da calibração manual de avanço de pressão, que compensa o atraso do plástico. Extrusoras Bowden costumam ter valores maiores. Não altera o fatiamento normal.",
+ "values": [
+  { "label": "Direct drive", "value": "Direct Drive", "note": "motor junto ao bico; retração curta" },
+  { "label": "Bowden", "value": "Bowden", "note": "tubo longo; retração maior" }
+ ],
+ "recommended": "Escolha o tipo que corresponde à sua impressora. Em caso de dúvida: se há um tubo de teflon entre o motor e o cabeçote, é Bowden.",
+ "tip": "Para a retração, valores típicos são 0,4 a 1 mm em direct drive e 3 a 6 mm em Bowden.",
+ "illus": {
+  "type": "compare",
+  "a": { "title": "Direct drive", "illus": { "type": "retraction", "dist": 0.8 } },
+  "b": { "title": "Bowden", "illus": { "type": "retraction", "dist": 4.5 } }
+ }
+},
+"filament_extruder_variant": {
+ "category": "Filamento",
+ "what": "Um texto interno que liga este perfil de filamento a uma variante de extrusora, como 'Direct Drive Standard' (direct drive com bico padrão).",
+ "how": "Alguns perfis trazem valores diferentes para cada combinação de tipo de extrusora e bico. Este campo informa a qual combinação o perfil se refere, para o Pelagic escolher os valores certos.",
+ "recommended": "Mantenha o padrão do perfil (por exemplo, 'Direct Drive Standard'). Mude só se criar perfis para outra combinação de extrusora e bico.",
+ "warn": "Um valor que não existe na sua impressora pode fazer o perfil usar parâmetros de outra variante.",
+ "illus": { "type": "card", "title": "Variante do filamento", "items": ["Direct Drive Standard", "Direct Drive High Flow", "Valores diferentes por variante"] }
+},
+"filament_ironing_flow": {
+ "category": "Passar ferro",
+ "what": "A quantidade de plástico extrudado durante a passada de alisamento (ironing) no topo da peça, definida por filamento, em porcentagem do fluxo normal.",
+ "how": "No ironing o bico passa de novo sobre a superfície de cima, quase sem plástico, para alisar e preencher falhas. Aqui você troca o valor do processo por um valor próprio deste filamento. Vazio usa o do processo.",
+ "more_title": "Mais fluxo", "more": "Preenche melhor pequenas falhas, mas excesso vira acúmulo, bolhas e riscos no topo.",
+ "less_title": "Menos fluxo", "less": "Só alisa e arrasta o plástico; se for baixo demais, deixa a superfície com poucos efeitos.",
+ "values": [
+  { "label": "Quase só alisa", "value": "5 %", "note": "topos já bem preenchidos" },
+  { "label": "Comum", "value": "10 a 15 %", "note": "PLA e PETG" },
+  { "label": "Preenche mais", "value": "20 %", "note": "só com testes; cuidado com excesso" }
+ ],
+ "recommended": "Deixe vazio (usa o valor do processo, geralmente 10 a 15 %). Defina um valor aqui só se um filamento específico ficar com excesso ou com falhas no ironing.",
+ "warn": "Valores altos causam superextrusão no topo: manchas, ondulações e plástico acumulado nas bordas.",
+ "illus": { "type": "ironing" }
+},
+"filament_ironing_inset": {
+ "category": "Passar ferro",
+ "what": "A distância mínima, em milímetros, que a passada de ironing mantém afastada das bordas do topo da peça. Definida por filamento; vazio usa o valor do processo.",
+ "how": "Ao alisar, o bico não vai até a borda exata para não empurrar plástico para fora e criar rebarbas. Um recuo maior deixa uma moldura sem alisamento ao redor do topo.",
+ "more_title": "Recuo maior", "more": "Menos risco de rebarba na borda, mas uma faixa fina da borda fica sem ser alisada.",
+ "less_title": "Recuo menor", "less": "Alisa quase até a borda, mas pode arrastar plástico para fora do contorno.",
+ "values": [
+  { "label": "Até a borda", "value": "0 mm", "note": "alisa tudo, risco de rebarba" },
+  { "label": "Comum", "value": "0,2 a 0,4 mm", "note": "cerca de meia largura de linha" },
+  { "label": "Conservador", "value": "0,8 mm", "note": "borda bem limpa" }
+ ],
+ "recommended": "Deixe vazio para usar o valor do processo. Se a borda do topo ficar com rebarba, defina entre 0,2 e 0,4 mm para esse filamento.",
+ "illus": { "type": "ironing" }
+},
+"filament_ironing_spacing": {
+ "category": "Passar ferro",
+ "what": "A distância entre uma linha e outra da passada de ironing, em milímetros, para este filamento. Vazio usa o valor do processo.",
+ "how": "Linhas mais juntas cobrem a superfície com mais passadas e alisam melhor; linhas mais afastadas são mais rápidas. O valor deve ser bem menor que a largura da linha para sobrepor as passadas.",
+ "more_title": "Mais espaço", "more": "Alisamento mais rápido, mas podem sobrar riscos entre as linhas.",
+ "less_title": "Menos espaço", "less": "Superfície mais lisa e uniforme, porém bem mais demorada.",
+ "values": [
+  { "label": "Mais liso", "value": "0,10 mm", "note": "mais lento" },
+  { "label": "Comum", "value": "0,15 mm", "note": "bom equilíbrio" },
+  { "label": "Mais rápido", "value": "0,25 mm", "note": "pode deixar riscos" }
+ ],
+ "recommended": "Deixe vazio para seguir o processo (por volta de 0,15 mm). Ajuste por filamento só se ele deixar riscos visíveis.",
+ "tip": "Se o tempo de impressão disparar ao ligar o ironing, aumente um pouco este espaçamento.",
+ "illus": { "type": "ironing" }
+},
+"filament_ironing_speed": {
+ "category": "Passar ferro",
+ "what": "A velocidade do bico durante a passada de ironing, definida por filamento. Vazio usa a velocidade do processo.",
+ "how": "O ironing é feito devagar para que o bico quente alise o plástico em vez de arrastá-lo. Velocidade alta deixa a superfície áspera; muito baixa aumenta o tempo e pode derreter demais.",
+ "more_title": "Mais rápido", "more": "Poupa tempo, mas o alisamento fica irregular e com marcas.",
+ "less_title": "Mais lento", "less": "Topo mais liso, com custo em tempo de impressão.",
+ "values": [
+  { "label": "Acabamento fino", "value": "10 a 15 mm/s", "note": "PLA e PETG" },
+  { "label": "Comum", "value": "15 a 30 mm/s", "note": "equilíbrio" },
+  { "label": "Rápido", "value": "40 mm/s", "note": "menos qualidade" }
+ ],
+ "recommended": "Deixe vazio para usar o valor do processo. Se um filamento específico deixar marcas, teste de 10 a 20 mm/s.",
+ "caption": "Velocidade do bico ao passar ferro",
+ "illus": { "type": "scale", "min": 0, "max": 60, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [ { "v": 15, "t": "ironing típico", "rec": true }, { "v": 30, "t": "rápido" }, { "v": 8, "t": "muito fino" } ] }
+},
+"filament_is_mixed": {
+ "category": "Multimaterial",
+ "what": "Marca que este slot de filamento é uma mistura feita a partir de vários filamentos físicos, e não um único rolo.",
+ "how": "O fatiador usa essa informação para tratar o slot como uma cor virtual composta, alternando ou combinando os filamentos reais por trás dela. É uma opção interna de recursos de mistura de cores.",
+ "more_title": "Ligado", "more": "O slot é tratado como mistura de vários filamentos físicos.",
+ "less_title": "Desligado", "less": "O slot corresponde a um filamento comum, de um só rolo.",
+ "recommended": "Deixe desligado (padrão). Ela é normalmente ligada pelo próprio recurso de mistura, e não à mão.",
+ "illus": {
+  "type": "compare",
+  "a": { "title": "Desligado", "illus": { "type": "card", "title": "Filamento comum", "items": ["1 slot = 1 rolo", "Cor sempre a mesma"] } },
+  "b": { "title": "Ligado", "illus": { "type": "card", "title": "Filamento misto", "items": ["1 slot = vários rolos", "Cor resulta da mistura"] } }
+ }
+},
+"filament_ramming_parameters": {
+ "category": "Multimaterial",
+ "what": "Parâmetros do 'ramming', um empurrão rápido e controlado do filamento antes de retirá-lo do bico em trocas de material. O texto é gerado por uma janela própria e não é para ser editado à mão.",
+ "how": "Antes de recolher o filamento, a ponta é compactada e afinada, o que evita que ela fique grossa e trave no tubo. Esse texto guarda as velocidades e volumes desse movimento, na torre de limpeza.",
+ "recommended": "Não edite o texto. Ajuste pelo diálogo de ramming do perfil e só se tiver problemas na troca de filamentos.",
+ "warn": "Valores ruins podem causar entupimentos ou pontas deformadas na troca; o padrão do perfil costuma funcionar.",
+ "caption": "O ramming acontece na torre de limpeza",
+ "illus": { "type": "tower" }
+},
+"first_layer_print_sequence": {
+ "category": "Multimaterial",
+ "what": "A ordem em que os filamentos (ou extrusoras) são impressos dentro da primeira camada, em impressoras com vários filamentos. Uma lista de números de 0 a 16.",
+ "how": "Por padrão (0) o fatiador escolhe a ordem sozinho para reduzir trocas. Preencher a lista permite definir uma ordem fixa, por exemplo imprimir primeiro o filamento que adere melhor à mesa.",
+ "recommended": "Deixe no padrão, que é automático. Só defina uma ordem se tiver um motivo, como um filamento que precisa ser o primeiro a tocar a mesa.",
+ "warn": "Uma ordem que obriga trocas extras aumenta o tempo e o desperdício de purga.",
+ "illus": { "type": "card", "title": "Ordem na 1ª camada", "items": ["0 = automática (padrão)", "1, 2, 3 = ordem fixa dos filamentos", "Mais trocas = mais purga"] }
+},
+"flush_volumes_matrix": {
+ "category": "Multimaterial",
+ "what": "Uma tabela com o volume de plástico, em milímetros cúbicos (mm³), que precisa ser jogado fora (purga) ao trocar de um filamento para outro, para a cor nova sair limpa.",
+ "how": "Cada linha e coluna é um filamento. O valor é a purga necessária na troca de A para B, na torre de limpeza. Trocar de escuro para claro pede mais purga que o inverso.",
+ "more_title": "Mais purga", "more": "Cores limpas, mas desperdício de filamento e tempo.",
+ "less_title": "Menos purga", "less": "Economiza, mas a cor nova sai contaminada pela anterior.",
+ "values": [
+  { "label": "Cores parecidas", "value": "100 a 200 mm³", "note": "mesma família de cor" },
+  { "label": "Padrão", "value": "280 mm³", "note": "valor inicial do perfil" },
+  { "label": "Escuro para claro", "value": "400 a 700 mm³", "note": "depende dos materiais" }
+ ],
+ "recommended": "Comece com o padrão e reduza gradualmente entre cores próximas, observando se a cor nova sai limpa.",
+ "tip": "Branco, amarelo e outras cores claras, depois de escuras, costumam pedir os maiores volumes.",
+ "illus": { "type": "tower" }
+},
+"has_filament_switcher": {
+ "category": "Impressora",
+ "what": "Indica que a impressora tem um trocador automático de filamento embutido, como um sistema com vários rolos que alimenta o bico sem você mexer.",
+ "how": "Com isso ligado, o fatiador habilita opções de múltiplas cores e comandos de troca automática, e gera G-code de troca de filamento adequado ao equipamento.",
+ "more_title": "Ligado", "more": "Libera recursos de múltiplos filamentos e usa o fluxo de troca automática.",
+ "less_title": "Desligado", "less": "Trata a impressora como de um só filamento; trocas exigem intervenção manual.",
+ "recommended": "Ligue apenas se sua impressora realmente tem trocador de filamento. O perfil da impressora já costuma trazer o valor certo.",
+ "warn": "Ligar sem o hardware faz o G-code pedir trocas que a impressora não consegue executar.",
+ "illus": {
+  "type": "compare",
+  "a": { "title": "Desligado", "illus": { "type": "card", "title": "Sem trocador", "items": ["1 rolo por vez", "Troca de cor manual"] } },
+  "b": { "title": "Ligado", "illus": { "type": "card", "title": "Com trocador", "items": ["Vários rolos carregados", "Troca automática de filamento"] } }
+ }
+},
+"imex_mode_active_tools": {
+ "category": "Impressora",
+ "what": "Define o papel de cada ferramenta (cabeçote) em cada modo de impressoras IDEX/IQEX, que têm dois ou mais cabeçotes independentes: P é principal, C é cópia e M é espelho.",
+ "how": "Cada modo é um texto no formato índice:função, como '0:P,1:C,2:M,3:M'. No modo cópia um cabeçote repete o movimento do principal; no espelho, o reproduz invertido, imprimindo duas peças ao mesmo tempo. O Pelagic preenche isso pelo editor de modos.",
+ "recommended": "Não edite à mão. Use o editor de modos IDEX/IQEX no perfil da impressora e deixe vazio se a impressora tem um só cabeçote.",
+ "warn": "Uma lista que não corresponde ao hardware real pode fazer os cabeçotes baterem um no outro.",
+ "caption": "P = principal, C = cópia, M = espelho",
+ "illus": { "type": "gcode", "lines": [ "; função de cada ferramenta no modo", "0:P,1:C", "0:P,1:M", "0:P,1:C,2:M,3:M" ], "hl": 3 }
+},
+"imex_mode_gcodes": {
+ "category": "G-code",
+ "what": "O G-code ou macro executado no início da impressão para ativar cada modo de impressora com dois cabeçotes independentes (IDEX/IQEX), como cópia ou espelho.",
+ "how": "Cada linha da lista corresponde a um modo. Ao começar a impressão no modo escolhido, o fatiador injeta esse comando para a impressora configurar os carros dos cabeçotes.",
+ "recommended": "Use os comandos do firmware da sua impressora (veja o manual) e deixe vazio se ela tiver um só cabeçote. Os perfis do fabricante já trazem valores prontos.",
+ "warn": "Um comando errado para o firmware pode mover os cabeçotes de forma inesperada. Teste sem filamento antes.",
+ "caption": "Exemplos de comandos de modo duplo no Marlin",
+ "illus": { "type": "gcode", "lines": [ "M605 S1 ; modo normal (cabeçotes independentes)", "M605 S2 ; modo cópia (duplicação)", "M605 S3 ; modo espelho" ], "hl": 1 }
+},
+"imex_mode_names": {
+ "category": "Impressora",
+ "what": "Os nomes que aparecem na interface para cada modo de impressão paralela de impressoras IDEX/IQEX (dois ou mais cabeçotes independentes), como 'Cópia' e 'Espelho'.",
+ "how": "É só o rótulo mostrado ao escolher o modo; o comportamento de cada um vem das opções de ferramentas e de G-code do modo. Cada nome corresponde a um item das outras listas.",
+ "recommended": "Use nomes curtos e claros, por exemplo 'Cópia', 'Espelho', 'Independente'. Deixe vazio se a impressora tem um só cabeçote.",
+ "tip": "Mantenha a mesma ordem das listas de ferramentas e de G-code para não confundir os modos.",
+ "illus": { "type": "card", "title": "Modos de impressão paralela", "items": ["Modo 1: Independente", "Modo 2: Cópia", "Modo 3: Espelho"] }
+},
+"machine_max_acceleration_": {
+ "category": "Limites da máquina",
+ "what": "Os limites de aceleração de cada eixo (X, Y, Z e extrusora). Aceleração é quão rápido o cabeçote consegue ganhar velocidade, em mm/s². Esta linha de modelo gera os campos por eixo.",
+ "how": "O fatiador usa esses valores para estimar o tempo e para não pedir mais do que a impressora aguenta. Eixo Z e extrusora são bem mais lentos que X e Y. Aceleração alta imprime mais rápido, mas causa vibração (ecos) na parede.",
+ "values": [
+  { "label": "X e Y, impressora comum", "value": "500 a 3000 mm/s²", "note": "mesa móvel, firmware Marlin" },
+  { "label": "X e Y, impressora rápida", "value": "5000 a 20000 mm/s²", "note": "estrutura rígida e input shaping" },
+  { "label": "Eixo Z", "value": "100 a 500 mm/s²", "note": "movimento lento do fuso" }
+ ],
+ "recommended": "Use o valor do perfil da sua impressora. Reduza só se notar vibração ou perda de passos.",
+ "warn": "Valores acima do que a máquina suporta podem pular passos e deslocar camadas.",
+ "caption": "Aceleração máxima por eixo",
+ "illus": { "type": "scale", "min": 0, "max": 20000, "unit": "mm/s²", "grad": "speed", "left": "suave", "right": "agressivo", "markers": [ { "v": 1500, "t": "comum", "rec": true }, { "v": 5000, "t": "rápida" }, { "v": 15000, "t": "muito rápida" } ] }
+},
+"machine_max_acceleration_extruding": {
+ "category": "Limites da máquina",
+ "what": "A aceleração máxima que o firmware aceita nos movimentos em que a impressora está depositando plástico (comando M204 P), em mm/s². Há dois valores: modo normal e modo silencioso.",
+ "how": "Em cada início e fim de trajeto de impressão, o cabeçote acelera ou freia. Quanto maior o valor, mais rápido muda de velocidade, mas aumenta a vibração e as marcas na parede (ghosting).",
+ "more_title": "Aumentando", "more": "Impressão mais rápida em peças com muitos cantos, com risco de ecos e perda de precisão.",
+ "less_title": "Diminuindo", "less": "Movimentos mais suaves e paredes mais limpas, com mais tempo de impressão.",
+ "values": [
+  { "label": "Padrão do perfil", "value": "1500 mm/s²", "note": "modo normal; silencioso 1250" },
+  { "label": "Impressora comum", "value": "500 a 3000 mm/s²", "note": "mesa móvel" },
+  { "label": "Impressora rápida", "value": "5000 a 10000 mm/s²", "note": "estrutura rígida com compensação de vibração" }
+ ],
+ "recommended": "Mantenha o valor do perfil. Reduza se aparecerem ondulações atrás de cantos e furos.",
+ "warn": "Este é o limite da máquina; os valores de aceleração do processo não passam dele.",
+ "caption": "Aceleração máxima ao imprimir",
+ "illus": { "type": "scale", "min": 0, "max": 12000, "unit": "mm/s²", "grad": "speed", "left": "suave", "right": "agressivo", "markers": [ { "v": 1500, "t": "padrão", "rec": true }, { "v": 3000, "t": "comum alta" }, { "v": 8000, "t": "rápida" } ] }
+},
+"machine_max_acceleration_retracting": {
+ "category": "Limites da máquina",
+ "what": "A aceleração máxima do motor da extrusora ao fazer a retração e a recarga do filamento (comando M204 R), em mm/s². Dois valores: normal e silencioso.",
+ "how": "O recuo do filamento é um movimento curto e rápido. Esse limite diz ao firmware com que rapidez o motor da extrusora pode ganhar velocidade nesse movimento. Valor baixo deixa a retração mais lenta e menos eficaz.",
+ "more_title": "Aumentando", "more": "Retração mais rápida e eficiente contra fiozinhos, com risco de o motor da extrusora perder passos.",
+ "less_title": "Diminuindo", "less": "Retração mais suave, mas pode deixar escorrimento (stringing).",
+ "values": [
+  { "label": "Padrão do perfil", "value": "1500 mm/s²", "note": "modo normal; silencioso 1250" },
+  { "label": "Comum", "value": "1000 a 3000 mm/s²", "note": "direct drive" },
+  { "label": "Rápido", "value": "5000 mm/s²", "note": "extrusora forte" }
+ ],
+ "recommended": "Mantenha o valor do perfil da impressora; o firmware pode ignorá-lo se não usar M204 R.",
+ "caption": "Aceleração máxima do motor ao retrair",
+ "illus": { "type": "scale", "min": 0, "max": 6000, "unit": "mm/s²", "grad": "speed", "left": "suave", "right": "agressivo", "markers": [ { "v": 1500, "t": "padrão", "rec": true }, { "v": 3000, "t": "rápida" } ] }
+},
+"machine_max_acceleration_travel": {
+ "category": "Limites da máquina",
+ "what": "A aceleração máxima nos deslocamentos em que o bico anda sem imprimir (comando M204 T), em mm/s². Só se aplica ao firmware Marlin 2. Dois valores: normal e silencioso.",
+ "how": "Deslocamentos não deixam marcas na peça, então podem usar aceleração mais alta que a de impressão. Valor 0 significa 'não definir': o firmware usa o limite padrão dele.",
+ "more_title": "Aumentando", "more": "Deslocamentos mais rápidos, economizam tempo em peças com muitos saltos; barulho e vibração maiores.",
+ "less_title": "Diminuindo", "less": "Deslocamentos mais suaves e silenciosos, com um pouco mais de tempo de impressão.",
+ "values": [
+  { "label": "Não definido", "value": "0", "note": "padrão; firmware decide" },
+  { "label": "Comum", "value": "1500 a 5000 mm/s²", "note": "mesa móvel" },
+  { "label": "Rápida", "value": "10000 mm/s²", "note": "estrutura rígida" }
+ ],
+ "recommended": "Deixe em 0 se não tiver certeza. Defina um valor só em impressoras com Marlin 2 e se quiser acelerar deslocamentos.",
+ "warn": "Acelerações altas no deslocamento fazem a mesa móvel balançar e podem derrubar peças altas e instáveis.",
+ "caption": "Aceleração máxima ao deslocar sem imprimir",
+ "illus": { "type": "scale", "min": 0, "max": 12000, "unit": "mm/s²", "grad": "speed", "left": "suave", "right": "agressivo", "markers": [ { "v": 0, "t": "firmware decide", "rec": true }, { "v": 3000, "t": "comum" }, { "v": 10000, "t": "rápida" } ] }
+},
+"machine_max_jerk_": {
+ "category": "Limites da máquina",
+ "what": "Os limites de 'jerk' de cada eixo (X, Y, Z e extrusora). Jerk é a maior mudança brusca de velocidade que a máquina aceita em um canto sem frear até parar, em mm/s. Esta linha de modelo gera os campos por eixo.",
+ "how": "Com jerk alto, o cabeçote contorna cantos sem desacelerar tanto, o que poupa tempo mas gera vibração e cantos arredondados ou ondulados. Com jerk baixo, os cantos ficam mais limpos e a impressão fica mais lenta.",
+ "values": [
+  { "label": "X e Y, Marlin clássico", "value": "8 a 10 mm/s", "note": "padrão comum" },
+  { "label": "Eixo Z", "value": "0,2 a 0,4 mm/s", "note": "movimento lento" },
+  { "label": "Extrusora (E)", "value": "2,5 a 5 mm/s", "note": "início e fim de retração" }
+ ],
+ "recommended": "Use os valores do perfil. Em firmwares com 'junction deviation', o jerk é ignorado.",
+ "warn": "Valores muito altos fazem a máquina tremer e pular passos nos cantos.",
+ "caption": "Mudança brusca de velocidade permitida",
+ "illus": { "type": "scale", "min": 0, "max": 20, "unit": "mm/s", "grad": "speed", "left": "cantos suaves", "right": "cantos bruscos", "markers": [ { "v": 8, "t": "comum", "rec": true }, { "v": 12, "t": "agressivo" } ] }
+},
+"machine_max_junction_deviation": {
+ "category": "Limites da máquina",
+ "what": "O desvio de junção (junction deviation, comando M205 J) diz o quanto o firmware aceita 'cortar' um canto, em mm, para manter a velocidade sem desacelerar a zero. Só vale se for maior que 0 em Marlin.",
+ "how": "É a versão mais moderna do jerk: calcula a velocidade nos cantos conforme o ângulo. Se sua impressora Marlin 2 usa o jerk clássico, deixe 0. Valores maiores aceleram os cantos, e valores menores deixam tudo mais suave.",
+ "more_title": "Aumentando", "more": "Cantos mais rápidos, porém mais vibração e cantos arredondados.",
+ "less_title": "Diminuindo", "less": "Cantos mais precisos e firmes, com impressão um pouco mais lenta.",
+ "values": [
+  { "label": "Jerk clássico", "value": "0 mm", "note": "desliga o desvio de junção" },
+  { "label": "Padrão", "value": "0,01 mm", "note": "valor inicial do perfil" },
+  { "label": "Máquinas rápidas", "value": "0,02 a 0,05 mm", "note": "ajustar com testes" }
+ ],
+ "recommended": "Mantenha 0,01 mm se a máquina usa junction deviation; use 0 se o firmware usa jerk clássico.",
+ "warn": "Um valor alto demais deixa cantos arredondados e causa ecos.",
+ "caption": "Quanto o canto pode ser 'cortado'",
+ "illus": { "type": "scale", "min": 0, "max": 0.3, "unit": "mm", "grad": "none", "left": "canto preciso", "right": "canto cortado", "markers": [ { "v": 0.01, "t": "padrão", "rec": true }, { "v": 0.05, "t": "rápida" }, { "v": 0.2, "t": "muito alto" } ] }
+},
+"machine_min_extruding_rate": {
+ "category": "Limites da máquina",
+ "what": "A menor velocidade, em mm/s, que o firmware aceita nos movimentos em que a impressora está extrudando (comando M205 S). Abaixo disso, a máquina não faria o movimento.",
+ "how": "Alguns firmwares ignoram movimentos de impressão muito lentos. Com 0 não há velocidade mínima. Raramente é preciso mudar isso.",
+ "recommended": "Deixe em 0, que é o padrão. Só mude se o firmware exigir.",
+ "warn": "Valores acima de 0 podem acelerar trechos que deveriam ser lentos, como cantos e detalhes finos.",
+ "caption": "0 significa sem mínimo",
+ "illus": { "type": "scale", "min": 0, "max": 10, "unit": "mm/s", "grad": "speed", "left": "sem mínimo", "right": "mínimo alto", "markers": [ { "v": 0, "t": "padrão", "rec": true }, { "v": 5, "t": "pouco comum" } ] }
+},
+"machine_min_travel_rate": {
+ "category": "Limites da máquina",
+ "what": "A menor velocidade, em mm/s, que o firmware aceita nos deslocamentos sem impressão (comando M205 T). Com 0, não há mínimo.",
+ "how": "Quando um deslocamento precisaria ser mais lento que esse mínimo, o firmware o executa no mínimo. É um limite do firmware raramente mexido pelo usuário.",
+ "recommended": "Deixe em 0. Mude só se o firmware ou a documentação da sua impressora pedir.",
+ "tip": "Use o valor 0 junto do perfil do fabricante; é o padrão da maioria das impressoras.",
+ "caption": "0 significa sem mínimo",
+ "illus": { "type": "scale", "min": 0, "max": 10, "unit": "mm/s", "grad": "speed", "left": "sem mínimo", "right": "mínimo alto", "markers": [ { "v": 0, "t": "padrão", "rec": true }, { "v": 5, "t": "pouco comum" } ] }
+},
+"material_correction": {
+ "category": "Impressora",
+ "what": "Fatores de correção de tamanho nos eixos X, Y e Z (1 = sem correção), originários da impressão em resina, onde o material encolhe ao curar. Em impressoras de filamento costuma ficar no padrão e quase nunca é usada.",
+ "how": "Cada número multiplica as dimensões do modelo no eixo correspondente. Por exemplo, 1,01 aumenta 1% naquele eixo. Serve para compensar o encolhimento do material.",
+ "values": [
+  { "label": "Sem correção", "value": "1,00 / 1,00 / 1,00", "note": "padrão" },
+  { "label": "Encolhimento leve", "value": "1,005 / 1,005 / 1,00", "note": "compensa 0,5% em X e Y" }
+ ],
+ "recommended": "Deixe em 1,00 nos três eixos. Para ajustar o tamanho em filamento, use as opções de compensação de dimensão e encolhimento do filamento.",
+ "warn": "Fatores diferentes de 1 deformam a peça inteira, não só os furos.",
+ "caption": "Compensação de medidas",
+ "illus": { "type": "xycomp" }
+},
+"other_layers_print_sequence": {
+ "category": "Multimaterial",
+ "what": "A ordem em que os filamentos (ou extrusoras) são impressos dentro das demais camadas, depois da primeira, em impressoras com vários filamentos. Uma lista de números de 0 a 16.",
+ "how": "No padrão (0), o fatiador escolhe a ordem para reduzir trocas de ferramenta. Preencher a lista fixa a ordem dos filamentos em cada camada, o que pode ser útil para controlar qual cor fica por cima.",
+ "recommended": "Deixe no padrão (automático). Defina só se precisar de uma ordem específica por motivo de qualidade ou de cor.",
+ "warn": "Ordens fixas aumentam o número de trocas e o desperdício na torre de limpeza.",
+ "illus": { "type": "card", "title": "Ordem nas demais camadas", "items": ["0 = automática (padrão)", "1, 2, 3 = ordem fixa dos filamentos", "Mais trocas = mais purga"] }
+},
+"parallel_printheads_bed_exclude_areas": {
+ "category": "Impressora",
+ "what": "Uma lista de áreas da mesa onde não se imprime, uma para cada quantidade de cabeçotes trabalhando em paralelo: o 1º item vale para 1 cabeçote, o 2º para 2, e assim por diante.",
+ "how": "Em impressoras com cabeçotes que imprimem juntos, cada um ocupa parte da área útil. O fatiador usa essas zonas excluídas para impedir que peças fiquem onde algum cabeçote não alcança. Item vazio significa que não há área excluída.",
+ "recommended": "Deixe vazio, a menos que sua impressora tenha cabeçotes em paralelo e o perfil de fábrica já defina as áreas.",
+ "warn": "Áreas erradas podem permitir peças em locais inalcançáveis ou bloquear parte da mesa sem necessidade.",
+ "caption": "Zona da mesa fora de alcance",
+ "illus": { "type": "bed", "w": 300, "h": 300, "kind": "exclude", "label": "área excluída" }
+},
+"plugins": {
+ "category": "Impressora",
+ "what": "A lista de plugins (extensões) e de capacidades específicas que este perfil usa, guardada no formato nome;uuid;capacidade. É preenchida automaticamente pelo Pelagic.",
+ "how": "Quando um perfil depende de uma extensão, o fatiador registra aqui qual plugin e qual recurso dele são usados, para avisar se estiver faltando em outro computador.",
+ "recommended": "Não edite. O Pelagic mantém essa lista sozinho ao ativar ou remover plugins no perfil.",
+ "warn": "Mexer no texto à mão pode quebrar a ligação do perfil com o plugin.",
+ "illus": { "type": "card", "title": "Plugin usado", "items": ["nome: meu-plugin", "uuid: identificador único", "capacidade: o recurso usado"] }
+},
+"prime_volume_mode": {
+ "category": "Multimaterial",
+ "what": "Escolhe como o fatiador calcula os volumes de 'prime' (preparo do bico) e de purga da torre de limpeza em impressoras com várias extrusoras: padrão, econômico (Saving) ou rápido (Fast).",
+ "how": "Cada troca de extrusora precisa limpar o bico antes de imprimir. O modo Padrão equilibra, o Econômico tenta gastar menos filamento e o Rápido prioriza menos tempo. A diferença exata depende da impressora.",
+ "values": [
+  { "label": "Padrão", "value": "Default", "note": "equilíbrio recomendado" },
+  { "label": "Econômico", "value": "Saving", "note": "menos desperdício de filamento" },
+  { "label": "Rápido", "value": "Fast", "note": "menos tempo de preparo" }
+ ],
+ "recommended": "Use Padrão. Teste Econômico ou Rápido só em impressoras com várias extrusoras e confira se as cores saem limpas.",
+ "warn": "Modos que reduzem a purga podem deixar mistura de cores na transição entre materiais.",
+ "illus": { "type": "tower" }
+},
+"print_extruder_id": {
+ "category": "Impressora",
+ "what": "O número da extrusora usada para imprimir com este perfil, começando em 1. O padrão é 1, a primeira (e geralmente única) extrusora.",
+ "how": "Em impressoras com mais de uma extrusora, indica qual delas executa a impressão deste perfil. O fatiador usa esse número para gerar os comandos de troca de ferramenta corretos.",
+ "recommended": "Deixe em 1 em impressoras de uma extrusora. Em máquinas com várias, defina o número da extrusora que o perfil deve usar.",
+ "warn": "Um número maior que o de extrusoras existentes faz o G-code pedir uma ferramenta que não existe.",
+ "illus": { "type": "card", "title": "Extrusora usada", "items": ["1 = primeira extrusora (padrão)", "2 = segunda extrusora", "Só importa com várias extrusoras"] }
+}
+}

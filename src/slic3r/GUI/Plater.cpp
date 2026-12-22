@@ -191,6 +191,7 @@
 
 #include "GUI.hpp"
 #include "GUI_App.hpp"
+#include "PelagicUi.hpp"
 #include "Shortcuts.hpp"
 #include "GUI_ObjectList.hpp"
 #ifdef __WXGTK__
@@ -14492,11 +14493,11 @@ void Plater::priv::set_project_name(const wxString& project_name)
     m_project_name = project_name;
     //update topbar title
 #ifdef __APPLE__
-    wxGetApp().mainframe->SetTitle(m_project_name + wxString::FromUTF8(" — Pelagic"));
+    wxGetApp().mainframe->SetTitle(m_project_name + wxString::FromUTF8((GUI::pelagic_ui::is_test_channel() ? " — Pelagic TESTE" : " — Pelagic")));
     if (!m_project_name.IsEmpty())
         wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(m_project_name + " - Pelagic");
+    wxGetApp().mainframe->SetTitle(m_project_name + (GUI::pelagic_ui::is_test_channel() ? " - Pelagic TESTE" : " - Pelagic"));
     wxGetApp().mainframe->topbar()->SetTitle(m_project_name);
 #endif
 }
@@ -14513,10 +14514,10 @@ void Plater::priv::update_title_dirty_status()
         title = m_project_name;
 
 #ifdef __APPLE__
-    wxGetApp().mainframe->SetTitle(title + wxString::FromUTF8(" — Pelagic"));
+    wxGetApp().mainframe->SetTitle(title + wxString::FromUTF8((GUI::pelagic_ui::is_test_channel() ? " — Pelagic TESTE" : " — Pelagic")));
     wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(title + " - Pelagic");
+    wxGetApp().mainframe->SetTitle(title + (GUI::pelagic_ui::is_test_channel() ? " - Pelagic TESTE" : " - Pelagic"));
     wxGetApp().mainframe->topbar()->SetTitle(title);
 #endif    
 }

@@ -8,12 +8,37 @@
 #include <cmath>
 #include <memory>
 #include <wx/spinctrl.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+#include <cstdlib>
+#include <string>
 
 namespace Slic3r { namespace GUI { namespace pelagic_ui {
 
-const wxColour kAbyss(0x04, 0x14, 0x1D), kDeep(0x0B, 0x3B, 0x4D), kCard(0x0A, 0x22, 0x2E), kCardEdge(0x14, 0x3C, 0x4B), kCyan(0x5B, 0xE6, 0xD6),
-    kOcean(0x0F, 0x9B, 0xB0), kFoam(0xF2, 0xFF, 0xFD), kMist(0x9F, 0xD9, 0xD3), kTide(0x84, 0xB4, 0xBA), kWarn(0xF5, 0xB9, 0x4A),
-    kDanger(0xFF, 0x6B, 0x6B), kOk(0x6B, 0xE5, 0x9B);
+bool is_test_channel()
+{
+    static const bool test = [] {
+#ifdef __APPLE__
+        char buf[4096];
+        uint32_t n = sizeof(buf);
+        if (_NSGetExecutablePath(buf, &n) == 0 && std::string(buf).find("Pelagic Test.app") != std::string::npos) return true;
+#endif
+        return std::getenv("PELAGIC_TEST_CHANNEL") != nullptr;
+    }();
+    return test;
+}
+
+namespace {
+// stable = blue/teal "Pelagic" palette; test channel = same roles in red so the two can never be confused
+wxColour pick(const wxColour& stable, const wxColour& test) { return is_test_channel() ? test : stable; }
+} // namespace
+
+const wxColour kAbyss = pick(wxColour(0x04, 0x14, 0x1D), wxColour(0x1D, 0x07, 0x08)), kDeep = pick(wxColour(0x0B, 0x3B, 0x4D), wxColour(0x4D, 0x12, 0x0B)),
+               kCard = pick(wxColour(0x0A, 0x22, 0x2E), wxColour(0x2E, 0x10, 0x10)), kCardEdge = pick(wxColour(0x14, 0x3C, 0x4B), wxColour(0x4B, 0x1A, 0x14)),
+               kCyan = pick(wxColour(0x5B, 0xE6, 0xD6), wxColour(0xFF, 0x6A, 0x5C)), kOcean = pick(wxColour(0x0F, 0x9B, 0xB0), wxColour(0xD1, 0x3B, 0x30)),
+               kFoam = pick(wxColour(0xF2, 0xFF, 0xFD), wxColour(0xFF, 0xF2, 0xF0)), kMist = pick(wxColour(0x9F, 0xD9, 0xD3), wxColour(0xD9, 0xA3, 0x9F)),
+               kTide = pick(wxColour(0x84, 0xB4, 0xBA), wxColour(0xBA, 0x88, 0x84)), kWarn(0xF5, 0xB9, 0x4A), kDanger(0xFF, 0x6B, 0x6B), kOk(0x6B, 0xE5, 0x9B);
 
 wxFont font_of(wxWindow* w, int delta_pt, bool bold)
 {

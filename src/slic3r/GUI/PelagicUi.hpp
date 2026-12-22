@@ -11,7 +11,11 @@
 
 namespace Slic3r { namespace GUI { namespace pelagic_ui {
 
-// Palette (pelagic/branding/BRAND.md)
+// true when this binary runs from "Pelagic Test.app" (test channel: red palette, "TESTE" in the title). The stable app is "Pelagic.app".
+bool is_test_channel();
+
+// Palette (pelagic/branding/BRAND.md); the test channel gets a red variant of it at start-up
+
 extern const wxColour kAbyss, kDeep, kCard, kCardEdge, kCyan, kOcean, kFoam, kMist, kTide, kWarn, kDanger, kOk;
 
 class Button : public wxControl

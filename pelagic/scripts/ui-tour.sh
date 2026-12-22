@@ -4,17 +4,17 @@
 set -euo pipefail
 OUT="${1:?pasta de saida}"; MODEL="${2:-}"; mkdir -p "$OUT"
 START=30; GAP=9
-pkill -f "/Applications/Pelagic.app/Contents/MacOS/" 2>/dev/null || true; sleep 2
+pkill -f "/Applications/Pelagic Test.app/Contents/MacOS/" 2>/dev/null || true; sleep 2
 ENVARGS=(--env PELAGIC_TOUR=$START --env PELAGIC_DEMO=1)
 [ -n "${ACCOUNTS:-}" ] && ENVARGS+=(--env PELAGIC_TOUR_ACCOUNTS=1)
 [ -n "$MODEL" ] && ENVARGS+=(--env PELAGIC_TOUR_MODEL="$MODEL")
-open -a /Applications/Pelagic.app "${ENVARGS[@]}"
+open -a "/Applications/Pelagic Test.app" "${ENVARGS[@]}"
 cat > /tmp/pelagic_wid.swift <<'SW'
 import CoreGraphics
 // uso: wid [trecho-do-titulo]  (sem argumento: janela principal, isto e, a que nao e o painel da maquina)
 let want = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
 let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String:Any]]
-for w in l where (w["kCGWindowOwnerName"] as? String) == "Pelagic" {  // o painel flutua (camada diferente de 0)
+for w in l where ((w["kCGWindowOwnerName"] as? String) ?? "").hasPrefix("Pelagic") {  // o painel flutua (camada diferente de 0)
   let n = (w["kCGWindowName"] as? String) ?? ""
   if want.isEmpty ? (!n.contains("quina") && (w["kCGWindowLayer"] as? Int) == 0) : n.contains(want) { print(w["kCGWindowNumber"]!); break }
 }
