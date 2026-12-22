@@ -1,0 +1,2704 @@
+{
+ "imex_firmware_managed_zones": {
+  "category": "Impressora",
+  "what": "Define quem posiciona as cópias da peça em impressoras de duas cabeças independentes (IDEX): o fatiador ou o firmware da própria impressora.",
+  "how": "Ligado: o fatiador gera o G-code como se a peça da zona principal estivesse no centro da mesa (0,0), e o firmware desloca ou espelha esse trabalho para cada zona física. Desligado: o fatiador já escreve as coordenadas reais de cada zona.",
+  "more_title": "Ligado",
+  "more": "O G-code fica centralizado na origem e o firmware aplica os deslocamentos de cópia/espelho (ex.: modo de duplicação do RepRapFirmware).",
+  "less_title": "Desligado",
+  "less": "O fatiador escreve as posições reais na mesa; é o comportamento correto para a grande maioria das impressoras.",
+  "recommended": "Deixe desligado. Ligue só se o firmware da sua IDEX aplicar sozinho os deslocamentos no modo cópia/espelho.",
+  "warn": "Ligar numa impressora que não faz esse deslocamento imprime tudo no lugar errado, no meio da mesa. Não tem efeito no modo Primário.",
+  "caption": "Quem calcula a posição da cópia: fatiador ou firmware.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "bed",
+     "w": 300,
+     "h": 200,
+     "label": "fatiador posiciona cada zona"
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "bed",
+     "w": 300,
+     "h": 200,
+     "label": "G-code em (0,0); firmware copia"
+    }
+   }
+  }
+ },
+ "imex_gantry_count": {
+  "category": "Impressora",
+  "what": "Quantos eixos Y (pórticos) independentes a impressora tem. Cada pórtico carrega seu próprio conjunto de cabeças de impressão.",
+  "how": "Com 1 pórtico (IDEX ou IQEX de trilho único), a mesa é dividida em zonas lado a lado. Com 2 pórticos, a mesa é dividida em fileiras, cada uma atendida por um pórtico.",
+  "more_title": "2 pórticos",
+  "more": "A mesa é dividida em linhas (frente e fundo) e o fatiador precisa evitar colisões entre os dois eixos.",
+  "less_title": "1 pórtico",
+  "less": "Mesa dividida apenas em esquerda e direita; é o caso de uma IDEX comum.",
+  "values": [
+   {
+    "label": "IDEX comum",
+    "value": "1",
+    "note": "duas cabeças no mesmo eixo"
+   },
+   {
+    "label": "IQEX de dois pórticos",
+    "value": "2",
+    "note": "quatro zonas na mesa"
+   }
+  ],
+  "recommended": "Use 1 em qualquer impressora de duas cabeças comum. Só use 2 se a sua máquina realmente tem dois eixos Y.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "1 pórtico",
+    "illus": {
+     "type": "bed",
+     "w": 300,
+     "h": 200,
+     "label": "zonas lado a lado"
+    }
+   },
+   "b": {
+    "title": "2 pórticos",
+    "illus": {
+     "type": "bed",
+     "w": 300,
+     "h": 300,
+     "label": "zonas em fileiras"
+    }
+   }
+  }
+ },
+ "imex_tools_per_gantry": {
+  "category": "Impressora",
+  "what": "Quantas cabeças de impressão independentes existem em cada pórtico, ao longo do eixo X (da esquerda para a direita).",
+  "how": "O fatiador usa esse número para saber em quantas zonas de largura a mesa se divide e quantas ferramentas (T0, T1...) podem imprimir ao mesmo tempo.",
+  "more_title": "Mais cabeças",
+  "more": "Mais zonas de impressão em paralelo, mas cada cabeça ocupa espaço e reduz a área útil de cada uma.",
+  "less_title": "Menos cabeças",
+  "less": "Menos zonas e mais área livre para cada ferramenta.",
+  "values": [
+   {
+    "label": "IDEX",
+    "value": "2",
+    "note": "duas cabeças independentes"
+   },
+   {
+    "label": "Máximo permitido",
+    "value": "4",
+    "note": "máquinas especiais"
+   }
+  ],
+  "recommended": "2 para uma IDEX. O valor do perfil da impressora costuma estar certo; mude só se souber o motivo.",
+  "illus": {
+   "type": "scale",
+   "min": 1,
+   "max": 4,
+   "unit": "cabeças",
+   "grad": "none",
+   "left": "menos",
+   "right": "mais",
+   "markers": [
+    {
+     "v": 1,
+     "t": "única"
+    },
+    {
+     "v": 2,
+     "t": "IDEX",
+     "rec": true
+    },
+    {
+     "v": 4,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "imex_tool_layout": {
+  "category": "Impressora",
+  "what": "Indica em qual canto da mesa fica fisicamente a ferramenta T1 (a primeira cabeça). Isso diz ao fatiador qual cabeça atende qual zona.",
+  "how": "Em IDEX só importa esquerda ou direita. Em máquinas de dois pórticos, os quatro cantos são possíveis: frente é o lado perto de você (Y menor) e fundo é o lado de trás da máquina (Y maior).",
+  "values": [
+   {
+    "label": "Frente-esquerda",
+    "value": "front-left",
+    "note": "padrão; T1 perto de você, à esquerda"
+   },
+   {
+    "label": "Frente-direita",
+    "value": "front-right",
+    "note": "T1 perto de você, à direita"
+   },
+   {
+    "label": "Fundo-esquerda",
+    "value": "rear-left",
+    "note": "só em máquinas de dois pórticos"
+   },
+   {
+    "label": "Fundo-direita",
+    "value": "rear-right",
+    "note": "só em máquinas de dois pórticos"
+   }
+  ],
+  "recommended": "Escolha o canto real onde a ferramenta T1 fica na sua máquina. Se escolher errado, as peças vão para a zona da outra cabeça.",
+  "warn": "Posição errada faz o fatiador mandar a peça para a zona da cabeça trocada, podendo causar colisão.",
+  "caption": "Vista de cima da mesa: o canto marcado é a posição da ferramenta T1.",
+  "illus": {
+   "type": "bed",
+   "w": 300,
+   "h": 200,
+   "label": "T1 no canto frente-esquerda"
+  }
+ },
+ "imex_nozzle_clearance_x": {
+  "category": "Impressora",
+  "what": "A distância, no eixo X, entre a ponta do bico e a borda do carro (a peça que carrega a cabeça) do lado onde as duas cabeças podem se bater.",
+  "how": "O fatiador usa esse número para calcular a largura da faixa proibida em cada divisa de zona: se a peça entrar nela, a outra cabeça poderia bater no carro.",
+  "more_title": "Maior",
+  "more": "Faixa proibida mais larga: mais segurança contra colisão, mas menos espaço útil na mesa.",
+  "less_title": "Menor",
+  "less": "Mais espaço de impressão, porém com risco de colisão se o valor for menor que a medida real.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "30 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Carro compacto",
+    "value": "20 mm",
+    "note": "medido na sua máquina"
+   },
+   {
+    "label": "Carro grande",
+    "value": "40 mm",
+    "note": "com margem"
+   }
+  ],
+  "recommended": "Meça da ponta do bico até a borda do carro no lado da colisão e use esse valor, com 1 a 2 mm de folga.",
+  "warn": "Não use um valor menor que a medida real: as cabeças podem bater.",
+  "illus": {
+   "type": "bed",
+   "w": 300,
+   "h": 200,
+   "kind": "exclude",
+   "label": "faixa proibida em X nas divisas"
+  }
+ },
+ "imex_nozzle_clearance_y": {
+  "category": "Impressora",
+  "what": "A distância, no eixo Y (frente-fundo), entre a ponta do bico e a borda do carro do lado onde pode haver colisão entre pórticos.",
+  "how": "Funciona como a folga em X, mas no sentido frente-fundo. O fatiador transforma esse valor em uma faixa proibida em cada divisa de Y da mesa.",
+  "more_title": "Maior",
+  "more": "Mais segurança e menos área útil nas divisas entre fileiras.",
+  "less_title": "Menor",
+  "less": "Mais área útil, mas risco de os carros se baterem se o valor for pequeno demais.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "30 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Carro compacto",
+    "value": "20 mm",
+    "note": "medido na máquina"
+   }
+  ],
+  "recommended": "Meça na máquina, da ponta do bico à borda do carro no sentido Y. Em IDEX de um só pórtico esse valor quase não influencia.",
+  "warn": "Valor menor que o real pode causar colisão entre cabeças.",
+  "illus": {
+   "type": "bed",
+   "w": 300,
+   "h": 300,
+   "kind": "exclude",
+   "label": "faixa proibida em Y nas divisas"
+  }
+ },
+ "imex_carriage_margin": {
+  "category": "Impressora",
+  "what": "Uma faixa de aviso desenhada dentro da zona principal, junto às divisas do carro. Ela serve de lembrete para deixar um espaço extra perto da borda da zona.",
+  "how": "É apenas visual (não bloqueia nada): peças colocadas nessa faixa ainda são fatiadas normalmente. Diferente da folga do bico, esta margem não impede impressão.",
+  "more_title": "Maior",
+  "more": "Faixa de aviso mais larga na mesa virtual, empurrando você a deixar mais folga.",
+  "less_title": "Zero",
+  "less": "Sem faixa de aviso; só valem as zonas proibidas reais.",
+  "values": [
+   {
+    "label": "Sem aviso",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Folga extra",
+    "value": "5 a 10 mm",
+    "note": "peças grandes"
+   }
+  ],
+  "recommended": "Deixe em 0 mm. Use 5 a 10 mm se quiser um aviso visual de folga extra perto das divisas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem faixa",
+   "right": "faixa larga",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 10,
+     "t": "folga extra"
+    },
+    {
+     "v": 50,
+     "t": "bem larga"
+    }
+   ]
+  }
+ },
+ "imex_viz_theme": {
+  "category": "Impressora",
+  "what": "As cores usadas para pintar as zonas da mesa em impressoras de duas cabeças (IDEX/IQEX). Não muda o G-code, só como você vê as zonas na tela.",
+  "how": "Cada tema troca a paleta para facilitar a distinção das zonas. Os temas para daltonismo evitam combinações de cores difíceis de separar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "standard",
+    "note": "cores normais"
+   },
+   {
+    "label": "Deuteranopia / Protanopia",
+    "value": "deuteranopia",
+    "note": "para quem confunde vermelho e verde"
+   },
+   {
+    "label": "Tritanopia",
+    "value": "tritanopia",
+    "note": "para quem confunde azul e amarelo"
+   },
+   {
+    "label": "Alto contraste",
+    "value": "high_contrast",
+    "note": "cores bem distintas"
+   }
+  ],
+  "recommended": "Padrão para quem enxerga todas as cores. Escolha o tema de daltonismo que corresponde à sua visão.",
+  "tip": "Se estiver em dúvida, teste os temas: a mudança é só visual e pode ser desfeita a qualquer momento.",
+  "illus": {
+   "type": "card",
+   "title": "Temas de cores das zonas",
+   "items": [
+    "Padrão: paleta normal",
+    "Deuteranopia/Protanopia: sem depender de vermelho x verde",
+    "Tritanopia: sem depender de azul x amarelo",
+    "Alto contraste: cores bem separadas"
+   ]
+  }
+ },
+ "nozzle_diameter": {
+  "category": "Impressora",
+  "what": "O diâmetro do furo na ponta do bico, por onde sai o plástico derretido. É a medida mais importante do hardware para definir detalhe e velocidade.",
+  "how": "O fatiador baseia a largura das linhas, a altura máxima das camadas e o fluxo nesse número. Ele precisa ser igual ao bico realmente instalado na impressora.",
+  "more_title": "Bico maior",
+  "more": "Imprime mais rápido e mais forte, mas perde detalhes finos.",
+  "less_title": "Bico menor",
+  "less": "Mais detalhe em peças pequenas, porém demora muito mais e entope com mais facilidade.",
+  "values": [
+   {
+    "label": "Detalhes finos",
+    "value": "0,2 mm",
+    "note": "miniaturas, impressão lenta"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,4 mm",
+    "note": "o mais comum, uso geral"
+   },
+   {
+    "label": "Rápido",
+    "value": "0,6 mm",
+    "note": "peças grandes"
+   },
+   {
+    "label": "Muito rápido",
+    "value": "0,8 mm",
+    "note": "peças enormes, pouco detalhe"
+   }
+  ],
+  "recommended": "0,4 mm na maioria das impressoras. Troque o valor sempre que trocar o bico físico.",
+  "warn": "Se o número informado for diferente do bico instalado, o fluxo fica errado e a peça sai com falhas.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "0,4 mm",
+    "illus": {
+     "type": "nozzle",
+     "d": 0.4,
+     "note": "uso geral"
+    }
+   },
+   "b": {
+    "title": "0,8 mm",
+    "illus": {
+     "type": "nozzle",
+     "d": 0.8,
+     "note": "rápido, menos detalhe"
+    }
+   }
+  }
+ },
+ "nozzle_type": {
+  "category": "Impressora",
+  "what": "O material de que o bico é feito. Isso define o quanto ele resiste ao desgaste e quais filamentos você pode usar.",
+  "how": "O Pelagic usa essa informação para avisar quando um filamento abrasivo (com fibra de carbono ou vidro) é incompatível com um bico mole, como o de latão.",
+  "values": [
+   {
+    "label": "Latão",
+    "value": "brass",
+    "note": "barato, conduz bem o calor; desgasta com filamentos abrasivos"
+   },
+   {
+    "label": "Aço inoxidável",
+    "value": "stainless_steel",
+    "note": "mais resistente, bom para uso alimentar"
+   },
+   {
+    "label": "Aço endurecido",
+    "value": "hardened_steel",
+    "note": "aguenta fibra de carbono e vidro"
+   },
+   {
+    "label": "Carbeto de tungstênio",
+    "value": "tungsten_carbide",
+    "note": "o mais resistente ao desgaste"
+   }
+  ],
+  "recommended": "Escolha o material do bico que está na sua impressora. Latão basta para PLA, PETG, ABS e TPU; para filamentos com fibra use aço endurecido ou carbeto.",
+  "warn": "Filamento com fibra de carbono ou vidro em bico de latão desgasta o furo em poucas horas e piora a qualidade.",
+  "illus": {
+   "type": "card",
+   "title": "Material do bico",
+   "items": [
+    "Latão: uso geral, barato",
+    "Aço inoxidável: mais durável",
+    "Aço endurecido: aguenta filamentos abrasivos",
+    "Carbeto de tungstênio: desgaste mínimo"
+   ]
+  }
+ },
+ "nozzle_volume_type": {
+  "category": "Impressora",
+  "what": "O tipo de bico quanto à vazão: padrão ou de alto fluxo (que derrete e empurra mais plástico por segundo). Cada extrusora pode ter o seu.",
+  "how": "Bicos de alto fluxo têm a câmara de fusão maior ou mais longa e aguentam velocidades e vazões maiores. O fatiador usa o tipo escolhido para selecionar os limites de vazão corretos.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Standard",
+    "note": "a maioria das impressoras"
+   },
+   {
+    "label": "Alto fluxo",
+    "value": "High Flow",
+    "note": "imprime mais rápido"
+   },
+   {
+    "label": "Alto fluxo para TPU",
+    "value": "TPU High Flow",
+    "note": "filamento flexível"
+   },
+   {
+    "label": "Fluxo extra alto",
+    "value": "Extra High Flow",
+    "note": "máquinas especiais"
+   }
+  ],
+  "recommended": "Mantenha o tipo que corresponde ao bico instalado, normalmente 'Padrão'. O perfil da impressora costuma estar certo.",
+  "warn": "Escolher alto fluxo com um bico comum faz o fatiador pedir mais plástico do que o bico derrete, causando falhas.",
+  "illus": {
+   "type": "card",
+   "title": "Tipos de volume de bico",
+   "items": [
+    "Padrão: uso geral",
+    "Alto fluxo: derrete mais por segundo",
+    "Híbrido: combina dois tipos",
+    "TPU alto fluxo: ajustado para flexível",
+    "Extra alto fluxo: vazões muito grandes"
+   ]
+  }
+ },
+ "nozzle_volume": {
+  "category": "Impressora",
+  "what": "O volume de plástico que cabe no caminho entre o cortador de filamento e a ponta do bico. É a quantidade de filamento que fica dentro do hotend.",
+  "how": "Em trocas de filamento com corte, essa quantidade determina quanto material precisa ser empurrado e descartado para limpar a cor ou o material anterior.",
+  "more_title": "Maior",
+  "more": "Mais plástico antigo dentro do bico, então a troca desperdiça mais filamento.",
+  "less_title": "Menor",
+  "less": "Menos desperdício nas trocas de cor.",
+  "recommended": "Use o valor do perfil da sua impressora (depende do hotend). O padrão 0 significa que não foi informado; mude só se souber o volume real.",
+  "tip": "Esse número costuma vir pronto no perfil das impressoras com cortador de filamento.",
+  "illus": {
+   "type": "card",
+   "title": "Volume do bico",
+   "items": [
+    "Mede o plástico entre o cortador e a ponta do bico",
+    "Mais volume = mais desperdício ao trocar de cor",
+    "O perfil da impressora já traz o valor",
+    "0 = não informado"
+   ]
+  }
+ },
+ "extruder_printable_height": {
+  "category": "Impressora",
+  "what": "A altura máxima em que esta extrusora consegue imprimir, limitada pela mecânica da máquina.",
+  "how": "Se a impressora tem mais de uma extrusora com alturas diferentes (por exemplo uma cabeça mais alta que a outra), o fatiador usa esse limite para não mandar a cabeça para onde ela não alcança.",
+  "more_title": "Maior",
+  "more": "Permite peças mais altas, desde que a máquina realmente alcance.",
+  "less_title": "Menor",
+  "less": "Limita o volume de impressão e protege a máquina de bater no topo.",
+  "values": [
+   {
+    "label": "Impressora pequena",
+    "value": "250 mm",
+    "note": "altura típica"
+   },
+   {
+    "label": "Impressora média",
+    "value": "300 mm",
+    "note": ""
+   },
+   {
+    "label": "Impressora grande",
+    "value": "400 mm ou mais",
+    "note": "consulte o manual"
+   }
+  ],
+  "recommended": "Use a altura útil real da sua máquina, que está no manual. O valor do perfil costuma estar certo.",
+  "warn": "Número maior que o real pode fazer a cabeça bater no topo da estrutura.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 500,
+   "unit": "mm",
+   "grad": "none",
+   "left": "baixo",
+   "right": "alto",
+   "markers": [
+    {
+     "v": 250,
+     "t": "pequena"
+    },
+    {
+     "v": 300,
+     "t": "média",
+     "rec": true
+    },
+    {
+     "v": 400,
+     "t": "grande"
+    }
+   ]
+  }
+ },
+ "extruder_printable_area": {
+  "category": "Impressora",
+  "what": "A região da mesa que esta extrusora consegue alcançar, desenhada como um contorno de pontos. Cada extrusora pode ter a sua.",
+  "how": "Em impressoras com cabeças independentes, cada uma alcança uma parte da mesa. O fatiador só deixa essa extrusora imprimir dentro do seu contorno.",
+  "more_title": "Área maior",
+  "more": "A extrusora alcança mais da mesa.",
+  "less_title": "Área menor",
+  "less": "Limita onde a peça pode ficar, evitando colisões ou trechos inalcançáveis.",
+  "recommended": "Deixe como veio no perfil. Edite só se souber os limites reais de movimento de cada cabeça.",
+  "warn": "Uma área maior que a real faz a cabeça tentar ir além do limite da máquina.",
+  "caption": "A área tracejada mostra onde essa extrusora consegue imprimir.",
+  "illus": {
+   "type": "bed",
+   "w": 300,
+   "h": 200,
+   "label": "área alcançável pela extrusora"
+  }
+ },
+ "extruder_bed_exclude_volumes": {
+  "category": "Impressora",
+  "what": "Regiões da mesa (zonas de colisão) que só esta extrusora precisa evitar, usadas quando cada cabeça é tratada separadamente. Vazio significa nenhuma zona extra.",
+  "how": "Use o mesmo formato (polígono e faixa de altura opcional) das zonas de colisão compartilhadas. No arranjo automático, uma zona não convexa é tratada de forma conservadora, como a caixa que a envolve.",
+  "recommended": "Deixe vazio. Só preencha se a sua máquina tiver um obstáculo (grampo, cabo, outro carro) que apenas esta cabeça encontra.",
+  "tip": "Como o arranjo automático usa a caixa que envolve a zona, prefira formas simples.",
+  "warn": "Formato incorreto do polígono pode fazer a zona ser ignorada.",
+  "illus": {
+   "type": "bed",
+   "w": 300,
+   "h": 200,
+   "kind": "exclude",
+   "label": "zona proibida só para esta extrusora"
+  }
+ },
+ "min_layer_height": {
+  "category": "Qualidade",
+  "what": "A menor altura de camada que esta extrusora pode usar quando a altura de camada adaptativa está ligada.",
+  "how": "Com altura adaptativa, o fatiador usa camadas finas em curvas e detalhes e camadas grossas em partes retas. Este valor é o piso: nenhuma camada ficará mais fina que ele.",
+  "more_title": "Maior",
+  "more": "Menos variação e menos detalhe nas curvas, mas impressão mais rápida.",
+  "less_title": "Menor",
+  "less": "Curvas mais suaves, porém mais camadas e mais tempo.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0,07 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Bico 0,4 mm",
+    "value": "0,08 a 0,10 mm",
+    "note": "mais seguro para a mecânica"
+   }
+  ],
+  "recommended": "0,07 mm é um bom ponto de partida para bico de 0,4 mm. Muita máquina não imprime bem abaixo de 0,05 mm.",
+  "illus": {
+   "type": "layers_side",
+   "compare": [
+    0.07,
+    0.12
+   ],
+   "labels": [
+    "mínima (0,07 mm)",
+    "mais grossa (0,12 mm)"
+   ]
+  }
+ },
+ "max_layer_height": {
+  "category": "Qualidade",
+  "what": "A maior altura de camada que esta extrusora pode usar quando a altura de camada adaptativa está ligada.",
+  "how": "É o teto da camada adaptativa: em áreas retas e sem detalhe o fatiador sobe até esse valor para imprimir mais rápido. O padrão 0 costuma deixar o fatiador escolher automaticamente.",
+  "more_title": "Maior",
+  "more": "Trechos retos imprimem bem mais rápido, mas as camadas ficam visíveis.",
+  "less_title": "Menor",
+  "less": "Acabamento mais uniforme, porém mais tempo de impressão.",
+  "values": [
+   {
+    "label": "Bico 0,4 mm, qualidade",
+    "value": "0,24 mm",
+    "note": "camadas finas"
+   },
+   {
+    "label": "Bico 0,4 mm, rápido",
+    "value": "0,32 mm",
+    "note": "até ~80% do bico"
+   }
+  ],
+  "recommended": "Cerca de 75% do diâmetro do bico, por exemplo 0,30 mm para um bico de 0,4 mm. Nunca passe de 80%.",
+  "warn": "Camada acima de cerca de 80% do bico prejudica a aderência entre camadas.",
+  "illus": {
+   "type": "layers_side",
+   "compare": [
+    0.2,
+    0.32
+   ],
+   "labels": [
+    "camada média (0,20 mm)",
+    "máxima (0,32 mm)"
+   ]
+  }
+ },
+ "extruder_offset": {
+  "category": "Impressora",
+  "what": "O deslocamento (em X e Y) entre a posição desta extrusora e a da extrusora de referência. Corrige o fato de cada bico ficar em um ponto diferente do carro.",
+  "how": "Quando há dois ou mais bicos, o fatiador soma esse deslocamento às coordenadas para que ambos imprimam exatamente no mesmo ponto. A extrusora de referência normalmente fica em 0,0.",
+  "more_title": "Deslocamento maior",
+  "more": "A peça daquela cor sai mais afastada da outra na direção do deslocamento.",
+  "less_title": "Zero",
+  "less": "Sem correção; só correto se o bico estiver exatamente na posição de referência.",
+  "recommended": "Use o valor do perfil (0,0 para a primeira extrusora). Ajuste só se as duas cores saírem desalinhadas.",
+  "tip": "Imprima um quadrado com duas cores: se as bordas não coincidem, o deslocamento está errado.",
+  "illus": {
+   "type": "bed",
+   "w": 220,
+   "h": 220,
+   "label": "bico 2 deslocado em X e Y do bico 1"
+  }
+ },
+ "retract_length_toolchange": {
+  "category": "Retração",
+  "what": "Quanto filamento é puxado para trás antes de trocar de ferramenta (ou de cor). O comprimento é medido no filamento bruto, antes de entrar na extrusora.",
+  "how": "Puxar o filamento para trás evita que o plástico derretido pingue e faça fios enquanto a cabeça troca. É bem maior que a retração comum porque a troca leva mais tempo.",
+  "more_title": "Mais",
+  "more": "Menos fios e gotas durante a troca, mas maior risco de desgastar ou entupir o filamento.",
+  "less_title": "Menos",
+  "less": "Menos desgaste, porém pode pingar ou deixar fios.",
+  "values": [
+   {
+    "label": "Extrusora direta",
+    "value": "2 a 5 mm",
+    "note": "trocas simples"
+   },
+   {
+    "label": "Padrão",
+    "value": "10 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Trocas de cor",
+    "value": "10 a 30 mm",
+    "note": "sistemas multimaterial"
+   }
+  ],
+  "recommended": "Parta do valor do perfil (10 mm) e só mude se houver fios ou pingos na troca.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pouca",
+   "right": "muita",
+   "markers": [
+    {
+     "v": 2,
+     "t": "direta"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 25,
+     "t": "multimaterial"
+    }
+   ]
+  }
+ },
+ "retract_restart_extra_toolchange": {
+  "category": "Retração",
+  "what": "Um pouco a mais de filamento empurrado ao voltar para a ferramenta, depois da troca, além do que foi puxado na retração.",
+  "how": "Compensa a pequena quantidade de plástico que se perdeu ou vazou durante a troca, para retomar a extrusão com o bico bem cheio.",
+  "more_title": "Mais",
+  "more": "Evita falha no começo da linha, mas excesso forma um caroço (bolha) onde a impressão recomeça.",
+  "less_title": "Zero",
+  "less": "Sem compensação extra; o padrão e o que quase sempre funciona.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0 mm",
+    "note": "sem extra"
+   },
+   {
+    "label": "Se o início falha",
+    "value": "0,2 a 0,5 mm",
+    "note": "ajuste fino"
+   }
+  ],
+  "recommended": "Deixe em 0 mm. Aumente aos poucos (0,1 mm) só se a primeira linha depois da troca sair vazia.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "mm",
+   "grad": "none",
+   "left": "nada",
+   "right": "bastante",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.3,
+     "t": "ajuste fino"
+    },
+    {
+     "v": 1,
+     "t": "muito"
+    }
+   ]
+  }
+ },
+ "long_retractions_when_cut": {
+  "category": "Retração",
+  "what": "Recurso experimental: ao trocar de filamento com corte, o filamento é recolhido e cortado a uma distância maior para gastar menos material na limpeza.",
+  "how": "Cortar o filamento mais longe do bico deixa menos plástico antigo para ser expulso na torre de limpeza. Em troca, aumenta o risco de entupir o bico ou de outros problemas.",
+  "more_title": "Ligado",
+  "more": "Troca de cor com muito menos desperdício, mas com risco maior de entupimento.",
+  "less_title": "Desligado",
+  "less": "Troca mais segura, com desperdício normal de purga.",
+  "recommended": "Deixe desligado. Ligue só se quiser economizar filamento e aceitar o risco de entupir o bico.",
+  "warn": "Recurso experimental (beta): pode causar entupimento. Teste com peças pequenas antes de usar em impressões longas.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "retraction",
+     "dist": 2
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "retraction",
+     "dist": 18
+    }
+   }
+  }
+ },
+ "retraction_distances_when_cut": {
+  "category": "Retração",
+  "what": "Quanto o filamento é recolhido antes de ser cortado numa troca de material com a retração longa ligada. Também é um recurso experimental.",
+  "how": "O filamento é puxado nessa distância para que o corte aconteça longe do bico. Quanto maior a retração, menos filamento antigo fica para ser descartado depois.",
+  "more_title": "Maior",
+  "more": "Menos purga necessária, mas maior chance de o filamento não voltar direito ou entupir.",
+  "less_title": "Menor",
+  "less": "Mais seguro, porém com mais desperdício na troca.",
+  "values": [
+   {
+    "label": "Mínimo",
+    "value": "10 mm",
+    "note": "limite inferior"
+   },
+   {
+    "label": "Padrão",
+    "value": "18 mm",
+    "note": "valor inicial"
+   }
+  ],
+  "recommended": "Use o padrão (18 mm) enquanto a retração longa estiver ligada. Só reduza se houver problemas ao recarregar o filamento.",
+  "warn": "Experimental: só faz efeito com 'Retração longa ao cortar' ligada.",
+  "illus": {
+   "type": "scale",
+   "min": 10,
+   "max": 18,
+   "unit": "mm",
+   "grad": "none",
+   "left": "menor",
+   "right": "maior",
+   "markers": [
+    {
+     "v": 10,
+     "t": "mínimo"
+    },
+    {
+     "v": 14,
+     "t": "meio"
+    },
+    {
+     "v": 18,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "material_colour": {
+  "category": "Filamento",
+  "what": "A cor usada para mostrar este material na pré-visualização do fatiador. É só visual, não altera o G-code nem a impressão.",
+  "how": "O valor é um código de cor em hexadecimal (por exemplo #29B2B2, um verde-água). Ajuda a diferenciar os materiais quando você usa várias cores na mesma peça.",
+  "recommended": "Escolha uma cor parecida com a do filamento real, para a pré-visualização ficar fiel. O padrão é um verde-água (#29B2B2).",
+  "tip": "Em impressões multicolor, use cores bem distintas para identificar cada ferramenta na pré-visualização.",
+  "illus": {
+   "type": "card",
+   "title": "Cor do material",
+   "items": [
+    "Só aparece na pré-visualização",
+    "Código hexadecimal, ex.: #29B2B2",
+    "Não muda temperatura nem fluxo",
+    "Ajuda a separar cores numa impressão multicolor"
+   ]
+  }
+ },
+ "bottle_cost": {
+  "category": "Resina",
+  "what": "O preço de um frasco de resina (impressão SLA, com luz UV). O fatiador usa para estimar quanto sua peça custa.",
+  "how": "Junto com o volume do frasco, o fatiador calcula o custo por mililitro e multiplica pelo volume de resina gasto na peça.",
+  "more_title": "Mais caro",
+  "more": "A estimativa de custo da peça sobe.",
+  "less_title": "Zero",
+  "less": "Sem cálculo de custo (o padrão é 0).",
+  "values": [
+   {
+    "label": "Não informado",
+    "value": "0",
+    "note": "padrão, sem estimativa"
+   },
+   {
+    "label": "Resina comum",
+    "value": "valor do frasco",
+    "note": "digite o preço que você pagou"
+   }
+  ],
+  "recommended": "Digite quanto você pagou pelo frasco, na mesma moeda de sempre. Só afeta a estimativa de custo.",
+  "illus": {
+   "type": "icon",
+   "kind": "weight",
+   "caption": "Preço do frasco para estimar o custo da peça"
+  }
+ },
+ "bottle_volume": {
+  "category": "Resina",
+  "what": "A quantidade de resina que vem em um frasco, em mililitros. Serve para calcular quanto custa cada mililitro.",
+  "how": "O custo por mililitro é o preço do frasco dividido por esse volume. O fatiador usa isso para estimar o custo da peça.",
+  "more_title": "Frasco maior",
+  "more": "Custo por mililitro menor para o mesmo preço.",
+  "less_title": "Frasco menor",
+  "less": "Custo por mililitro maior.",
+  "values": [
+   {
+    "label": "Frasco pequeno",
+    "value": "500 ml",
+    "note": ""
+   },
+   {
+    "label": "Padrão",
+    "value": "1000 ml",
+    "note": "1 litro, o mais comum"
+   },
+   {
+    "label": "Frasco grande",
+    "value": "5000 ml",
+    "note": "5 litros"
+   }
+  ],
+  "recommended": "1000 ml se o seu frasco é de 1 litro. Use o volume impresso no rótulo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2000,
+   "unit": "ml",
+   "grad": "none",
+   "left": "pequeno",
+   "right": "grande",
+   "markers": [
+    {
+     "v": 500,
+     "t": "500 ml"
+    },
+    {
+     "v": 1000,
+     "t": "1 litro",
+     "rec": true
+    },
+    {
+     "v": 2000,
+     "t": "2 litros"
+    }
+   ]
+  }
+ },
+ "bottle_weight": {
+  "category": "Resina",
+  "what": "O peso de um frasco de resina, em quilos. Serve para estimar a massa e o custo da peça.",
+  "how": "O fatiador usa o peso do frasco para converter o volume de resina gasto na peça em peso e em custo.",
+  "more_title": "Mais pesado",
+  "more": "Cada grama de resina custa menos para o mesmo preço.",
+  "less_title": "Mais leve",
+  "less": "Cada grama custa mais.",
+  "values": [
+   {
+    "label": "Frasco de 1 litro",
+    "value": "1,0 a 1,1 kg",
+    "note": "resina padrão"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,0 kg",
+    "note": "valor inicial"
+   }
+  ],
+  "recommended": "Use o peso do rótulo do frasco (em kg). Para 1 litro de resina comum, algo perto de 1,1 kg.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "kg",
+   "grad": "none",
+   "left": "leve",
+   "right": "pesado",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "0,5 kg"
+    },
+    {
+     "v": 1,
+     "t": "1 kg",
+     "rec": true
+    },
+    {
+     "v": 1.5,
+     "t": "1,5 kg"
+    }
+   ]
+  }
+ },
+ "material_density": {
+  "category": "Resina",
+  "what": "A densidade da resina: quantos gramas ela pesa por centímetro cúbico. É como comparar o peso de volumes iguais de materiais diferentes.",
+  "how": "O fatiador multiplica o volume da peça pela densidade para estimar o peso e, depois, o custo.",
+  "more_title": "Mais densa",
+  "more": "A mesma peça pesa mais e custa mais na estimativa.",
+  "less_title": "Menos densa",
+  "less": "A mesma peça pesa menos.",
+  "values": [
+   {
+    "label": "Água (referência)",
+    "value": "1,0 g/cm³",
+    "note": "padrão do campo"
+   },
+   {
+    "label": "Resina comum",
+    "value": "1,05 a 1,20 g/cm³",
+    "note": "veja a ficha técnica"
+   }
+  ],
+  "recommended": "Use a densidade da ficha técnica da resina (em geral entre 1,05 e 1,20 g/cm³). Só afeta estimativas de peso e custo.",
+  "illus": {
+   "type": "scale",
+   "min": 0.9,
+   "max": 1.3,
+   "unit": "g/cm³",
+   "grad": "none",
+   "left": "leve",
+   "right": "densa",
+   "markers": [
+    {
+     "v": 1,
+     "t": "água"
+    },
+    {
+     "v": 1.1,
+     "t": "resina comum",
+     "rec": true
+    },
+    {
+     "v": 1.2,
+     "t": "resina carregada"
+    }
+   ]
+  }
+ },
+ "initial_layer_height": {
+  "category": "Resina",
+  "what": "A espessura da primeira camada em impressão de resina (SLA). Ela é a que gruda a peça na plataforma.",
+  "how": "A primeira camada costuma ser bem mais grossa e exposta por mais tempo para garantir aderência firme na plataforma de impressão.",
+  "more_title": "Mais grossa",
+  "more": "Mais aderência na plataforma, mas a base fica menos precisa.",
+  "less_title": "Mais fina",
+  "less": "Base mais precisa, com risco de a peça soltar da plataforma.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0,3 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Alta aderência",
+    "value": "0,4 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "0,3 mm costuma funcionar. Se a peça soltar da plataforma, combine com exposição inicial maior antes de mexer aqui.",
+  "illus": {
+   "type": "layers_side",
+   "h": 0.3,
+   "first": true
+  }
+ },
+ "exposure_time": {
+  "category": "Resina",
+  "what": "O tempo, em segundos, que a luz UV fica ligada para endurecer cada camada normal da resina.",
+  "how": "A resina só endurece onde a luz passa. Tempo curto demais deixa a camada mole e a peça se solta; tempo longo demais engorda os detalhes e os borra.",
+  "more_title": "Mais tempo",
+  "more": "Camada bem curada e firme, mas detalhes grossos e mais difícil de remover.",
+  "less_title": "Menos tempo",
+  "less": "Detalhes mais finos, porém camadas fracas que podem se soltar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "10 s",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Resinas rápidas",
+    "value": "2 a 6 s",
+    "note": "veja o frasco"
+   },
+   {
+    "label": "Resinas lentas",
+    "value": "8 a 15 s",
+    "note": "depende da resina"
+   }
+  ],
+  "recommended": "Use o tempo recomendado pelo fabricante da resina para a sua impressora, e ajuste com um teste de calibração.",
+  "warn": "Tempo errado é a causa mais comum de falhas em resina. Calibre sempre com cada resina nova.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "s",
+   "grad": "none",
+   "left": "pouca luz",
+   "right": "muita luz",
+   "markers": [
+    {
+     "v": 3,
+     "t": "resina rápida"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "resina lenta"
+    }
+   ]
+  }
+ },
+ "initial_exposure_time": {
+  "category": "Resina",
+  "what": "O tempo, em segundos, de luz UV nas primeiras camadas, que fazem a peça grudar na plataforma.",
+  "how": "É bem maior que a exposição normal para garantir que a base endureça forte e grude na plataforma. Depois, a exposição vai diminuindo até o valor normal.",
+  "more_title": "Mais tempo",
+  "more": "Base muito grudada: mais difícil de remover, e o primeiro pedaço da peça engorda.",
+  "less_title": "Menos tempo",
+  "less": "Mais fácil de remover, mas com risco de a peça soltar no meio da impressão.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "15 s",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Resinas rápidas",
+    "value": "20 a 40 s",
+    "note": "veja o frasco"
+   },
+   {
+    "label": "Resinas lentas",
+    "value": "30 a 60 s",
+    "note": "depende da resina"
+   }
+  ],
+  "recommended": "Cerca de 1,5 a 6 vezes a exposição normal, conforme a resina. Siga o fabricante e a calibração.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 90,
+   "unit": "s",
+   "grad": "none",
+   "left": "pouca luz",
+   "right": "muita luz",
+   "markers": [
+    {
+     "v": 15,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 30,
+     "t": "resina rápida"
+    },
+    {
+     "v": 60,
+     "t": "resina lenta"
+    }
+   ]
+  }
+ },
+ "material_print_speed": {
+  "category": "Resina",
+  "what": "A velocidade do movimento da plataforma (ou da cuba) entre as camadas, em impressoras de resina que oferecem dois modos: lento ou rápido.",
+  "how": "No modo lento, a impressora dá mais tempo para a camada se descolar do fundo da cuba. No modo rápido, imprime em menos tempo, mas esforça mais a peça.",
+  "more_title": "Rápido",
+  "more": "Impressão mais curta, com mais esforço de descolamento a cada camada.",
+  "less_title": "Lento",
+  "less": "Descolamento mais suave, que protege peças grandes e finas, mas demora mais.",
+  "values": [
+   {
+    "label": "Rápido",
+    "value": "fast",
+    "note": "padrão, peças pequenas e robustas"
+   },
+   {
+    "label": "Lento",
+    "value": "slow",
+    "note": "peças grandes, finas ou com áreas largas"
+   }
+  ],
+  "recommended": "Comece no modo rápido. Passe para lento se aparecerem falhas de descolamento ou peças soltas da plataforma.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Lento",
+    "illus": {
+     "type": "icon",
+     "kind": "time",
+     "caption": "mais suave, mais demorado"
+    }
+   },
+   "b": {
+    "title": "Rápido",
+    "illus": {
+     "type": "icon",
+     "kind": "speed",
+     "caption": "mais curto, mais esforço"
+    }
+   }
+  }
+ },
+ "faded_layers": {
+  "category": "Resina",
+  "what": "O número de camadas iniciais em que o tempo de exposição diminui gradualmente, indo da exposição inicial (alta) até a exposição normal.",
+  "how": "Em vez de passar bruscamente da exposição inicial para a normal, a transição é feita aos poucos. Isso evita uma mudança abrupta de curagem entre a base e o resto da peça.",
+  "more_title": "Mais camadas",
+  "more": "Transição mais suave, mas a base fica mais grossa e mais difícil de remover.",
+  "less_title": "Menos camadas",
+  "less": "Transição mais rápida, com risco de o plástico trincar na mudança.",
+  "values": [
+   {
+    "label": "Mínimo",
+    "value": "3",
+    "note": "transição rápida"
+   },
+   {
+    "label": "Padrão",
+    "value": "10",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Máximo",
+    "value": "20",
+    "note": "transição longa"
+   }
+  ],
+  "recommended": "10 camadas funciona bem; é raro precisar mudar.",
+  "illus": {
+   "type": "scale",
+   "min": 3,
+   "max": 20,
+   "unit": "camadas",
+   "grad": "none",
+   "left": "transição rápida",
+   "right": "transição lenta",
+   "markers": [
+    {
+     "v": 3,
+     "t": "mínimo"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "supports_enable": {
+  "category": "Suporte (resina)",
+  "what": "Liga ou desliga a geração automática de suportes em impressão de resina (SLA).",
+  "how": "Em resina, a peça fica de cabeça para baixo e pendurada em hastes finas (suportes). Sem suportes, partes suspensas e a própria peça caem ou se deformam.",
+  "more_title": "Ligado",
+  "more": "Suportes gerados onde há balanços e pontos baixos, evitando que a peça caia ou falhe.",
+  "less_title": "Desligado",
+  "less": "Sem hastes e sem marcas, mas só serve se a peça já foi apoiada de outra forma ou não tem balanços.",
+  "recommended": "Deixe ligado na maioria das peças. Desligue só se você mesmo vai apoiar a peça ou ela não tem pontos suspensos.",
+  "warn": "Sem suportes, peças com balanços costumam falhar ou sair incompletas.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 45
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "support",
+     "style": "tree",
+     "gap": 0.2
+    }
+   }
+  }
+ },
+ "support_head_front_diameter": {
+  "category": "Suporte (resina)",
+  "what": "O diâmetro da ponta fina do suporte, a parte que encosta na peça. Em resina, o suporte termina em uma ponta minúscula.",
+  "how": "A ponta precisa ser fina o bastante para sair sem deixar cicatriz grande e firme o bastante para segurar a camada durante a impressão.",
+  "more_title": "Ponta maior",
+  "more": "Segura melhor, mas deixa marcas maiores na superfície.",
+  "less_title": "Ponta menor",
+  "less": "Marca quase invisível, mas pode quebrar e soltar a peça.",
+  "values": [
+   {
+    "label": "Delicado",
+    "value": "0,3 mm",
+    "note": "peças pequenas e leves"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,4 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Peças pesadas",
+    "value": "0,6 a 0,8 mm",
+    "note": "mais firmeza"
+   }
+  ],
+  "recommended": "0,4 mm costuma servir. Aumente para peças pesadas; reduza para miniaturas muito detalhadas.",
+  "illus": {
+   "type": "scale",
+   "min": 0.1,
+   "max": 1,
+   "unit": "mm",
+   "grad": "none",
+   "left": "ponta fina",
+   "right": "ponta grossa",
+   "markers": [
+    {
+     "v": 0.3,
+     "t": "delicado"
+    },
+    {
+     "v": 0.4,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.7,
+     "t": "pesadas"
+    }
+   ]
+  }
+ },
+ "support_head_penetration": {
+  "category": "Suporte (resina)",
+  "what": "Quanto a ponta do suporte entra na peça, em milímetros. Uma pequena penetração garante que a ponta realmente fique presa.",
+  "how": "Se a ponta só encostasse, ela poderia soltar durante a impressão. Entrando um pouquinho, o suporte fica ancorado na peça.",
+  "more_title": "Mais",
+  "more": "Suporte mais preso, mas a marca fica mais funda.",
+  "less_title": "Menos",
+  "less": "Marca mais leve, com risco de a ponta não pegar bem.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0,2 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Marcas mínimas",
+    "value": "0,1 mm",
+    "note": "peças delicadas"
+   },
+   {
+    "label": "Mais firme",
+    "value": "0,3 a 0,5 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "0,2 mm na maioria dos casos. Ajuste só se os suportes soltarem ou deixarem buracos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "mm",
+   "grad": "none",
+   "left": "só encosta",
+   "right": "entra fundo",
+   "markers": [
+    {
+     "v": 0.1,
+     "t": "mínima"
+    },
+    {
+     "v": 0.2,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.5,
+     "t": "firme"
+    }
+   ]
+  }
+ },
+ "support_head_width": {
+  "category": "Suporte (resina)",
+  "what": "O comprimento do trecho fino que liga a ponta do suporte ao pilar principal. É o pescoço do suporte.",
+  "how": "Esse pescoço dá um pouco de distância entre o pilar grosso e a peça, para o corte ficar fácil e a marca, pequena.",
+  "more_title": "Pescoço mais longo",
+  "more": "Mais fácil de remover e com menos marca, mas mais frágil.",
+  "less_title": "Pescoço mais curto",
+  "less": "Suporte mais firme, porém a marca fica maior e o corte mais difícil.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1,0 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Peças pesadas",
+    "value": "0,5 mm",
+    "note": "mais firme"
+   },
+   {
+    "label": "Fácil de remover",
+    "value": "1,5 a 2 mm",
+    "note": "menos marca"
+   }
+  ],
+  "recommended": "1,0 mm funciona bem como ponto de partida.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "curto",
+   "right": "longo",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "firme"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "fácil de tirar"
+    }
+   ]
+  }
+ },
+ "support_pillar_diameter": {
+  "category": "Suporte (resina)",
+  "what": "A espessura do pilar principal do suporte, a haste que desce da peça até a plataforma.",
+  "how": "Pilares grossos aguentam peças mais pesadas e resistem ao esforço do descolamento, mas gastam mais resina e são mais difíceis de limpar.",
+  "more_title": "Mais grosso",
+  "more": "Suporte mais forte, que aguenta peças pesadas.",
+  "less_title": "Mais fino",
+  "less": "Menos resina e menos esforço para remover, porém com risco de quebrar.",
+  "values": [
+   {
+    "label": "Miniaturas",
+    "value": "0,8 mm",
+    "note": "peças leves"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,0 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Peças grandes",
+    "value": "1,5 a 2 mm",
+    "note": "mais firmeza"
+   }
+  ],
+  "recommended": "1,0 mm para uso geral; aumente para peças grandes e pesadas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 4,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fino",
+   "right": "grosso",
+   "markers": [
+    {
+     "v": 0.8,
+     "t": "miniaturas"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "peças grandes"
+    }
+   ]
+  }
+ },
+ "support_small_pillar_diameter_percent": {
+  "category": "Suporte (resina)",
+  "what": "A espessura dos pilares pequenos (usados em pontos de pouca carga) como porcentagem do pilar principal.",
+  "how": "Nem todo ponto precisa de um pilar grosso. Os pontos menos carregados usam pilares mais finos, economizando resina e facilitando a remoção.",
+  "more_title": "Mais",
+  "more": "Pilares pequenos mais grossos, mais parecidos com os principais.",
+  "less_title": "Menos",
+  "less": "Pilares muito finos, mais frágeis, mas com menos marcas.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "metade do pilar principal"
+   },
+   {
+    "label": "Mais firmes",
+    "value": "70%",
+    "note": "peças pesadas"
+   },
+   {
+    "label": "Mais finos",
+    "value": "30%",
+    "note": "peças leves"
+   }
+  ],
+  "recommended": "50% é um bom equilíbrio. Aumente se esses pilares quebrarem.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "none",
+   "left": "finíssimo",
+   "right": "igual ao principal",
+   "markers": [
+    {
+     "v": 30,
+     "t": "fino"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 70,
+     "t": "firme"
+    }
+   ]
+  }
+ },
+ "support_max_bridges_on_pillar": {
+  "category": "Suporte (resina)",
+  "what": "O número máximo de pontes (hastes diagonais) que podem sair de um mesmo pilar de suporte.",
+  "how": "As pontes ligam um pilar a outro ou à peça, dando apoio em vários pontos. Limitar o número evita sobrecarregar um único pilar e uma teia confusa.",
+  "more_title": "Mais pontes",
+  "more": "Pilares mais conectados e suporte mais robusto, porém com mais material.",
+  "less_title": "Menos pontes",
+  "less": "Menos hastes, mas cada pilar fica mais isolado e frágil.",
+  "values": [
+   {
+    "label": "Nenhuma",
+    "value": "0",
+    "note": "sem pontes"
+   },
+   {
+    "label": "Padrão",
+    "value": "3",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Reforçado",
+    "value": "5 a 8",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "3 pontes por pilar é um bom padrão para uso geral.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "pontes",
+   "grad": "none",
+   "left": "nenhuma",
+   "right": "muitas",
+   "markers": [
+    {
+     "v": 0,
+     "t": "nenhuma"
+    },
+    {
+     "v": 3,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 6,
+     "t": "reforçado"
+    }
+   ]
+  }
+ },
+ "support_pillar_connection_mode": {
+  "category": "Suporte (resina)",
+  "what": "O padrão de como os pilares do suporte se ligam entre si por hastes diagonais, formando uma estrutura mais firme.",
+  "how": "Zigue-zague liga os pilares em linha, cruzado liga em cruz e dinâmico escolhe automaticamente o melhor formato conforme a posição dos pilares.",
+  "values": [
+   {
+    "label": "Zigue-zague",
+    "value": "zigzag",
+    "note": "ligações em ziguezague entre pilares vizinhos"
+   },
+   {
+    "label": "Cruzado",
+    "value": "cross",
+    "note": "hastes em X, mais rígido"
+   },
+   {
+    "label": "Dinâmico",
+    "value": "dynamic",
+    "note": "o fatiador decide, é o padrão"
+   }
+  ],
+  "recommended": "Deixe em 'Dinâmico': o fatiador adapta a ligação a cada região. Teste 'Cruzado' se quiser a estrutura mais rígida.",
+  "illus": {
+   "type": "card",
+   "title": "Ligação entre pilares",
+   "items": [
+    "Zigue-zague: hastes em zigue-zague",
+    "Cruzado: hastes em X, mais rígido",
+    "Dinâmico: automático (padrão)"
+   ]
+  }
+ },
+ "support_buildplate_only": {
+  "category": "Suporte (resina)",
+  "what": "Cria suportes apenas a partir da plataforma de impressão, e não sobre partes da própria peça.",
+  "how": "Com a opção ligada, um balanço que seria apoiado em outra parte da peça fica sem suporte. Desligada, o suporte pode se apoiar na peça mesmo.",
+  "more_title": "Ligado",
+  "more": "Suportes só descem até a plataforma, deixando menos marcas na peça, mas alguns balanços ficam sem apoio.",
+  "less_title": "Desligado",
+  "less": "Suportes podem apoiar na própria peça, cobrindo todos os balanços.",
+  "recommended": "Deixe desligado para apoiar todos os balanços. Ligue quando quiser menos marcas internas.",
+  "warn": "Ligada, pode deixar balanços internos sem apoio e causar falhas.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "support_pillar_widening_factor": {
+  "category": "Suporte (resina)",
+  "what": "Quanto os pilares ficam mais largos em direção à base, de 0 (não alarga) a 1 (alarga bastante).",
+  "how": "Pilares mais largos embaixo têm base mais estável. O alargamento é gradual conforme eles descem em direção à plataforma.",
+  "more_title": "Mais alargado",
+  "more": "Pilares bem firmes na base, que aguentam melhor o peso, com mais resina.",
+  "less_title": "Zero",
+  "less": "Pilares retos e finos de cima a baixo.",
+  "values": [
+   {
+    "label": "Sem alargamento",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Leve",
+    "value": "0,3",
+    "note": "peças médias"
+   },
+   {
+    "label": "Forte",
+    "value": "0,7 a 1",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "Deixe em 0. Aumente se os pilares ficarem instáveis em peças altas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "",
+   "grad": "none",
+   "left": "reto",
+   "right": "bem alargado",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.3,
+     "t": "leve"
+    },
+    {
+     "v": 0.7,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "support_base_diameter": {
+  "category": "Suporte (resina)",
+  "what": "O diâmetro da base achatada na parte de baixo de cada pilar, a que assenta na plataforma.",
+  "how": "Uma base mais larga cola melhor na plataforma e dá estabilidade ao pilar.",
+  "more_title": "Mais larga",
+  "more": "Suporte mais estável e preso, mas mais difícil de soltar da plataforma.",
+  "less_title": "Mais estreita",
+  "less": "Fácil de soltar, porém o pilar pode tombar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "4 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Peças pequenas",
+    "value": "3 mm",
+    "note": "mais fácil de soltar"
+   },
+   {
+    "label": "Peças pesadas",
+    "value": "5 a 8 mm",
+    "note": "mais firmeza"
+   }
+  ],
+  "recommended": "4 mm costuma servir. Aumente se os pilares soltarem da plataforma.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "estreita",
+   "right": "larga",
+   "markers": [
+    {
+     "v": 3,
+     "t": "pequenas"
+    },
+    {
+     "v": 4,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 8,
+     "t": "pesadas"
+    }
+   ]
+  }
+ },
+ "support_base_height": {
+  "category": "Suporte (resina)",
+  "what": "A altura (espessura) da base achatada do pilar, a parte que fica encostada na plataforma.",
+  "how": "Uma base mais alta é mais robusta, mas ocupa mais camadas e resina e cria um degrau maior na parte de baixo do suporte.",
+  "more_title": "Mais alta",
+  "more": "Base mais resistente, mais difícil de quebrar.",
+  "less_title": "Mais baixa",
+  "less": "Economiza resina, mas a base pode quebrar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1,0 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais firme",
+    "value": "1,5 a 2 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "1,0 mm costuma bastar.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "baixa",
+   "right": "alta",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "fina"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "grossa"
+    }
+   ]
+  }
+ },
+ "support_base_safety_distance": {
+  "category": "Suporte (resina)",
+  "what": "A distância mínima entre a base do pilar e a peça. Evita que a base encoste ou cole na peça.",
+  "how": "Só importa quando a peça fica sobre a base. Mantém uma folga para a base do pilar não grudar em partes que não deveriam estar presas.",
+  "more_title": "Maior",
+  "more": "Mais folga entre a base e a peça; os pilares ficam mais afastados.",
+  "less_title": "Menor",
+  "less": "Base pode ficar bem perto da peça e marcar a superfície.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais folga",
+    "value": "2 a 3 mm",
+    "note": "peças com detalhes na base"
+   }
+  ],
+  "recommended": "1 mm para a maioria das peças; só aumente se a base marcar a peça.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "colado",
+   "right": "bem afastado",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "perto"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 3,
+     "t": "folga"
+    }
+   ]
+  }
+ },
+ "support_object_elevation": {
+  "category": "Suporte (resina)",
+  "what": "O quanto os suportes levantam a peça acima da plataforma. É a altura do espaço sob ela.",
+  "how": "Elevar a peça dá espaço para os suportes e deixa a base da peça livre da plataforma. Se 'Pad em volta da peça' estiver ligado, esse valor é ignorado.",
+  "more_title": "Mais alto",
+  "more": "Mais espaço sob a peça, o que ajuda na remoção, mas usa mais suportes e resina.",
+  "less_title": "Mais baixo",
+  "less": "Economiza resina, com menos folga na base.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "5 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Economia",
+    "value": "3 mm",
+    "note": "peças pequenas"
+   },
+   {
+    "label": "Mais folga",
+    "value": "10 mm",
+    "note": "peças com detalhes embaixo"
+   }
+  ],
+  "recommended": "5 mm é um bom ponto de partida.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "rente",
+   "right": "bem levantada",
+   "markers": [
+    {
+     "v": 3,
+     "t": "econômico"
+    },
+    {
+     "v": 5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 10,
+     "t": "folgado"
+    }
+   ]
+  }
+ },
+ "support_critical_angle": {
+  "category": "Suporte (resina)",
+  "what": "O ângulo padrão usado nas hastes que ligam os pilares e junções do suporte. Ele define a inclinação dessas ligações.",
+  "how": "O fatiador usa esse ângulo como referência ao montar as hastes de conexão entre os pilares, mantendo-as dentro de uma inclinação segura.",
+  "more_title": "Maior",
+  "more": "Hastes mais inclinadas em relação à vertical.",
+  "less_title": "Menor",
+  "less": "Hastes mais verticais.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "45°",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais inclinado",
+    "value": "60°",
+    "note": "ajuste avançado"
+   }
+  ],
+  "recommended": "Deixe em 45°. É um ajuste avançado; mude só se souber o motivo.",
+  "illus": {
+   "type": "overhang",
+   "angle": 45
+  }
+ },
+ "support_max_bridge_length": {
+  "category": "Suporte (resina)",
+  "what": "O comprimento máximo permitido para uma ponte (haste diagonal) entre dois pontos do suporte.",
+  "how": "Pontes muito longas ficam frágeis. Se a distância entre dois pontos passar desse limite, o fatiador coloca outro pilar em vez de uma ponte longa.",
+  "more_title": "Mais longo",
+  "more": "Menos pilares, porém pontes mais longas e frágeis.",
+  "less_title": "Mais curto",
+  "less": "Mais pilares e pontes curtas e firmes, com mais resina.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "15 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais firme",
+    "value": "8 a 10 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "15 mm é um padrão seguro para a maioria das peças.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "curta",
+   "right": "longa",
+   "markers": [
+    {
+     "v": 8,
+     "t": "firme"
+    },
+    {
+     "v": 15,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 25,
+     "t": "longa"
+    }
+   ]
+  }
+ },
+ "support_max_pillar_link_distance": {
+  "category": "Suporte (resina)",
+  "what": "A distância máxima entre dois pilares para eles poderem ser ligados por uma haste. Com 0, os pilares nunca se ligam em cascata.",
+  "how": "Pilares próximos são conectados entre si para formar uma estrutura mais firme. Se estiverem mais longe do que esse limite, ficam independentes.",
+  "more_title": "Maior",
+  "more": "Mais pilares conectados, estrutura mais rígida.",
+  "less_title": "Menor",
+  "less": "Menos ligações; 0 desativa a ligação em cascata.",
+  "values": [
+   {
+    "label": "Sem ligação",
+    "value": "0 mm",
+    "note": "pilares independentes"
+   },
+   {
+    "label": "Padrão",
+    "value": "10 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais ligações",
+    "value": "15 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "10 mm para uso geral.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem ligação",
+   "right": "liga longe",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem ligação"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "mais ligações"
+    }
+   ]
+  }
+ },
+ "support_points_density_relative": {
+  "category": "Suporte (resina)",
+  "what": "A densidade relativa de pontos de suporte: quantos pontos de apoio o fatiador coloca sob a peça, em relação ao padrão (100%).",
+  "how": "Mais pontos significam mais pontas de contato, que seguram melhor a peça mas deixam mais marcas. Menos pontos deixam a superfície mais limpa, mas podem falhar nos balanços.",
+  "more_title": "Mais pontos",
+  "more": "Suporte mais denso e seguro, com mais marcas.",
+  "less_title": "Menos pontos",
+  "less": "Superfície mais limpa, com risco de balanços sem apoio.",
+  "values": [
+   {
+    "label": "Menos marcas",
+    "value": "70%",
+    "note": "peças leves"
+   },
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Peças pesadas",
+    "value": "130 a 150%",
+    "note": "mais apoio"
+   }
+  ],
+  "recommended": "100%. Aumente se algumas partes falharem por falta de apoio; reduza se houver marcas demais.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "%",
+   "grad": "none",
+   "left": "poucos pontos",
+   "right": "muitos pontos",
+   "markers": [
+    {
+     "v": 70,
+     "t": "menos marcas"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 150,
+     "t": "mais apoio"
+    }
+   ]
+  }
+ },
+ "support_points_minimal_distance": {
+  "category": "Suporte (resina)",
+  "what": "A menor distância permitida entre dois pontos de contato de suporte na peça.",
+  "how": "Impede que as pontas fiquem amontoadas em um mesmo lugar. Pontos com menos espaço que esse valor são removidos ou afastados.",
+  "more_title": "Maior",
+  "more": "Pontos mais espalhados e menos marcas, com risco de pouco apoio.",
+  "less_title": "Menor",
+  "less": "Pontos mais juntos e mais apoio localizado.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais espaçado",
+    "value": "2 a 3 mm",
+    "note": "peças leves"
+   }
+  ],
+  "recommended": "1 mm para uso geral.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "juntos",
+   "right": "espaçados",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "muito juntos"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 3,
+     "t": "espaçados"
+    }
+   ]
+  }
+ },
+ "pad_enable": {
+  "category": "Base (pad)",
+  "what": "Liga ou desliga o pad, uma base plana (como uma bandeja fina) sob a peça em impressão de resina.",
+  "how": "O pad se cola na plataforma e serve de ponto de apoio para os suportes e para a peça. Ajuda a grudar na plataforma e facilita a remoção.",
+  "more_title": "Ligado",
+  "more": "Base firme sob a peça e os suportes, com mais aderência e remoção fácil.",
+  "less_title": "Desligado",
+  "less": "Suportes e peça colam direto na plataforma, usando menos resina.",
+  "recommended": "Deixe ligado: melhora a aderência e protege a peça. Desligue só para economizar resina.",
+  "illus": {
+   "type": "brim",
+   "kind": "raft",
+   "width": 5
+  }
+ },
+ "pad_wall_thickness": {
+  "category": "Base (pad)",
+  "what": "A espessura das paredes laterais do pad, a bandeja sob a peça.",
+  "how": "Se o pad tem paredes (altura maior que 0), elas dão rigidez à base, como a borda de uma bandeja.",
+  "more_title": "Mais grossa",
+  "more": "Pad mais rígido e resistente a empenar.",
+  "less_title": "Mais fina",
+  "less": "Menos resina e remoção mais fácil, mas base mais flexível.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "2 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais rígido",
+    "value": "3 a 4 mm",
+    "note": "peças grandes"
+   }
+  ],
+  "recommended": "2 mm costuma servir. Só faz efeito se a altura da parede do pad for maior que 0.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fina",
+   "right": "grossa",
+   "markers": [
+    {
+     "v": 1,
+     "t": "fina"
+    },
+    {
+     "v": 2,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 4,
+     "t": "rígida"
+    }
+   ]
+  }
+ },
+ "pad_wall_height": {
+  "category": "Base (pad)",
+  "what": "A altura das paredes do pad, como a borda levantada de uma bandeja. Com 0, o pad é só uma placa plana sem bordas.",
+  "how": "Paredes mais altas deixam a base bem mais rígida e formam uma cuba que também pode proteger a base dos suportes.",
+  "more_title": "Mais alta",
+  "more": "Base mais rígida e protegida, com mais resina e mais trabalho para limpar.",
+  "less_title": "Zero",
+  "less": "Pad plano, sem bordas (padrão).",
+  "values": [
+   {
+    "label": "Sem paredes",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Reforço",
+    "value": "2 a 5 mm",
+    "note": "peças grandes"
+   }
+  ],
+  "recommended": "0 mm (pad plano) para uso geral. Use paredes se a base empenar.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "plano",
+   "right": "bordas altas",
+   "markers": [
+    {
+     "v": 0,
+     "t": "plano",
+     "rec": true
+    },
+    {
+     "v": 3,
+     "t": "reforço"
+    },
+    {
+     "v": 10,
+     "t": "alto"
+    }
+   ]
+  }
+ },
+ "pad_brim_size": {
+  "category": "Base (pad)",
+  "what": "O tamanho da aba (brim) que se estende além do suporte, no pad. É uma borda extra que aumenta a área de contato com a plataforma.",
+  "how": "Uma aba maior ajuda o pad a grudar melhor na plataforma e evita que as bordas levantem.",
+  "more_title": "Mais larga",
+  "more": "Mais aderência nas bordas, com mais resina e mais difícil de remover.",
+  "less_title": "Mais estreita",
+  "less": "Pad compacto e fácil de remover, com menos aderência.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1,6 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais aderência",
+    "value": "3 a 5 mm",
+    "note": "peças grandes"
+   }
+  ],
+  "recommended": "1,6 mm para uso geral; aumente se as bordas do pad levantarem.",
+  "illus": {
+   "type": "brim",
+   "kind": "brim",
+   "width": 5
+  }
+ },
+ "pad_max_merge_distance": {
+  "category": "Base (pad)",
+  "what": "A distância máxima entre duas bases de pad para elas serem unidas em uma só placa.",
+  "how": "Se duas peças ou grupos de suportes estão mais perto que esse limite, o fatiador os une em um único pad maior. Mais longe, cada um ganha o seu pad.",
+  "more_title": "Maior",
+  "more": "Menos pads separados e mais bases grandes unidas, usando mais resina.",
+  "less_title": "Menor",
+  "less": "Pads separados e menores, com menos resina.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "50 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Pads separados",
+    "value": "10 a 20 mm",
+    "note": "economia de resina"
+   }
+  ],
+  "recommended": "50 mm costuma servir bem.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pads separados",
+   "right": "pad único",
+   "markers": [
+    {
+     "v": 15,
+     "t": "separados"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 80,
+     "t": "unidos"
+    }
+   ]
+  }
+ },
+ "pad_wall_slope": {
+  "category": "Base (pad)",
+  "what": "A inclinação das paredes do pad, em graus. 90° é uma parede reta (vertical); 45° é uma parede bem inclinada, como uma rampa.",
+  "how": "Paredes inclinadas formam um pad com perfil de trapézio, que costuma ser mais fácil de imprimir e de remover do que uma parede reta.",
+  "more_title": "Mais perto de 90°",
+  "more": "Parede quase vertical, que ocupa menos espaço.",
+  "less_title": "Mais perto de 45°",
+  "less": "Parede mais inclinada, mais estável, mas com a base mais larga.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "90°",
+    "note": "parede reta"
+   },
+   {
+    "label": "Inclinada",
+    "value": "45°",
+    "note": "mínimo permitido"
+   }
+  ],
+  "recommended": "90° (parede reta) por padrão. Reduza só se quiser uma borda mais suave.",
+  "illus": {
+   "type": "scale",
+   "min": 45,
+   "max": 90,
+   "unit": "°",
+   "grad": "none",
+   "left": "inclinada",
+   "right": "reta",
+   "markers": [
+    {
+     "v": 45,
+     "t": "rampa"
+    },
+    {
+     "v": 60,
+     "t": "inclinada"
+    },
+    {
+     "v": 90,
+     "t": "reta",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "pad_around_object": {
+  "category": "Base (pad)",
+  "what": "Em vez de colocar o pad entre a peça e a plataforma, coloca a peça diretamente sobre o pad e cria o pad em volta dela, como uma moldura.",
+  "how": "A peça fica apoiada no próprio pad, sem suportes por baixo, e as bordas do pad envolvem a peça. Isso ignora a altura de elevação do suporte.",
+  "more_title": "Ligado",
+  "more": "Peça sem suportes embaixo, direto sobre o pad, com a base totalmente apoiada.",
+  "less_title": "Desligado",
+  "less": "A peça fica elevada por suportes, com o pad só sob os suportes.",
+  "recommended": "Deixe desligado para o fluxo normal de suportes. Ligue para peças com base plana que você quer apoiar direto.",
+  "tip": "Com a opção ligada, a elevação do suporte é ignorada.",
+  "caption": "Ilustração aproximada: pad sob os suportes x pad em volta da peça.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "brim",
+     "kind": "raft",
+     "width": 5
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "brim",
+     "kind": "brim",
+     "width": 5
+    }
+   }
+  }
+ },
+ "pad_around_object_everywhere": {
+  "category": "Base (pad)",
+  "what": "Quando o pad envolve a peça, esta opção faz o pad ser criado em volta de toda a peça, e não só nas partes que tocam a base.",
+  "how": "Sem ela, o pad aparece só onde a peça encosta na base. Com ela, o pad cerca a peça inteira e conecta a peça ao pad em todos os pontos de apoio.",
+  "more_title": "Ligado",
+  "more": "Pad cobre toda a região em volta da peça, com mais aderência e mais resina.",
+  "less_title": "Desligado",
+  "less": "O pad só aparece onde a peça toca a base.",
+  "recommended": "Deixe desligado. Ligue só junto com 'Pad em volta da peça', se precisar de mais cobertura.",
+  "warn": "Só faz sentido se o pad em volta da peça estiver ligado.",
+  "illus": {
+   "type": "card",
+   "title": "Pad em toda a volta",
+   "items": [
+    "Depende de 'Pad em volta da peça'",
+    "Desligado: pad só nas partes que tocam",
+    "Ligado: pad cerca a peça inteira"
+   ]
+  }
+ },
+ "pad_object_gap": {
+  "category": "Base (pad)",
+  "what": "A folga (espaço vazio) entre a peça e o pad ao redor dela, em milímetros.",
+  "how": "A peça não encosta diretamente no pad: fica um pequeno vão, e só pequenos conectores a seguram. Isso facilita separar a peça depois da impressão.",
+  "more_title": "Mais folga",
+  "more": "Peça se solta mais fácil do pad, mas depende mais dos conectores.",
+  "less_title": "Menos folga",
+  "less": "Pad bem colado, que dá mais firmeza, mas mais difícil de separar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Remoção fácil",
+    "value": "2 mm",
+    "note": "peças com borda fina"
+   }
+  ],
+  "recommended": "1 mm costuma funcionar. Só faz efeito quando o pad está em volta da peça.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "colado",
+   "right": "bem afastado",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "justo"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "folgado"
+    }
+   ]
+  }
+ },
+ "pad_object_connector_stride": {
+  "category": "Base (pad)",
+  "what": "A distância entre os conectores que ligam a peça ao pad em volta dela. Quanto menor, mais conectores.",
+  "how": "Os conectores são pequenas pontes que seguram a peça no pad. O espaçamento define quantos serão colocados ao longo do contorno.",
+  "more_title": "Mais espaçados",
+  "more": "Menos conectores, peça mais fácil de soltar e com menos marcas.",
+  "less_title": "Mais próximos",
+  "less": "Mais conectores e mais firmeza, com mais marcas.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "10 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais firme",
+    "value": "5 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "10 mm. Reduza se a peça soltar do pad; aumente se quiser menos marcas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "muitos conectores",
+   "right": "poucos conectores",
+   "markers": [
+    {
+     "v": 5,
+     "t": "firme"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "poucos"
+    }
+   ]
+  }
+ },
+ "pad_object_connector_width": {
+  "category": "Base (pad)",
+  "what": "A largura de cada conector que liga a peça ao pad.",
+  "how": "Conectores mais largos seguram melhor a peça, mas são mais difíceis de cortar e deixam marcas maiores.",
+  "more_title": "Mais largo",
+  "more": "Fixação mais firme e marca maior.",
+  "less_title": "Mais fino",
+  "less": "Fácil de cortar, com menos marca, e mais fraco.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0,5 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais firme",
+    "value": "0,8 a 1 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "0,5 mm para uso geral.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fino",
+   "right": "largo",
+   "markers": [
+    {
+     "v": 0.3,
+     "t": "delicado"
+    },
+    {
+     "v": 0.5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 1,
+     "t": "firme"
+    }
+   ]
+  }
+ },
+ "pad_object_connector_penetration": {
+  "category": "Base (pad)",
+  "what": "Quanto cada conector entra na peça, em milímetros, para ficar bem preso a ela.",
+  "how": "Se o conector apenas encostasse, poderia soltar. Entrando um pouquinho, ele fica ancorado, mas deixa uma marca ao ser removido.",
+  "more_title": "Mais",
+  "more": "Fixação mais forte, com marca mais funda.",
+  "less_title": "Menos",
+  "less": "Marca mais leve, com risco de o conector soltar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0,3 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Marca mínima",
+    "value": "0,1 mm",
+    "note": "peças delicadas"
+   }
+  ],
+  "recommended": "0,3 mm costuma bastar.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "mm",
+   "grad": "none",
+   "left": "só encosta",
+   "right": "entra fundo",
+   "markers": [
+    {
+     "v": 0.1,
+     "t": "mínima"
+    },
+    {
+     "v": 0.3,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.6,
+     "t": "fundo"
+    }
+   ]
+  }
+ },
+ "hollowing_enable": {
+  "category": "Resina",
+  "what": "Liga o esvaziamento da peça: o fatiador deixa o interior oco, com só uma casca por fora.",
+  "how": "Em resina, uma peça maciça gasta muita resina e faz mais pressão de descolamento. Esvaziar economiza material e peso, mas exige furos de drenagem para escoar a resina de dentro.",
+  "more_title": "Ligado",
+  "more": "Gasta bem menos resina, e a peça fica leve. Precisa de furos de escape.",
+  "less_title": "Desligado",
+  "less": "Peça totalmente maciça: mais pesada, mais resina e mais forte.",
+  "recommended": "Ligue para peças grandes e sólidas, para economizar resina. Mantenha desligado para peças pequenas.",
+  "warn": "Peça oca sem furo de drenagem acumula resina líquida lá dentro, e a pressão pode estourar a peça.",
+  "caption": "Maciça (preenchida) x oca (só parede).",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "grid",
+     "density": 100
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "walls",
+     "count": 2
+    }
+   }
+  }
+ },
+ "hollowing_min_thickness": {
+  "category": "Resina",
+  "what": "A espessura mínima da parede que sobra quando a peça é esvaziada, em milímetros.",
+  "how": "Define a casca da peça oca. Uma parede mais grossa aguenta mais esforço, mas gasta mais resina; uma mais fina economiza mais, porém é frágil.",
+  "more_title": "Mais grossa",
+  "more": "Peça oca mais forte, com menos economia.",
+  "less_title": "Mais fina",
+  "less": "Mais economia, com risco de a casca rachar.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "3 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais economia",
+    "value": "2 mm",
+    "note": "peças pequenas"
+   },
+   {
+    "label": "Mais forte",
+    "value": "4 a 5 mm",
+    "note": "peças que sofrem esforço"
+   }
+  ],
+  "recommended": "3 mm costuma ser um bom equilíbrio entre força e economia.",
+  "illus": {
+   "type": "scale",
+   "min": 1,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fina",
+   "right": "grossa",
+   "markers": [
+    {
+     "v": 2,
+     "t": "econômica"
+    },
+    {
+     "v": 3,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 5,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "hollowing_quality": {
+  "category": "Resina",
+  "what": "A qualidade (precisão) do cálculo usado para esvaziar a peça. Vai de 0 (rápido e menos exato) a 1 (lento e mais exato).",
+  "how": "O fatiador calcula o contorno interno da peça oca. Maior qualidade segue melhor os detalhes, mas demora mais e usa mais memória do computador.",
+  "more_title": "Mais",
+  "more": "Interior mais fiel à forma da peça, porém mais lento de calcular.",
+  "less_title": "Menos",
+  "less": "Cálculo rápido, com interior mais simplificado.",
+  "values": [
+   {
+    "label": "Rápido",
+    "value": "0,3",
+    "note": "testes"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,5",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Preciso",
+    "value": "0,8 a 1",
+    "note": "peças detalhadas"
+   }
+  ],
+  "recommended": "0,5 no dia a dia. Aumente para peças muito detalhadas; reduza se o fatiamento estiver demorado.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "",
+   "grad": "none",
+   "left": "rápido",
+   "right": "preciso",
+   "markers": [
+    {
+     "v": 0.3,
+     "t": "rápido"
+    },
+    {
+     "v": 0.5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.9,
+     "t": "preciso"
+    }
+   ]
+  }
+ },
+ "hollowing_closing_distance": {
+  "category": "Resina",
+  "what": "Uma distância usada para fechar pequenos buracos e frestas na casca antes de esvaziar a peça, em milímetros.",
+  "how": "O fatiador 'fecha' vãos menores que esse valor, tratando-os como se fossem sólidos. Isso gera uma cavidade interna mais limpa e sem ilhas estranhas.",
+  "more_title": "Maior",
+  "more": "Fecha vãos maiores e simplifica a cavidade, podendo perder detalhes internos.",
+  "less_title": "Menor",
+  "less": "Segue melhor os detalhes, mas pode deixar a cavidade mais irregular.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "2 mm",
+    "note": "valor inicial"
+   },
+   {
+    "label": "Mais detalhe",
+    "value": "1 mm",
+    "note": "formas complexas"
+   },
+   {
+    "label": "Mais simples",
+    "value": "4 mm",
+    "note": "formas simples"
+   }
+  ],
+  "recommended": "2 mm. É um ajuste avançado; mude só se a cavidade ficar com formas estranhas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fecha pouco",
+   "right": "fecha muito",
+   "markers": [
+    {
+     "v": 1,
+     "t": "detalhe"
+    },
+    {
+     "v": 2,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 4,
+     "t": "simples"
+    }
+   ]
+  }
+ }
+}

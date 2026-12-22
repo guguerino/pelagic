@@ -380,6 +380,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/PelagicMachineFrame.cpp
     GUI/PelagicAccount.cpp
     GUI/PelagicNotify.cpp
+    GUI/PelagicExplain.cpp
+    GUI/PelagicExplain.hpp
     GUI/PelagicNotify.hpp
     GUI/PelagicRemote.cpp
     GUI/PelagicRemote.hpp

@@ -10,6 +10,8 @@
 #include "PelagicDeviceHub.hpp"
 #include "PelagicAccount.hpp"
 #include "PelagicNotify.hpp"
+#include "PelagicExplain.hpp"
+#include "MarkdownTip.hpp"
 #include "BBLTopbar.hpp"
 #include "Shortcuts.hpp"
 #include "DeviceCore/DevConfigUtil.h"
@@ -3859,6 +3861,19 @@ bool GUI_App::on_init_inner()
                 plater()->load_files(std::vector<boost::filesystem::path>{boost::filesystem::path(m)});
             });
             wxCallLater(start + gap - 3000, [this] { plater()->reslice(); });
+        }
+        if (const char* hk = std::getenv("PELAGIC_HOVER_TEST")) { // shows the hover card (and later clicks its button), for a visual check
+            wxCallLater(start + 2000, [this, k = std::string(hk)] {
+                PelagicExplain::show_hover(mainframe, wxRect(300, 260, 220, 24), wxString::FromUTF8("Altura da camada"),
+                                           wxString::FromUTF8("A altura de cada camada de pl\xC3\xA1stico. Camadas mais finas d\xC3\xA3o acabamento melhor, por\xC3\xA9m a impress\xC3\xA3o demora mais."), wxString(), k);
+            });
+            wxCallLater(start + 9000, [] { PelagicExplain::test_click_hover(); });
+        }
+        if (const char* ex = std::getenv("PELAGIC_EXPLAIN_TEST")) { // opens the "Entender esta opcao" modal for each key (comma separated), for a visual check
+            std::vector<std::string> keys;
+            boost::split(keys, std::string(ex), boost::is_any_of(","));
+            for (size_t i = 0; i < keys.size(); ++i)
+                wxCallLater(start + 2000 + (int) i * 9000, [k = keys[i]] { PelagicExplain::show(nullptr, k, wxString::FromUTF8(k)); });
         }
         if (std::getenv("PELAGIC_TEXTURE_TEST")) // opens the texture gizmo on the loaded model, for a visual check
             wxCallLater(start + 11000, [this] {

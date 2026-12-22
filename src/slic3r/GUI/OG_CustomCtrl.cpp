@@ -2,6 +2,7 @@
 #include "OptionsGroup.hpp"
 #include "OptionStateRegistry.hpp"
 #include "MarkdownTip.hpp"
+#include "PelagicExplain.hpp"
 #include "Plater.hpp"
 #include "GUI_App.hpp"
 #include "MsgDialog.hpp"
@@ -33,6 +34,25 @@
 #include <wx/validate.h>
 
 namespace Slic3r { namespace GUI {
+
+// Pelagic: the option key of a line (first option) when it has an illustrated explanation, else empty.
+static std::string pelagic_explain_key(const Line& line)
+{
+    const auto& opts = line.get_options();
+    if (opts.empty()) return std::string();
+    const Option& o = opts.front();
+    std::string key = o.opt.opt_key.empty() ? o.opt_id : o.opt.opt_key;
+    const size_t h = key.find('#');
+    if (h != std::string::npos) key.erase(h);
+    return PelagicExplain::has(key) ? key : std::string();
+}
+
+static wxString pelagic_explain_label(const Line& line)
+{
+    if (!line.label.IsEmpty()) return line.label;
+    const auto& opts = line.get_options();
+    return opts.empty() ? wxString() : _(opts.front().opt.label);
+}
 
  // BBS: modify param ui style
     constexpr int titleWidth = 20;
@@ -442,19 +462,20 @@ void OG_CustomCtrl::OnMotion(wxMouseEvent& event)
     }
 
     // Set tooltips with information for each icon
-    // BBS: markdown tip
-    if (!markdowntip.empty()) {
-        wxWindow* window = GetGrandParent();
-        assert(focusedLine);
-        wxPoint pos2 = { 250, focusedLine->rect_label.y };
-        pos2 = ClientToScreen(pos2);
-        if (MarkdownTip::ShowTip(markdowntip, into_u8(tooltip), pos2, into_u8(availability))) {
+    // Pelagic: the setting's name shows a card with the short description and a button for the illustrated explanation
+    if (focusedLine) {
+        const wxString body = focusedLine->og_line.label_tooltip;
+        const std::string key = pelagic_explain_key(focusedLine->og_line);
+        if (!body.IsEmpty() || !key.empty() || !availability.IsEmpty()) {
+            const wxRect r = focusedLine->rect_label;
+            wxRect sr(ClientToScreen(r.GetTopLeft()), r.GetSize());
+            PelagicExplain::show_hover(this, sr, pelagic_explain_label(focusedLine->og_line), body, availability, key);
             tooltip.clear();
             availability.clear();
-        }
-    }
-    else {
-        MarkdownTip::ShowTip(markdowntip, "", {tooltip.empty() ? 0 : 1, 0});
+        } else
+            PelagicExplain::hide_hover();
+    } else if (tooltip.IsEmpty() && availability.IsEmpty()) {
+        // the mouse left the names; the card hides itself once the mouse is neither on a name nor on the card
     }
     if (!availability.empty())
         tooltip = availability + "\n\n" + tooltip;
@@ -520,7 +541,7 @@ void OG_CustomCtrl::OnLeaveWin(wxMouseEvent& event)
         line.is_focused = false;
 
     // BBS: markdown tip
-    MarkdownTip::ShowTip("", "", {});
+    PelagicExplain::hide_hover();
 
     Refresh();
     Update();
@@ -876,7 +897,7 @@ void OG_CustomCtrl::CtrlLine::render(wxDC& dc, wxCoord h_pos, wxCoord v_pos)
                 break;
             }
         }
-        is_url_string = !suppress_hyperlinks && !og_line.label_path.empty();
+        is_url_string = !suppress_hyperlinks && (!og_line.label_path.empty() || !pelagic_explain_key(og_line).empty());
         // BBS
         h_pos = draw_text(dc, wxPoint(h_pos, v_pos), label /* + ":" */, text_clr, h_pos + ctrl->opt_group->label_width * ctrl->m_em_unit - h_pos, is_url_string, true);
     }
@@ -955,7 +976,7 @@ void OG_CustomCtrl::CtrlLine::render(wxDC& dc, wxCoord h_pos, wxCoord v_pos)
             if (is_url_string)
                 is_url_string = false;
             else if(opt == option_set.front())
-                is_url_string = !suppress_hyperlinks && !og_line.label_path.empty();
+                is_url_string = !suppress_hyperlinks && (!og_line.label_path.empty() || !pelagic_explain_key(og_line).empty());
             wxColor c = StateColor::darkModeColorFor("#6B6B6B");
             h_pos = draw_text(dc, wxPoint(h_pos, v_pos), label, field ? (field->blink() ? &blink_color : &c) : nullptr, ctrl->opt_group->sublabel_width * ctrl->m_em_unit, is_url_string);
             h_pos += 8;
@@ -1103,6 +1124,15 @@ wxCoord OG_CustomCtrl::CtrlLine::draw_edit_bmp(wxDC &dc, wxPoint pos, const wxBi
 
 bool OG_CustomCtrl::CtrlLine::launch_browser() const
 {
+    if (is_focused) {
+        const std::string key = pelagic_explain_key(og_line);
+        if (!key.empty() && ctrl) {   // Pelagic: the setting's name opens the illustrated explanation instead of the web wiki
+            const wxString label = pelagic_explain_label(og_line);
+            OG_CustomCtrl* c = ctrl;
+            c->CallAfter([c, key, label] { PelagicExplain::show(c, key, label); });
+            return true;
+        }
+    }
     if (!is_focused || og_line.label_path.empty())
         return false;
 

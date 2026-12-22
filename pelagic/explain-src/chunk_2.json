@@ -1,0 +1,2731 @@
+{
+ "bottom_solid_infill_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Um multiplicador que aumenta ou diminui a quantidade de plástico empurrada para fora do bico na superfície de baixo da peça, a que fica encostada na mesa.",
+  "how": "O fatiador multiplica este valor pelo fluxo geral do filamento. Com 1,00 nada muda; abaixo disso sai menos plástico, acima sai mais. Serve para acertar só essa região sem mexer no resto da peça.",
+  "more_title": "Aumentando",
+  "more": "Mais plástico no fundo: fecha frestas entre as linhas, mas pode formar rebarbas e a chamada 'pata de elefante'.",
+  "less_title": "Diminuindo",
+  "less": "Menos plástico: reduz o esmagamento na base, mas pode deixar furinhos e linhas separadas.",
+  "values": [
+   {
+    "label": "Base com excesso",
+    "value": "0,95",
+    "note": "se a base ficar 'esparramada'"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "Base com furos",
+    "value": "1,03",
+    "note": "só se faltar plástico"
+   }
+  ],
+  "recommended": "Deixe em 1,00. Se o fundo ficar com frestas ou rebarbas, ajuste em passos de 0,02 e imprima um teste pequeno.",
+  "tip": "Antes de mexer aqui, calibre o fluxo geral do filamento; a maioria dos problemas some assim.",
+  "caption": "Fluxo ideal: nem faltando, nem sobrando",
+  "illus": {
+   "type": "flow"
+  }
+ },
+ "set_other_flow_ratios": {
+  "category": "Fluxo",
+  "what": "Chave que libera um conjunto de ajustes finos de fluxo, um para cada tipo de linha (paredes, preenchimento, ponte, suporte e outros).",
+  "how": "Desligada, todas as linhas usam o fluxo geral do filamento. Ligada, aparecem campos extras para dar mais ou menos plástico a cada tipo de linha separadamente.",
+  "more_title": "Ligado",
+  "more": "Você ganha controle fino por tipo de linha, mas há mais números para acertar e errar.",
+  "less_title": "Desligado",
+  "less": "Tudo usa o mesmo fluxo; é o jeito simples e seguro de imprimir.",
+  "recommended": "Mantenha desligado. Ligue só se já calibrou o fluxo geral e tem um defeito específico, como uma parede externa com excesso.",
+  "tip": "Mude um tipo de linha por vez e imprima um teste para ver o efeito real.",
+  "warn": "Valores errados aqui causam superfícies ásperas ou frestas difíceis de rastrear depois.",
+  "illus": {
+   "type": "card",
+   "title": "Fluxo por tipo de linha",
+   "items": [
+    "Parede externa e interna",
+    "Preenchimento esparso e sólido",
+    "Pontes e saliências",
+    "Suporte e interface do suporte",
+    "Preenchimento de vãos"
+   ]
+  }
+ },
+ "first_layer_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador de fluxo aplicado só na primeira camada, a que gruda na mesa, para os tipos de linha liberados em 'Outros fluxos'.",
+  "how": "Na primeira camada o plástico precisa ser levemente esmagado contra a mesa para aderir. Este valor é multiplicado pelo fluxo de cada tipo de linha apenas nessa camada. Não afeta aba (brim) nem saia (skirt).",
+  "more_title": "Aumentando",
+  "more": "Linhas mais gordas e melhor aderência, porém com risco de bordas elevadas e base esmagada demais.",
+  "less_title": "Diminuindo",
+  "less": "Linhas mais magras, base mais fiel à medida, mas com risco de falhas de aderência.",
+  "values": [
+   {
+    "label": "Base muito esmagada",
+    "value": "0,95",
+    "note": "reduz a 'pata de elefante'"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "maioria dos casos"
+   },
+   {
+    "label": "Mesa irregular",
+    "value": "1,05",
+    "note": "ajuda a preencher falhas"
+   }
+  ],
+  "recommended": "1,00. Aumente até 1,05 se a primeira camada ficar com frestas e a mesa já estiver bem nivelada.",
+  "tip": "Primeiro acerte a altura do bico (Z offset) e só depois mexa no fluxo da primeira camada.",
+  "caption": "A primeira camada é mais grossa e esmagada",
+  "illus": {
+   "type": "layers_side",
+   "h": 0.2,
+   "first": true
+  }
+ },
+ "outer_wall_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado na parede externa, a linha que forma a casca visível da peça.",
+  "how": "É multiplicado pelo fluxo do filamento. Como a parede externa define o acabamento e a medida final, pequenas mudanças aqui aparecem na superfície.",
+  "more_title": "Aumentando",
+  "more": "Parede mais cheia e brilhante, porém pode ficar com ressaltos e medidas maiores que o projeto.",
+  "less_title": "Diminuindo",
+  "less": "Parede mais fina e medidas mais exatas, mas pode surgir aspecto áspero ou com frestas.",
+  "values": [
+   {
+    "label": "Parede com excesso",
+    "value": "0,97",
+    "note": "se houver ressaltos"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "Parede com falhas",
+    "value": "1,02",
+    "note": "se faltar plástico"
+   }
+  ],
+  "recommended": "1,00. Só ajuste se a parede externa ficar visivelmente diferente das internas, em passos de 0,01 a 0,02.",
+  "tip": "Calibre o fluxo geral com um cubo de parede única antes de mexer neste valor.",
+  "illus": {
+   "type": "lines_top",
+   "kind": "outer",
+   "w": 0.42
+  }
+ },
+ "inner_wall_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado nas paredes internas, as que ficam escondidas atrás da parede externa.",
+  "how": "Elas dão resistência, mas ninguém as vê, então aceitam um ajuste um pouco diferente da parede externa. Reduzir ligeiramente ajuda a evitar que o excesso empurre a parede de fora.",
+  "more_title": "Aumentando",
+  "more": "Paredes internas mais cheias e fortes, mas o excesso pode estufar a parede externa.",
+  "less_title": "Diminuindo",
+  "less": "Menos pressão sobre a parede de fora, mas paredes internas mais frágeis.",
+  "values": [
+   {
+    "label": "Evitar estufamento",
+    "value": "0,95",
+    "note": "parede externa ondulada"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   }
+  ],
+  "recommended": "1,00. Se a parede externa mostrar as linhas internas 'marcando' por trás, tente 0,95 a 0,98.",
+  "tip": "Esse defeito costuma aparecer mais em peças de parede fina e em filamentos macios.",
+  "illus": {
+   "type": "lines_top",
+   "kind": "inner",
+   "w": 0.45
+  }
+ },
+ "overhang_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado nos trechos em balanço, onde a linha é impressa parcialmente no ar, sem nada embaixo.",
+  "how": "Em balanços o plástico tende a cair ou enrolar. Diminuir o fluxo deixa a linha mais fina, que esfria rápido e sustenta melhor; aumentar enche a linha, mas ela pode despencar.",
+  "more_title": "Aumentando",
+  "more": "Mais plástico no balanço: mais chance de gotejar e ondular.",
+  "less_title": "Diminuindo",
+  "less": "Linha mais fina e firme no ar, mas pode ficar com frestas.",
+  "values": [
+   {
+    "label": "Balanço caindo",
+    "value": "0,90",
+    "note": "linha mais fina"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "sem correção"
+   }
+  ],
+  "recommended": "1,00. Se os balanços ficarem ondulados ou 'derretidos', tente 0,90 a 0,95 junto de mais resfriamento.",
+  "tip": "Ventilador forte na camada ajuda mais do que reduzir fluxo.",
+  "illus": {
+   "type": "overhang",
+   "angle": 50
+  }
+ },
+ "sparse_infill_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado no preenchimento esparso, a estrutura interna que fica dentro da peça.",
+  "how": "Como o preenchimento fica escondido, o aspecto não importa, mas o excesso pode estufar a parede ou ficar visível por transparência. Reduzir pode economizar plástico e tempo.",
+  "more_title": "Aumentando",
+  "more": "Preenchimento mais forte e pesado; risco de marcas nas paredes.",
+  "less_title": "Diminuindo",
+  "less": "Economiza filamento; preenchimento mais fraco e com mais frestas.",
+  "values": [
+   {
+    "label": "Economia",
+    "value": "0,95",
+    "note": "peças só decorativas"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "uso geral"
+   }
+  ],
+  "recommended": "1,00. Reduzir para 0,95 só se o preenchimento estiver deixando marcas nas paredes.",
+  "tip": "Se quer mais resistência, aumente a densidade do preenchimento antes de aumentar o fluxo.",
+  "illus": {
+   "type": "infill",
+   "pattern": "grid",
+   "density": 15
+  }
+ },
+ "internal_solid_infill_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado no preenchimento sólido interno, as camadas totalmente cheias logo abaixo do topo e acima da base.",
+  "how": "Essas camadas formam o apoio para o acabamento de cima. Fluxo bem ajustado deixa o topo liso; excesso gera ressaltos, falta gera furinhos na superfície.",
+  "more_title": "Aumentando",
+  "more": "Mais cheio e resistente, mas pode empurrar o topo para cima e gerar rugas.",
+  "less_title": "Diminuindo",
+  "less": "Menos plástico e leve economia, porém pode dar frestas visíveis no topo.",
+  "values": [
+   {
+    "label": "Topo com rugas",
+    "value": "0,96",
+    "note": "excesso sob o topo"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "Topo com furinhos",
+    "value": "1,03",
+    "note": "falta de apoio"
+   }
+  ],
+  "recommended": "1,00. Ajuste em 0,02 por vez só se o topo mostrar defeitos que apareçam também com mais camadas de topo.",
+  "illus": {
+   "type": "shell",
+   "top": 5,
+   "bottom": 3
+  }
+ },
+ "gap_fill_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado no preenchimento de vãos, pequenos espaços estreitos entre paredes que ficariam vazios.",
+  "how": "Quando o espaço entre duas paredes é menor que uma linha inteira, o fatiador coloca uma linha fina ali. Este valor controla o quanto de plástico vai nessa linha fina.",
+  "more_title": "Aumentando",
+  "more": "Vãos mais bem preenchidos, mas pode haver caroços onde o espaço é muito pequeno.",
+  "less_title": "Diminuindo",
+  "less": "Menos plástico nos vãos, evitando caroços; pode ficar com frestas.",
+  "values": [
+   {
+    "label": "Caroços nos vãos",
+    "value": "0,85",
+    "note": "reduzir excesso"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   }
+  ],
+  "recommended": "1,00. Reduza se notar pequenos caroços onde duas paredes quase se tocam.",
+  "tip": "O preenchimento de vãos só aparece se a opção de preencher vãos estiver ativa.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    2,
+    3
+   ],
+   "labels": [
+    "vão entre paredes",
+    "vão preenchido"
+   ]
+  }
+ },
+ "support_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado no suporte, a estrutura de apoio provisória que sustenta partes no ar e depois é removida.",
+  "how": "Suporte não precisa ser bonito nem forte, só firme o bastante e fácil de arrancar. Reduzir o fluxo deixa o suporte mais frágil e fácil de remover, além de economizar plástico.",
+  "more_title": "Aumentando",
+  "more": "Suporte mais firme, porém mais difícil de remover e mais plástico gasto.",
+  "less_title": "Diminuindo",
+  "less": "Mais fácil de quebrar e mais barato, mas pode desmanchar durante a impressão.",
+  "values": [
+   {
+    "label": "Fácil de remover",
+    "value": "0,90",
+    "note": "suporte frágil"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "uso geral"
+   }
+  ],
+  "recommended": "1,00. Teste 0,90 a 0,95 se o suporte estiver difícil de remover.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "support_interface_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Multiplicador do plástico usado na interface do suporte, a camada fina do suporte que encosta direto na peça.",
+  "how": "Essa camada define o acabamento da face apoiada. Mais fluxo deixa a superfície inferior mais lisa, porém gruda mais forte na peça; menos fluxo facilita a remoção.",
+  "more_title": "Aumentando",
+  "more": "Face apoiada mais lisa, mas o suporte fica difícil de soltar.",
+  "less_title": "Diminuindo",
+  "less": "Solta fácil, mas a face apoiada fica com mais marcas.",
+  "values": [
+   {
+    "label": "Solta fácil",
+    "value": "0,90",
+    "note": "mais frestas"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Face lisa",
+    "value": "1,05",
+    "note": "gruda mais"
+   }
+  ],
+  "recommended": "1,00. Aumente só se a face apoiada ficar esburacada, e acompanhe a facilidade de remoção.",
+  "tip": "A distância entre suporte e peça (gap) pesa mais na remoção do que este fluxo.",
+  "illus": {
+   "type": "lines_top",
+   "kind": "support",
+   "w": 0.42
+  }
+ },
+ "only_one_wall_first_layer": {
+  "category": "Paredes",
+  "what": "Faz a primeira camada usar uma única parede em vez de várias, deixando mais espaço para o preenchimento da base.",
+  "how": "Na primeira camada, várias paredes finas ocupam a borda e deixam menos área para o padrão de preenchimento. Com uma só parede, o preenchimento da base ganha mais espaço e a aderência pode melhorar.",
+  "more_title": "Ligado",
+  "more": "Base com mais preenchimento visível e menos linhas na borda.",
+  "less_title": "Desligado",
+  "less": "Primeira camada com o mesmo número de paredes das demais.",
+  "recommended": "Mantenha desligado. Teste ligar em peças com base fina ou com borda muito marcada.",
+  "tip": "Se a base for esmagada e sair da medida, esta opção pode reduzir o efeito.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    3,
+    1
+   ],
+   "labels": [
+    "3 paredes",
+    "1 parede"
+   ]
+  }
+ },
+ "only_one_wall_top": {
+  "category": "Paredes",
+  "what": "Usa apenas uma parede nas superfícies planas do topo, deixando mais espaço para o padrão de preenchimento do topo.",
+  "how": "O topo plano fica com mais área para as linhas do acabamento (que são mais bonitas que paredes) e menos linhas contornando a borda. Isso melhora o visual do topo em peças com superfícies largas.",
+  "more_title": "Ligado",
+  "more": "Topo mais liso e uniforme, com menos linhas de borda.",
+  "less_title": "Desligado",
+  "less": "Topo com todas as paredes configuradas.",
+  "recommended": "Costuma ajudar em peças com topo plano grande e visível. Desligue se o contorno do topo ficar com fraquezas.",
+  "tip": "Combine com o limite 'Limiar de uma parede' para controlar onde isso vale.",
+  "warn": "Em topos pequenos, a borda fica menos reforçada.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    2,
+    1
+   ],
+   "labels": [
+    "2 paredes no topo",
+    "1 parede no topo"
+   ]
+  }
+ },
+ "min_width_top_surface": {
+  "category": "Paredes",
+  "what": "Largura mínima para uma superfície de topo parcialmente coberta ser tratada como topo de verdade pela opção 'uma parede no topo'.",
+  "how": "Se um pedaço de topo é estreito (por exemplo, a borda de um degrau que será coberta por outra camada), o fatiador o ignora para não aplicar a regra de parede única nele. Pode ser em mm ou em % da largura da parede.",
+  "more_title": "Aumentando",
+  "more": "Mais faixas estreitas são ignoradas; a regra de uma parede age só em topos largos.",
+  "less_title": "Diminuindo",
+  "less": "Faixas finas também contam como topo e recebem a regra de uma parede.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "300%",
+    "note": "3 vezes a largura da parede"
+   },
+   {
+    "label": "Mais sensível",
+    "value": "100%",
+    "note": "faixas estreitas contam"
+   },
+   {
+    "label": "Menos sensível",
+    "value": "500%",
+    "note": "só topos bem largos"
+   }
+  ],
+  "recommended": "Mantenha o padrão (300%). Só mexa se 'uma parede no topo' estiver aparecendo em lugares onde não deveria.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 600,
+   "unit": "%",
+   "grad": "none",
+   "left": "conta quase tudo",
+   "right": "só topos largos",
+   "markers": [
+    {
+     "v": 100,
+     "t": "sensível"
+    },
+    {
+     "v": 300,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 500,
+     "t": "restrito"
+    }
+   ]
+  }
+ },
+ "reduce_crossing_wall": {
+  "category": "Deslocamentos",
+  "what": "Faz o bico dar uma volta para não atravessar paredes nos deslocamentos sem imprimir, evitando marcas e caroços na superfície.",
+  "how": "Quando o bico anda de um ponto a outro sem extrudar, pode arrastar um pouco de plástico que sai pelo bico e riscar a parede. Com a opção ligada, o fatiador escolhe um caminho por dentro da peça, contornando as paredes.",
+  "more_title": "Ligado",
+  "more": "Menos pontinhos e riscos nas paredes; viagens mais longas e um pouco mais de tempo.",
+  "less_title": "Desligado",
+  "less": "Viagens em linha reta e rápidas, mas pode deixar marcas.",
+  "recommended": "Ligue em peças com acabamento visível, principalmente em PETG, que tem mais fiapos. Desligue quando quiser velocidade máxima.",
+  "tip": "Combine com retração adequada para reduzir fiapos.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "gcode",
+     "lines": [
+      "G1 X60 Y10 E1.2 ; imprime",
+      "G0 X10 Y10 ; viagem reta, cruza a parede",
+      "G1 X10 Y60 E1.2"
+     ],
+     "hl": 1
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "gcode",
+     "lines": [
+      "G1 X60 Y10 E1.2 ; imprime",
+      "G0 X30 Y30 ; viagem contornando por dentro",
+      "G0 X10 Y40",
+      "G1 X10 Y60 E1.2"
+     ],
+     "hl": 1
+    }
+   }
+  }
+ },
+ "max_travel_detour_distance": {
+  "category": "Deslocamentos",
+  "what": "Comprimento máximo do desvio permitido para evitar atravessar paredes. Se o desvio for maior que isso, o bico vai direto, mesmo cruzando a parede.",
+  "how": "Contornar paredes pode virar uma viagem enorme. Este limite evita desvios absurdos: acima dele, o bico segue em linha reta. Pode ser um valor em mm ou uma porcentagem do caminho direto. Com 0 o limite fica desativado.",
+  "more_title": "Aumentando",
+  "more": "Aceita desvios mais longos, com menos marcas e mais tempo de viagem.",
+  "less_title": "Diminuindo",
+  "less": "Desvios longos são cortados; mais velocidade, mas mais chance de marcas.",
+  "values": [
+   {
+    "label": "Sem limite",
+    "value": "0",
+    "note": "sempre contorna"
+   },
+   {
+    "label": "Moderado",
+    "value": "100%",
+    "note": "desvio até o dobro do caminho direto"
+   },
+   {
+    "label": "Estrito",
+    "value": "50%",
+    "note": "só desvios curtos"
+   }
+  ],
+  "recommended": "Mantenha o padrão do perfil. Se as viagens estiverem muito longas, teste um limite entre 50% e 100%.",
+  "tip": "Só tem efeito quando 'Evitar cruzar paredes' está ligado.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "%",
+   "grad": "none",
+   "left": "desvio curto",
+   "right": "desvio longo",
+   "markers": [
+    {
+     "v": 50,
+     "t": "estrito"
+    },
+    {
+     "v": 100,
+     "t": "moderado",
+     "rec": true
+    },
+    {
+     "v": 150,
+     "t": "folgado"
+    }
+   ]
+  }
+ },
+ "small_area_infill_flow_compensation": {
+  "category": "Fluxo",
+  "what": "Corrige o plástico em áreas de preenchimento muito pequenas, onde o bico anda poucos milímetros e o fluxo real sai menor que o esperado.",
+  "how": "Em trechos curtos o plástico demora para sair e a linha fica fina. Ligando, o fatiador aumenta o fluxo conforme o comprimento do trecho, usando uma tabela de correção.",
+  "more_title": "Ligado",
+  "more": "Preenchimentos pequenos ficam mais cheios e uniformes.",
+  "less_title": "Desligado",
+  "less": "Trechos curtos ficam mais finos e podem deixar frestas.",
+  "recommended": "Mantenha desligado, a opção é experimental (beta). Tente ligar se notar falhas em áreas minúsculas de preenchimento.",
+  "warn": "Recurso em teste: um resultado pior que o padrão é possível; compare com um teste curto.",
+  "illus": {
+   "type": "flow"
+  }
+ },
+ "small_area_infill_flow_compensation_model": {
+  "category": "Fluxo",
+  "what": "Tabela que diz quanto corrigir o fluxo para cada comprimento de trecho de preenchimento. É o 'mapa' usado pela compensação de áreas pequenas.",
+  "how": "Cada linha tem um par 'comprimento, fator' seguido de ponto e vírgula, por exemplo '0.2, 0.4444;'. Um fator de 0,44 significa que, num trecho de 0,2 mm, só 44% do plástico esperado realmente sai.",
+  "recommended": "Mantenha a tabela padrão. Só edite se você mediu o seu próprio hardware e entende de calibração.",
+  "tip": "Use ponto como separador decimal e termine cada linha com ponto e vírgula.",
+  "warn": "Formato inválido pode ser ignorado ou desconfigurar o fluxo em áreas pequenas.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "0,0;",
+    "0.2,0.4444;",
+    "0.4,0.6145;",
+    "2,0.88;"
+   ],
+   "hl": 1
+  }
+ },
+ "bridge_flow": {
+  "category": "Pontes",
+  "what": "Multiplicador do plástico usado na ponte externa, a camada que cruza um vão no ar e fica visível por baixo.",
+  "how": "Acima de 1,00, a linha engorda mantendo o espaçamento, melhorando contato e resistência. Abaixo de 1,00, a linha afina e o espaçamento se ajusta para manter contato; ajuda quando a ponte afunda.",
+  "more_title": "Aumentando",
+  "more": "Linhas de ponte mais grossas e firmes, mas com risco de cair e formar caroços.",
+  "less_title": "Diminuindo",
+  "less": "Linhas mais finas que esfriam rápido e sagam menos, mas podem ficar com frestas.",
+  "values": [
+   {
+    "label": "Ponte afundando",
+    "value": "0,85",
+    "note": "linha mais fina"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "Ponte fraca",
+    "value": "1,05",
+    "note": "mais contato entre linhas"
+   }
+  ],
+  "recommended": "Comece em 1,00; se a ponte afundar, teste 0,90 a 0,95 com ventilador forte.",
+  "tip": "Pontes ficam melhores com velocidade moderada e resfriamento no máximo.",
+  "illus": {
+   "type": "bridge",
+   "span": 30
+  }
+ },
+ "internal_bridge_flow": {
+  "category": "Pontes",
+  "what": "Multiplicador do plástico na ponte interna, a primeira camada impressa por cima do preenchimento esparso, antes do topo sólido.",
+  "how": "Essa camada cruza os vazios do preenchimento. Aumentar o fluxo reforça o apoio do topo e melhora a camada superior; diminuir ajuda a evitar que ela afunde nos vãos.",
+  "more_title": "Aumentando",
+  "more": "Ponte interna mais firme e topo mais liso, com risco de excesso.",
+  "less_title": "Diminuindo",
+  "less": "Menos afundamento, mas topo menos apoiado.",
+  "values": [
+   {
+    "label": "Ponte afundando",
+    "value": "0,90",
+    "note": "menos plástico"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "uso geral"
+   },
+   {
+    "label": "Topo 'esburacado'",
+    "value": "1,05",
+    "note": "mais apoio"
+   }
+  ],
+  "recommended": "1,00. Se o topo ficar ondulado (pillowing), teste 1,03 e aumente as camadas de topo.",
+  "illus": {
+   "type": "bridge",
+   "span": 20
+  }
+ },
+ "bridge_density": {
+  "category": "Pontes",
+  "what": "Define o quão juntas ficam as linhas da ponte externa. Com 100% as linhas se tocam formando uma superfície fechada.",
+  "how": "Como as linhas esticadas no ar afundam, 100% pode não bastar. Acima de 100% as linhas se sobrepõem, dando apoio entre si e uma superfície mais lisa; abaixo, elas ficam separadas, com mais frestas e menos plástico.",
+  "more_title": "Mais denso",
+  "more": "Ponte mais lisa e fechada, porém usa mais plástico e pode acumular calor.",
+  "less_title": "Menos denso",
+  "less": "Linhas mais espaçadas, esfriam rápido e secam melhor; ficam mais 'abertas'.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "linhas encostadas"
+   },
+   {
+    "label": "Mais fechada",
+    "value": "110%",
+    "note": "ponte lisa"
+   },
+   {
+    "label": "Máximo recomendado",
+    "value": "125%",
+    "note": "vãos curtos"
+   }
+  ],
+  "recommended": "100%. Teste 105% a 115% se a ponte tiver frestas entre as linhas.",
+  "tip": "Ponte densa demais pode aquecer e afundar; aumente o resfriamento junto.",
+  "illus": {
+   "type": "scale",
+   "min": 10,
+   "max": 125,
+   "unit": "%",
+   "grad": "none",
+   "left": "aberta",
+   "right": "sobreposta",
+   "markers": [
+    {
+     "v": 50,
+     "t": "espaçada"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 125,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "internal_bridge_density": {
+  "category": "Pontes",
+  "what": "Controla o espaçamento das linhas da ponte interna, a camada que cobre o preenchimento esparso antes do topo sólido.",
+  "how": "Essa ponte serve de apoio para o topo e influencia muito o acabamento superior. Acima de 100% as linhas se sobrepõem, apoiando melhor as camadas de cima e reduzindo afundamentos.",
+  "more_title": "Mais denso",
+  "more": "Mais apoio sob o topo e menos 'pillowing' (almofadas); gasta mais plástico.",
+  "less_title": "Menos denso",
+  "less": "Mais rápido e leve, porém o topo pode afundar nos vãos.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Topo ondulado",
+    "value": "110%",
+    "note": "mais apoio"
+   },
+   {
+    "label": "Máximo recomendado",
+    "value": "125%",
+    "note": "topos exigentes"
+   }
+  ],
+  "recommended": "100%. Se o topo apresentar afundamentos sobre o preenchimento, teste 110%.",
+  "illus": {
+   "type": "scale",
+   "min": 10,
+   "max": 125,
+   "unit": "%",
+   "grad": "none",
+   "left": "aberta",
+   "right": "sobreposta",
+   "markers": [
+    {
+     "v": 60,
+     "t": "espaçada"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 125,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "thick_bridges": {
+  "category": "Pontes",
+  "what": "Faz a ponte externa usar uma altura de linha igual ao diâmetro do bico, em vez da altura normal da camada.",
+  "how": "Uma linha mais alta (redonda e grossa) segura melhor no ar e permite vãos maiores. O custo é um aspecto menos liso por baixo. Desligada, a ponte fica mais bonita, mas só costuma ser confiável em vãos curtos.",
+  "more_title": "Ligado",
+  "more": "Pontes mais firmes e confiáveis em vãos longos; aparência mais rugosa.",
+  "less_title": "Desligado",
+  "less": "Visual melhor por baixo, mas só para vãos curtos.",
+  "values": [
+   {
+    "label": "Vão curto",
+    "value": "Desligado",
+    "note": "até cerca de 10 mm"
+   },
+   {
+    "label": "Vão longo",
+    "value": "Ligado",
+    "note": "20 mm ou mais"
+   }
+  ],
+  "recommended": "Ligue se as pontes caírem ou ficarem com falhas; desligue se o aspecto por baixo for prioridade.",
+  "tip": "Ponte grossa precisa de mais resfriamento e velocidade baixa.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "bridge",
+     "span": 15
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "bridge",
+     "span": 35
+    }
+   }
+  }
+ },
+ "thick_internal_bridges": {
+  "category": "Pontes",
+  "what": "Faz a ponte interna, impressa sobre o preenchimento esparso, usar linha com altura igual ao diâmetro do bico.",
+  "how": "Linhas mais grossas atravessam melhor os vazios do preenchimento e seguram o topo. A aparência dessa camada não importa, pois fica escondida, por isso o padrão é ligado.",
+  "more_title": "Ligado",
+  "more": "Mais resistência e confiabilidade sobre o preenchimento esparso.",
+  "less_title": "Desligado",
+  "less": "Camada mais fina, que pode afundar ou falhar sobre preenchimento esparso.",
+  "recommended": "Mantenha ligado (padrão). Desligue só se a camada seguinte ficar muito alta em peças de camada fina.",
+  "tip": "Com preenchimento esparso muito baixo, esta opção faz mais diferença.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "layers_side",
+     "h": 0.2
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "layers_side",
+     "h": 0.4
+    }
+   }
+  }
+ },
+ "enable_extra_bridge_layer": {
+  "category": "Pontes",
+  "what": "Imprime uma segunda camada de ponte sobre as pontes internas, externas ou ambas, apoiando melhor o preenchimento sólido seguinte.",
+  "how": "A segunda ponte reforça a primeira, reduzindo almofadas no topo e o descolamento da ponte externa das paredes. A segunda camada da ponte externa segue a mesma direção; a interna vai quase perpendicular à primeira.",
+  "more_title": "Ligado",
+  "more": "Pontes mais bonitas e confiáveis, em troca de mais tempo.",
+  "less_title": "Desligado",
+  "less": "Apenas uma camada de ponte; mais rápido, mas com mais chance de topo ondulado.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "Desativado",
+    "note": "padrão por compatibilidade"
+   },
+   {
+    "label": "Só ponte externa",
+    "value": "Somente externa",
+    "note": "vãos visíveis"
+   },
+   {
+    "label": "Só ponte interna",
+    "value": "Somente interna",
+    "note": "topo sobre preenchimento"
+   },
+   {
+    "label": "Todas",
+    "value": "Aplicar a todas",
+    "note": "máxima qualidade"
+   }
+  ],
+  "recommended": "Experimente pelo menos 'Somente externa' em peças com pontes visíveis. Em modelos com topos ondulados, teste 'Aplicar a todas'.",
+  "warn": "Recurso beta: aumenta o tempo de impressão e pode contar para as camadas de topo.",
+  "illus": {
+   "type": "card",
+   "title": "Camadas extras de ponte",
+   "items": [
+    "Desativado: 1 camada de ponte",
+    "Somente externa: reforça vãos visíveis",
+    "Somente interna: apoia o topo",
+    "Aplicar a todas: ambas"
+   ]
+  }
+ },
+ "dont_filter_internal_bridges": {
+  "category": "Pontes",
+  "what": "Controla quantas pontes internas pequenas o fatiador descarta. Ajuda a evitar almofadas no topo de peças muito inclinadas ou curvas.",
+  "how": "Por padrão, pontes internas pequenas são ignoradas e o sólido é impresso direto sobre o esparso, o que é rápido. Em curvas fortes com pouco preenchimento, o sólido pode enrolar. Menos filtro cria mais pontes para apoiá-lo.",
+  "more_title": "Menos filtro",
+  "more": "Mais pontes internas, topo curvo mais firme, mas mais tempo.",
+  "less_title": "Mais filtro",
+  "less": "Mais rápido, mas o topo pode ondular em curvas.",
+  "values": [
+   {
+    "label": "Filtrar",
+    "value": "Filtrar",
+    "note": "padrão, uso geral"
+   },
+   {
+    "label": "Filtragem limitada",
+    "value": "Limitada",
+    "note": "modelos difíceis"
+   },
+   {
+    "label": "Sem filtragem",
+    "value": "Nenhuma",
+    "note": "cria pontes demais"
+   }
+  ],
+  "recommended": "Deixe em 'Filtrar'. Teste 'Filtragem limitada' se o topo de uma peça curva ficar ondulado.",
+  "illus": {
+   "type": "infill",
+   "pattern": "gyroid",
+   "density": 8
+  }
+ },
+ "counterbore_hole_bridging": {
+  "category": "Pontes",
+  "what": "Cria pontes sobre furos com rebaixo (furo com degrau, para esconder cabeça de parafuso), imprimindo-os sem suporte.",
+  "how": "O degrau do rebaixo fica no ar sobre o furo menor. O fatiador pode imprimir uma ponte parcial ou uma camada de sacrifício completa, que depois é removida com um furo final.",
+  "more_title": "Com ponte",
+  "more": "Dispensa suporte nos furos; exige remover a camada de sacrifício.",
+  "less_title": "Nenhum",
+  "less": "Sem ponte; o degrau pode ficar com falhas ou exigir suporte.",
+  "values": [
+   {
+    "label": "Nenhum",
+    "value": "Nenhum",
+    "note": "sem ponte"
+   },
+   {
+    "label": "Parcial",
+    "value": "Parcialmente com ponte",
+    "note": "só parte da área"
+   },
+   {
+    "label": "Sacrificial",
+    "value": "Camada sacrificial",
+    "note": "ponte completa"
+   }
+  ],
+  "recommended": "Use 'Camada sacrificial' em furos de parafuso sem suporte; depois fure a fina membrana com uma broca ou estilete.",
+  "tip": "Os furos pequenos costumam ficar melhor com a camada sacrificial.",
+  "illus": {
+   "type": "bridge",
+   "span": 12
+  }
+ },
+ "detect_overhang_wall": {
+  "category": "Balanços",
+  "what": "Detecta paredes que ficam parcialmente no ar (em balanço) e imprime esses trechos com uma velocidade diferente, geralmente mais lenta.",
+  "how": "Quanto maior a parte da linha sem apoio, mais devagar ela é impressa para esfriar e não cair. Com 100% sem apoio (ponte), usa a velocidade de ponte. Sem a detecção, tudo vai na velocidade normal da parede.",
+  "more_title": "Ligado",
+  "more": "Balanços ficam bem melhores, com menos ondulação e queda.",
+  "less_title": "Desligado",
+  "less": "Mais rápido e uniforme, mas balanços ficam ondulados.",
+  "recommended": "Mantenha ligado (padrão). Desligue só para testes de velocidade.",
+  "tip": "Combine com resfriamento forte nas camadas de balanço.",
+  "illus": {
+   "type": "overhang",
+   "angle": 50
+  }
+ },
+ "unsupported_wall_last": {
+  "category": "Balanços",
+  "what": "Imprime por último as paredes que ficam totalmente no ar, esperando que algo as segure antes de serem impressas.",
+  "how": "Uma parede sem nada embaixo só dá certo quando já existe estrutura por perto, como uma ponte. O fatiador a deixa para depois das outras paredes e pontes da mesma região. Se corre junto de uma parede apoiada, mantém o lugar antes do preenchimento.",
+  "more_title": "Ligado",
+  "more": "Menos paredes soltas despencando; melhora balanços difíceis.",
+  "less_title": "Desligado",
+  "less": "Segue a ordem normal das paredes, que pode imprimir paredes no ar cedo demais.",
+  "recommended": "Ligue em peças com balanços grandes e paredes soltas no ar. Mantenha desligado nos demais casos.",
+  "illus": {
+   "type": "overhang",
+   "angle": 65
+  }
+ },
+ "make_overhang_printable": {
+  "category": "Balanços",
+  "what": "Altera a forma do modelo, adicionando material cônico por baixo, para que os balanços íngremes possam ser impressos sem suporte.",
+  "how": "Onde o balanço é mais inclinado que o ângulo máximo permitido, o fatiador enche o vão com uma rampa de plástico, tornando-o suave. Isso muda a geometria real da peça.",
+  "more_title": "Ligado",
+  "more": "Dispensa suporte em muitos balanços; a peça ganha rampas extras.",
+  "less_title": "Desligado",
+  "less": "O modelo permanece exatamente como projetado, com suporte onde necessário.",
+  "recommended": "Mantenha desligado. Ligue em peças decorativas onde as rampas não atrapalham.",
+  "warn": "Muda a forma da peça: não use em peças funcionais com encaixes ou furos de precisão.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 75
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 45
+    }
+   }
+  }
+ },
+ "make_overhang_printable_angle": {
+  "category": "Balanços",
+  "what": "Ângulo máximo de balanço permitido depois de tornar os balanços imprimíveis. Balanços mais inclinados que isso são substituídos por rampas.",
+  "how": "Com 90°, o modelo não muda, pois qualquer balanço é aceito. Com 0, todos os balanços viram material cônico. Valores menores geram mais material e menos suporte.",
+  "more_title": "Aumentando",
+  "more": "Mais fiel ao modelo original, mas mais balanços difíceis.",
+  "less_title": "Diminuindo",
+  "less": "Mais rampas, balanços mais suaves e fáceis de imprimir.",
+  "values": [
+   {
+    "label": "Muito conservador",
+    "value": "40°",
+    "note": "muitas rampas"
+   },
+   {
+    "label": "Padrão",
+    "value": "55°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Quase intacto",
+    "value": "80°",
+    "note": "poucas mudanças"
+   }
+  ],
+  "recommended": "55°, valor padrão. Diminua só se o modelo ainda tiver balanços problemáticos.",
+  "tip": "Só funciona com 'Tornar balanços imprimíveis' ligado.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 90,
+   "unit": "°",
+   "grad": "none",
+   "left": "mais rampas",
+   "right": "modelo intacto",
+   "markers": [
+    {
+     "v": 40,
+     "t": "conservador"
+    },
+    {
+     "v": 55,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 80,
+     "t": "quase intacto"
+    }
+   ]
+  }
+ },
+ "make_overhang_printable_hole_size": {
+  "category": "Balanços",
+  "what": "Área máxima de um furo na base do modelo que será preenchido pelo material cônico antes de ser deixado aberto.",
+  "how": "Furos grandes na base costumam ser intencionais (encaixes, passagens), então são mantidos. Furos menores que esse limite são fechados pela rampa de material. Com 0, todos os furos da base são preenchidos.",
+  "more_title": "Aumentando",
+  "more": "Furos maiores também são fechados, mais risco de perder furos úteis.",
+  "less_title": "Diminuindo",
+  "less": "Menos furos fechados; mais furos permanecem abertos.",
+  "values": [
+   {
+    "label": "Fecha todos",
+    "value": "0 mm²",
+    "note": "valor padrão"
+   },
+   {
+    "label": "Furos pequenos",
+    "value": "20 mm²",
+    "note": "fecha furos de parafuso fino"
+   },
+   {
+    "label": "Furos médios",
+    "value": "100 mm²",
+    "note": "fecha até furos de 11 mm"
+   }
+  ],
+  "recommended": "Mantenha 0 mm² se a base for decorativa; se tiver furos que precisam ficar livres, aumente até o limite desejado.",
+  "warn": "Só vale com 'Tornar balanços imprimíveis' ligado.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "mm²",
+   "grad": "none",
+   "left": "fecha tudo",
+   "right": "preserva furos",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "furos finos"
+    },
+    {
+     "v": 100,
+     "t": "furos médios"
+    }
+   ]
+  }
+ },
+ "extra_perimeters_on_overhangs": {
+  "category": "Balanços",
+  "what": "Adiciona paredes extras sobre balanços íngremes e áreas onde as pontes não conseguem ficar ancoradas.",
+  "how": "As paredes extras seguem o contorno do balanço e criam uma base mais larga para as camadas seguintes, melhorando a ancoragem. A custo de mais tempo e plástico nessas regiões.",
+  "more_title": "Ligado",
+  "more": "Balanços mais firmes e bem ancorados.",
+  "less_title": "Desligado",
+  "less": "Mais rápido, mas balanços difíceis podem ficar soltos.",
+  "recommended": "Ligue em peças com balanços fortes sem suporte; mantenha desligado nos demais casos.",
+  "tip": "Funciona bem junto de 'Reverter em camadas pares'.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    2,
+    4
+   ],
+   "labels": [
+    "2 paredes",
+    "paredes extras no balanço"
+   ]
+  }
+ },
+ "overhang_reverse": {
+  "category": "Balanços",
+  "what": "Imprime as paredes em sentido invertido nas camadas pares, nos trechos que têm balanço.",
+  "how": "Alternar o sentido da parede de camada em camada muda a direção das tensões e ajuda a segurar balanços íngremes. Também pode reduzir o empenamento (a peça levantando nos cantos).",
+  "more_title": "Ligado",
+  "more": "Balanços mais limpos e menos empenamento; o desenho das camadas muda levemente.",
+  "less_title": "Desligado",
+  "less": "Mesma direção em todas as camadas.",
+  "recommended": "Ligue em peças com balanços difíceis ou materiais que empenam, como ABS.",
+  "tip": "Funciona melhor com 'Detectar paredes em balanço' ligado.",
+  "illus": {
+   "type": "card",
+   "title": "Sentido alternado",
+   "items": [
+    "Camada ímpar: sentido horário",
+    "Camada par: sentido anti-horário",
+    "Menos tensão nas paredes",
+    "Balanços mais bem segurados"
+   ]
+  }
+ },
+ "overhang_reverse_internal_only": {
+  "category": "Balanços",
+  "what": "Aplica a inversão de sentido só nas paredes internas, preservando o acabamento da parede externa.",
+  "how": "As paredes internas passam a alternar o sentido, distribuindo as tensões em direções opostas, o que reduz o empenamento sem alterar a parede visível.",
+  "more_title": "Ligado",
+  "more": "Menos empenamento e parede externa intacta.",
+  "less_title": "Desligado",
+  "less": "A inversão pode afetar também a parede externa.",
+  "recommended": "Ligue com materiais que empenam (ABS, ASA) e em materiais flexíveis como TPU.",
+  "warn": "Tem efeito só com 'Reverter em camadas pares' ligado.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Todas as paredes",
+    "illus": {
+     "type": "walls",
+     "count": 3
+    }
+   },
+   "b": {
+    "title": "Só as internas",
+    "illus": {
+     "type": "walls",
+     "count": 3
+    }
+   }
+  }
+ },
+ "overhang_reverse_threshold": {
+  "category": "Balanços",
+  "what": "Tamanho mínimo do balanço para que a inversão de sentido valha a pena, em mm ou em porcentagem da largura da parede.",
+  "how": "Balanços muito pequenos não justificam alternar o sentido. Com 0 a inversão ocorre em todas as camadas pares. Se 'Detectar paredes em balanço' estiver desligado, o valor é ignorado.",
+  "more_title": "Aumentando",
+  "more": "Inverte só em balanços grandes.",
+  "less_title": "Diminuindo",
+  "less": "Inverte também em balanços pequenos.",
+  "values": [
+   {
+    "label": "Sempre",
+    "value": "0",
+    "note": "toda camada par"
+   },
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "metade da largura da parede"
+   },
+   {
+    "label": "Seletivo",
+    "value": "100%",
+    "note": "só balanços maiores"
+   }
+  ],
+  "recommended": "Mantenha 50%, o padrão. Aumente se notar inversão desnecessária em peças simples.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "%",
+   "grad": "none",
+   "left": "sempre inverte",
+   "right": "só balanços grandes",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sempre"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 100,
+     "t": "seletivo"
+    }
+   ]
+  }
+ },
+ "wall_loops": {
+  "category": "Paredes",
+  "what": "O número de paredes (perímetros) por camada, ou seja, quantas voltas de plástico formam a casca em torno da peça.",
+  "how": "As paredes definem a resistência e o acabamento. Mais paredes deixam a peça mais forte e a superfície mais firme, mas imprimir leva mais tempo. Com bico de 0,4 mm, 2 paredes dão cerca de 0,8 mm de casca.",
+  "more_title": "Aumentando",
+  "more": "Peça mais forte e superfície mais lisa, mas mais lenta e pesada.",
+  "less_title": "Diminuindo",
+  "less": "Impressão mais rápida e leve, porém mais frágil.",
+  "values": [
+   {
+    "label": "Peça leve",
+    "value": "2",
+    "note": "uso decorativo"
+   },
+   {
+    "label": "Padrão",
+    "value": "3",
+    "note": "mecânica leve"
+   },
+   {
+    "label": "Resistente",
+    "value": "4 a 6",
+    "note": "peças funcionais"
+   }
+  ],
+  "recommended": "2 a 3 paredes para uso geral; 4 ou mais em peças que sofrem esforço, como suportes e ferramentas.",
+  "tip": "Aumentar paredes costuma dar mais resistência do que aumentar o preenchimento.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    2,
+    4
+   ],
+   "labels": [
+    "2 paredes",
+    "4 paredes"
+   ]
+  }
+ },
+ "alternate_extra_wall": {
+  "category": "Paredes",
+  "what": "Adiciona uma parede extra em camadas alternadas, de modo que o preenchimento fique encaixado verticalmente entre as paredes.",
+  "how": "Numa camada há N paredes, na seguinte N+1. Assim o preenchimento 'trava' nas paredes, como tijolos, dando mais resistência. Exige desligar 'garantir espessura de casca vertical'.",
+  "more_title": "Ligado",
+  "more": "Peça mais forte, com paredes e preenchimento travados.",
+  "less_title": "Desligado",
+  "less": "Número constante de paredes por camada.",
+  "recommended": "Ligue em peças que precisam de resistência extra. Mantenha desligado para peças simples.",
+  "warn": "Não é indicado junto do preenchimento 'lightning'. A opção de espessura de casca vertical precisa ficar desligada.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    2,
+    3
+   ],
+   "labels": [
+    "camada A: 2 paredes",
+    "camada B: 3 paredes"
+   ]
+  }
+ },
+ "detect_thin_wall": {
+  "category": "Paredes",
+  "what": "Detecta paredes finas demais para caber duas linhas e as imprime com uma só linha.",
+  "how": "Sem essa opção, uma parede de 0,5 mm pode simplesmente sumir ou ser mal impressa. Com ela, o fatiador usa uma linha central. A linha não forma um laço fechado, o que pode piorar a qualidade.",
+  "more_title": "Ligado",
+  "more": "Paredes finas aparecem na impressão, com linha única.",
+  "less_title": "Desligado",
+  "less": "Paredes finas podem ser ignoradas ou mal impressas.",
+  "recommended": "Ligue se o modelo tiver detalhes finos como letras, hastes e paredes com espessura próxima de uma linha.",
+  "tip": "Se a parede fina for importante, engrosse no modelo para pelo menos 2 vezes a largura do bico.",
+  "illus": {
+   "type": "lines_top",
+   "kind": "inner",
+   "compare": [
+    0.8,
+    0.4
+   ],
+   "labels": [
+    "2 linhas (0,8 mm)",
+    "1 linha (0,4 mm)"
+   ]
+  }
+ },
+ "top_shell_layers": {
+  "category": "Topo e base",
+  "what": "Quantas camadas totalmente sólidas formam o topo da peça, contando a camada visível da superfície.",
+  "how": "Essas camadas cobrem o preenchimento interno. Com poucas, o preenchimento aparece como furinhos ou marcas; com mais, o topo fica fechado e liso. Se a espessura calculada pelas camadas for menor que a espessura mínima do topo, o fatiador adiciona camadas.",
+  "more_title": "Aumentando",
+  "more": "Topo mais liso, firme e fechado, porém mais lento.",
+  "less_title": "Diminuindo",
+  "less": "Mais rápido, mas o preenchimento pode aparecer.",
+  "values": [
+   {
+    "label": "Camada grossa",
+    "value": "3",
+    "note": "0,28 mm, só decoração"
+   },
+   {
+    "label": "Padrão",
+    "value": "4",
+    "note": "0,2 mm"
+   },
+   {
+    "label": "Topo perfeito",
+    "value": "5 a 7",
+    "note": "camada de 0,12 a 0,16 mm"
+   }
+  ],
+  "recommended": "Cerca de 0,8 mm a 1,0 mm de topo no total: 4 a 5 camadas de 0,2 mm; 6 a 8 camadas de 0,12 mm.",
+  "tip": "Camadas finas pedem mais camadas de topo para manter a mesma espessura.",
+  "illus": {
+   "type": "shell",
+   "top": 4,
+   "bottom": 3
+  }
+ },
+ "top_shell_thickness": {
+  "category": "Topo e base",
+  "what": "Espessura mínima do topo sólido, em milímetros. Se as camadas de topo não alcançarem essa espessura, o fatiador adiciona mais.",
+  "how": "Com camadas finas (0,1 mm), 4 camadas dão só 0,4 mm de topo, fino demais. Essa espessura mínima garante um topo firme em qualquer altura de camada. Com 0, vale só o número de camadas.",
+  "more_title": "Aumentando",
+  "more": "Topo mais grosso e resistente.",
+  "less_title": "Diminuindo",
+  "less": "Menos camadas extras, mais rápido.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "0 mm",
+    "note": "só conta camadas"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,6 mm",
+    "note": "perfis comuns"
+   },
+   {
+    "label": "Topo robusto",
+    "value": "1,0 mm",
+    "note": "peças com acabamento exigente"
+   }
+  ],
+  "recommended": "0,6 mm a 1,0 mm. Combine com o número de camadas de topo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fino",
+   "right": "grosso",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desativado"
+    },
+    {
+     "v": 0.6,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 1,
+     "t": "robusto"
+    }
+   ]
+  }
+ },
+ "top_color_penetration_layers": {
+  "category": "Topo e base",
+  "what": "Quantas camadas, incluindo a superfície, recebem a cor pintada no topo quando você pinta o modelo em multicor.",
+  "how": "Com 0, usa o número de camadas de topo. Um valor maior que o topo também colore o preenchimento abaixo da região pintada, o que garante a cor em camadas finas e evita transparências.",
+  "more_title": "Aumentando",
+  "more": "Cor mais profunda e opaca, porém mais trocas de filamento.",
+  "less_title": "Diminuindo",
+  "less": "Pinta só a superfície, mas a cor abaixo pode aparecer.",
+  "values": [
+   {
+    "label": "Segue o topo",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Cor mais opaca",
+    "value": "6",
+    "note": "camadas finas"
+   }
+  ],
+  "recommended": "0 (padrão). Aumente se a cor pintada no topo parecer fraca ou deixar ver a cor de baixo.",
+  "tip": "Só tem efeito em modelos pintados com mais de uma cor.",
+  "illus": {
+   "type": "shell",
+   "top": 4,
+   "bottom": 3
+  }
+ },
+ "top_surface_density": {
+  "category": "Topo e base",
+  "what": "A densidade da camada da superfície de cima. Com 100% o topo é totalmente sólido; abaixo disso ele fica texturizado, com espaços entre as linhas.",
+  "how": "Com 0%, só as paredes aparecem na última camada do topo. Valores menores deixam um padrão aberto, usado por estética ou função (por exemplo, textura ou filtro). Não serve para corrigir excesso de plástico.",
+  "more_title": "Mais denso",
+  "more": "Topo liso e fechado.",
+  "less_title": "Menos denso",
+  "less": "Topo texturizado, com espaços entre linhas e menos plástico.",
+  "values": [
+   {
+    "label": "Liso",
+    "value": "100%",
+    "note": "padrão"
+   },
+   {
+    "label": "Texturizado",
+    "value": "60%",
+    "note": "efeito estético"
+   },
+   {
+    "label": "Aberto",
+    "value": "30%",
+    "note": "textura visível"
+   }
+  ],
+  "recommended": "100% para um topo liso. Reduza só para efeito decorativo.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 100,
+     "label": "100%"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 60,
+     "label": "60%"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 30,
+     "label": "30%"
+    }
+   ]
+  }
+ },
+ "top_surface_pattern": {
+  "category": "Topo e base",
+  "what": "O desenho das linhas que formam a superfície de cima da peça.",
+  "how": "O fatiador espalha linhas em um padrão. Retas paralelas são rápidas e uniformes; padrões concêntricos ou espirais dão um aspecto decorativo, mas podem mostrar emendas. 'Monotônico' mantém as linhas todas no mesmo sentido, o que deixa a luz refletir de forma uniforme.",
+  "values": [
+   {
+    "label": "Monotônica",
+    "value": "Monotonic / linha",
+    "note": "topo mais uniforme, padrão"
+   },
+   {
+    "label": "Retilínea",
+    "value": "Rectilinear",
+    "note": "retas paralelas simples"
+   },
+   {
+    "label": "Concêntrica",
+    "value": "Concentric",
+    "note": "anéis, visual decorativo"
+   },
+   {
+    "label": "Espirais e curvas",
+    "value": "Archimedean, Hilbert, Octagram",
+    "note": "efeito artístico"
+   }
+  ],
+  "recommended": "Monotônica (ou 'linha monotônica'), a escolha mais segura para topos lisos.",
+  "tip": "Padrões decorativos mostram mais os defeitos; use só em peças com acabamento cuidadoso.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 100,
+     "label": "Monotônica"
+    },
+    {
+     "pattern": "concentric",
+     "density": 100,
+     "label": "Concêntrica"
+    }
+   ]
+  }
+ },
+ "top_surface_fill_order": {
+  "category": "Topo e base",
+  "what": "Direção em que os padrões centrados (concêntrico, espirais) preenchem o topo: do centro para fora ou da borda para dentro.",
+  "how": "Começar do centro (para fora) empurra o excesso de plástico para a borda, onde aparece menos. Começar pela borda (para dentro) termina no centro. Vale só para padrões que têm centro.",
+  "more_title": "Para fora",
+  "more": "Excesso vai para a borda, onde é menos visível.",
+  "less_title": "Para dentro",
+  "less": "Começa pela borda e termina no centro.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Padrão",
+    "note": "decide o fatiador"
+   },
+   {
+    "label": "Para fora",
+    "value": "Para fora",
+    "note": "começa no centro"
+   },
+   {
+    "label": "Para dentro",
+    "value": "Para dentro",
+    "note": "começa na borda"
+   }
+  ],
+  "recommended": "Mantenha o padrão. Se usar padrão concêntrico no topo e notar um caroço no centro, tente 'Para fora'.",
+  "illus": {
+   "type": "infill",
+   "pattern": "concentric",
+   "density": 100
+  }
+ },
+ "top_layer_direction": {
+  "category": "Topo e base",
+  "what": "Ângulo fixo das linhas do topo sólido e do alisamento (ironing), em graus. Com -1 segue a direção padrão do preenchimento sólido.",
+  "how": "Todas as linhas do topo são impressas nesse ângulo. Escolher uma direção que combine com o formato da peça pode deixar o acabamento mais bonito, como linhas paralelas ao lado maior.",
+  "more_title": "Aumentando",
+  "more": "Gira as linhas; 90° as deixa perpendiculares a 0°.",
+  "less_title": "Diminuindo",
+  "less": "Gira no sentido contrário; use -1 para a direção automática.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "-1",
+    "note": "padrão"
+   },
+   {
+    "label": "Eixo X",
+    "value": "0°",
+    "note": "linhas horizontais"
+   },
+   {
+    "label": "Diagonal",
+    "value": "45°",
+    "note": "clássico"
+   },
+   {
+    "label": "Eixo Y",
+    "value": "90°",
+    "note": "linhas verticais"
+   }
+  ],
+  "recommended": "-1. Defina um ângulo só se quiser controlar a direção das linhas por estética.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 180,
+   "unit": "°",
+   "grad": "none",
+   "left": "horizontal",
+   "right": "horizontal de novo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "0°"
+    },
+    {
+     "v": 45,
+     "t": "diagonal",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "vertical"
+    }
+   ]
+  }
+ },
+ "top_surface_expansion": {
+  "category": "Topo e base",
+  "what": "Expande as superfícies de topo por uma distância, conectando topos separados e fechando vãos. Útil quando algo se ergue do topo, como texto em relevo.",
+  "how": "Se um relevo interrompe o topo, o fatiador cria buracos em volta dele. A expansão preenche esses buracos e cria um caminho contínuo, com acabamento melhor. O valor é a distância da expansão.",
+  "more_title": "Aumentando",
+  "more": "Conecta topos mais distantes; pode invadir áreas indesejadas.",
+  "less_title": "Diminuindo",
+  "less": "Menos conexão; mais buracos em volta dos relevos.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Leve",
+    "value": "0,4 mm",
+    "note": "uma linha de bico"
+   },
+   {
+    "label": "Relevos grandes",
+    "value": "1,0 mm",
+    "note": "texto em relevo"
+   }
+  ],
+  "recommended": "0 mm normalmente. Use 0,4 a 1,0 mm em topos com texto ou detalhes em relevo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 3,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem expansão",
+   "right": "expande mais",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado"
+    },
+    {
+     "v": 0.4,
+     "t": "leve",
+     "rec": true
+    },
+    {
+     "v": 1,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "top_surface_expansion_margin": {
+  "category": "Topo e base",
+  "what": "Uma margem de segurança que mantém o topo expandido afastado das paredes externas, evitando marcas de contração na parede.",
+  "how": "A expansão pode fazer o topo encostar na parede externa, deixando uma linha visível (marca de contração). A margem mantém uma pequena distância para evitar isso.",
+  "more_title": "Aumentando",
+  "more": "Mais afastado da parede, sem marcas, mas deixando uma pequena fresta.",
+  "less_title": "Diminuindo",
+  "less": "Topo mais colado à parede, com risco de marca.",
+  "values": [
+   {
+    "label": "Sem margem",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Pequena",
+    "value": "0,2 mm",
+    "note": "evita marcas"
+   },
+   {
+    "label": "Maior",
+    "value": "0,5 mm",
+    "note": "parede muito visível"
+   }
+  ],
+  "recommended": "0 mm por padrão; use 0,2 mm se aparecer uma linha na parede ao lado do topo expandido.",
+  "tip": "Só importa quando a expansão do topo está ativa.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "mm",
+   "grad": "none",
+   "left": "colado",
+   "right": "afastado",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem margem"
+    },
+    {
+     "v": 0.2,
+     "t": "pequena",
+     "rec": true
+    },
+    {
+     "v": 0.5,
+     "t": "grande"
+    }
+   ]
+  }
+ },
+ "top_surface_expansion_direction": {
+  "category": "Topo e base",
+  "what": "Direção em que a expansão do topo cresce: para dentro, para fora ou ambas.",
+  "how": "Para dentro, o topo cresce sobre buracos de relevos que sobem do meio dele. Para fora, cresce a borda externa e conecta topos separados por elementos como uma grade. 'Para dentro e para fora' faz as duas coisas.",
+  "more_title": "Dentro e fora",
+  "more": "Fecha buracos e conecta topos, mas mexe mais na superfície.",
+  "less_title": "Só uma direção",
+  "less": "Corrige só um tipo de problema.",
+  "values": [
+   {
+    "label": "Ambos",
+    "value": "Para dentro e para fora",
+    "note": "padrão"
+   },
+   {
+    "label": "Fechar buracos",
+    "value": "Para dentro",
+    "note": "texto em relevo"
+   },
+   {
+    "label": "Conectar topos",
+    "value": "Para fora",
+    "note": "grades e divisões"
+   }
+  ],
+  "recommended": "Mantenha o padrão. Escolha 'Para dentro' para texto em relevo e 'Para fora' para topos divididos por uma grade.",
+  "illus": {
+   "type": "card",
+   "title": "Direção da expansão",
+   "items": [
+    "Para dentro: fecha buracos no meio",
+    "Para fora: junta topos separados",
+    "Ambos: faz as duas coisas"
+   ]
+  }
+ },
+ "bottom_shell_layers": {
+  "category": "Topo e base",
+  "what": "Quantas camadas sólidas formam a base da peça, a parte que fica encostada na mesa, contando a primeira camada.",
+  "how": "Elas fecham o fundo sobre o preenchimento. Poucas camadas deixam o preenchimento marcando o fundo; mais camadas deixam a base firme. Se a espessura mínima da base não for atingida, o fatiador acrescenta camadas.",
+  "more_title": "Aumentando",
+  "more": "Base mais firme e fechada, um pouco mais lenta.",
+  "less_title": "Diminuindo",
+  "less": "Mais rápido, mas o fundo pode ficar marcado.",
+  "values": [
+   {
+    "label": "Rápido",
+    "value": "2",
+    "note": "peças simples"
+   },
+   {
+    "label": "Padrão",
+    "value": "3",
+    "note": "0,2 mm de camada"
+   },
+   {
+    "label": "Base firme",
+    "value": "4 a 5",
+    "note": "peças funcionais"
+   }
+  ],
+  "recommended": "3 camadas de 0,2 mm (cerca de 0,6 mm); mais em peças que carregam peso na base.",
+  "illus": {
+   "type": "shell",
+   "top": 4,
+   "bottom": 5
+  }
+ },
+ "bottom_shell_thickness": {
+  "category": "Topo e base",
+  "what": "Espessura mínima da base sólida em milímetros. O fatiador acrescenta camadas se o número configurado ficar abaixo disso.",
+  "how": "Com camadas muito finas, poucas camadas dão uma base fina demais. Este valor garante espessura mínima. Com 0, vale só o número de camadas da base.",
+  "more_title": "Aumentando",
+  "more": "Base mais grossa e resistente.",
+  "less_title": "Diminuindo",
+  "less": "Menos camadas extras.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Normal",
+    "value": "0,6 mm",
+    "note": "camadas de 0,2 mm"
+   },
+   {
+    "label": "Base robusta",
+    "value": "1,0 mm",
+    "note": "peças pesadas"
+   }
+  ],
+  "recommended": "0 mm (só camadas), ou 0,6 mm se usar camadas finas e quiser garantir uma base firme.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "mm",
+   "grad": "none",
+   "left": "fina",
+   "right": "grossa",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desativado",
+     "rec": true
+    },
+    {
+     "v": 0.6,
+     "t": "normal"
+    },
+    {
+     "v": 1,
+     "t": "robusta"
+    }
+   ]
+  }
+ },
+ "bottom_color_penetration_layers": {
+  "category": "Topo e base",
+  "what": "Quantas camadas, incluindo a da superfície, recebem a cor pintada numa face inferior em modelos multicoloridos.",
+  "how": "Com 0, usa as camadas de base. Maior que a base, também colore o preenchimento acima da região pintada, para a cor ficar opaca e uniforme.",
+  "more_title": "Aumentando",
+  "more": "Cor da base mais profunda, mas mais trocas de cor.",
+  "less_title": "Diminuindo",
+  "less": "Só a superfície é pintada, deixando ver a cor de cima.",
+  "values": [
+   {
+    "label": "Segue a base",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Cor opaca",
+    "value": "5",
+    "note": "camadas finas"
+   }
+  ],
+  "recommended": "0 (padrão); aumente se a cor da face inferior pintada ficar fraca.",
+  "tip": "Só importa em modelos com pintura multicolor.",
+  "illus": {
+   "type": "shell",
+   "top": 3,
+   "bottom": 5
+  }
+ },
+ "bottom_surface_density": {
+  "category": "Topo e base",
+  "what": "Densidade da camada de baixo da peça, a que encosta na mesa. É um ajuste estético ou funcional, não serve para corrigir excesso de plástico.",
+  "how": "Com 100% a base é toda sólida e gruda bem. Com menos, aparece uma textura aberta embaixo, mas a aderência cai.",
+  "more_title": "Mais denso",
+  "more": "Base sólida e aderente.",
+  "less_title": "Menos denso",
+  "less": "Fundo texturizado e mais leve, com menos aderência.",
+  "values": [
+   {
+    "label": "Sólida",
+    "value": "100%",
+    "note": "padrão"
+   },
+   {
+    "label": "Texturizada",
+    "value": "70%",
+    "note": "efeito estético"
+   }
+  ],
+  "recommended": "100% na grande maioria dos casos.",
+  "warn": "Reduzir esse valor pode piorar a aderência à mesa.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 100,
+     "label": "100%"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 70,
+     "label": "70%"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 40,
+     "label": "40%"
+    }
+   ]
+  }
+ },
+ "bottom_surface_pattern": {
+  "category": "Topo e base",
+  "what": "O desenho das linhas na superfície de baixo, que toca a mesa, sem contar as pontes.",
+  "how": "É o padrão que forma a base. Linhas retas paralelas aderem bem; padrões concêntricos criam um fundo decorativo, mas podem aderir pior. Em geral o padrão da base não é visto.",
+  "values": [
+   {
+    "label": "Monotônico",
+    "value": "Monotônico",
+    "note": "padrão, uniforme"
+   },
+   {
+    "label": "Retilíneo",
+    "value": "Retilíneo",
+    "note": "retas paralelas"
+   },
+   {
+    "label": "Concêntrico",
+    "value": "Concêntrico",
+    "note": "anéis, decorativo"
+   }
+  ],
+  "recommended": "Monotônico (padrão), que dá boa aderência e acabamento uniforme.",
+  "tip": "Em mesas texturizadas, o padrão aparece como uma marca sutil no fundo.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 100,
+     "label": "Monotônico"
+    },
+    {
+     "pattern": "concentric",
+     "density": 100,
+     "label": "Concêntrico"
+    }
+   ]
+  }
+ },
+ "bottom_surface_fill_order": {
+  "category": "Topo e base",
+  "what": "Direção do preenchimento da base nos padrões centrados: do centro para fora ou da borda para dentro.",
+  "how": "Começar pela borda externa (para dentro) usa as curvas amplas primeiro, que aderem melhor em mesas onde as curvas apertadas do centro não pegam bem. Vale só para padrões com centro, como concêntrico.",
+  "more_title": "Para dentro",
+  "more": "Melhor aderência inicial em mesas difíceis.",
+  "less_title": "Para fora",
+  "less": "Começa no centro, com curvas apertadas.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Padrão",
+    "note": "decidido pelo fatiador"
+   },
+   {
+    "label": "Para fora",
+    "value": "Para fora",
+    "note": "começa no centro"
+   },
+   {
+    "label": "Para dentro",
+    "value": "Para dentro",
+    "note": "começa na borda"
+   }
+  ],
+  "recommended": "Mantenha o padrão. Use 'Para dentro' se as curvas do centro da base soltarem da mesa.",
+  "illus": {
+   "type": "infill",
+   "pattern": "concentric",
+   "density": 100
+  }
+ },
+ "bottom_layer_direction": {
+  "category": "Topo e base",
+  "what": "Ângulo fixo das linhas do preenchimento sólido da base, em graus. Com -1 segue a direção padrão do preenchimento sólido.",
+  "how": "Define em que ângulo as linhas da primeiras camadas sólidas são impressas. Isso quase não muda o resultado, mas pode ser útil para alinhar a textura do fundo com a peça.",
+  "more_title": "Aumentando",
+  "more": "Gira as linhas no sentido anti-horário.",
+  "less_title": "Diminuindo",
+  "less": "Gira no sentido contrário; -1 volta ao automático.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "-1",
+    "note": "padrão"
+   },
+   {
+    "label": "Eixo X",
+    "value": "0°",
+    "note": "horizontal"
+   },
+   {
+    "label": "Diagonal",
+    "value": "45°",
+    "note": "clássico"
+   }
+  ],
+  "recommended": "-1 (automático). Só altere se quiser controlar a direção das linhas do fundo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 180,
+   "unit": "°",
+   "grad": "none",
+   "left": "horizontal",
+   "right": "horizontal de novo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "0°"
+    },
+    {
+     "v": 45,
+     "t": "diagonal",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "vertical"
+    }
+   ]
+  }
+ },
+ "center_of_surface_pattern": {
+  "category": "Topo e base",
+  "what": "Escolhe onde fica o ponto central dos padrões centrados de topo e base (cordas de Arquimedes e espiral octagonal).",
+  "how": "Cada ilha de superfície pode ter seu próprio centro, ou o centro pode ser compartilhado por um objeto inteiro ou por um conjunto de peças, o que deixa o padrão alinhado entre elas.",
+  "values": [
+   {
+    "label": "Cada superfície",
+    "value": "Cada superfície",
+    "note": "simétrico em cada ilha"
+   },
+   {
+    "label": "Cada modelo",
+    "value": "Cada modelo",
+    "note": "centro por objeto conectado"
+   },
+   {
+    "label": "Cada conjunto",
+    "value": "Cada conjunto",
+    "note": "centro compartilhado por várias peças"
+   }
+  ],
+  "recommended": "'Cada superfície' é o padrão e funciona bem. Escolha 'Cada modelo' se quiser que a espiral fique centralizada no objeto inteiro.",
+  "tip": "Só vale para padrões que têm centro.",
+  "illus": {
+   "type": "infill",
+   "pattern": "concentric",
+   "density": 100
+  }
+ },
+ "top_bottom_infill_wall_overlap": {
+  "category": "Topo e base",
+  "what": "Quanto o preenchimento sólido do topo e da base invade a parede para ficar colado nela, medido como % da largura da linha da parede interna.",
+  "how": "Sem sobreposição, o topo pode deixar furinhos onde encontra a parede. Com leve sobreposição, ele gruda melhor e some com os furinhos. Excesso empurra plástico para fora e deixa marcas.",
+  "more_title": "Aumentando",
+  "more": "Topo mais colado nas paredes; risco de marcas nelas.",
+  "less_title": "Diminuindo",
+  "less": "Menos marcas na parede, mas mais risco de furinhos.",
+  "values": [
+   {
+    "label": "Sem sobreposição",
+    "value": "0%",
+    "note": "risco de furinhos"
+   },
+   {
+    "label": "Padrão",
+    "value": "25%",
+    "note": "começo seguro"
+   },
+   {
+    "label": "Forte",
+    "value": "40%",
+    "note": "furinhos persistentes"
+   }
+  ],
+  "recommended": "25% a 30% é um bom ponto de partida para evitar furinhos no encontro com a parede.",
+  "tip": "Se a parede externa ficar com marcas na altura do topo, reduza.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 60,
+   "unit": "%",
+   "grad": "none",
+   "left": "sem sobreposição",
+   "right": "muita sobreposição",
+   "markers": [
+    {
+     "v": 0,
+     "t": "nenhuma"
+    },
+    {
+     "v": 25,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 50,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "sparse_infill_density": {
+  "category": "Preenchimento",
+  "what": "A quantidade de plástico usada para preencher o interior da peça. Com 0% a peça fica oca; com 100% fica totalmente maciça.",
+  "how": "O preenchimento é uma estrutura interna de linhas que sustenta as camadas de cima e dá resistência. Quanto maior a densidade, mais linhas, mais plástico, mais tempo e mais peso. Em 100% todo o esparso vira sólido.",
+  "more_title": "Aumentando",
+  "more": "Peça mais forte e rígida, porém mais pesada, lenta e cara.",
+  "less_title": "Diminuindo",
+  "less": "Impressão rápida e leve, mas menos resistente e com risco de marcas no topo.",
+  "values": [
+   {
+    "label": "Decorativa",
+    "value": "10%",
+    "note": "estatuetas e protótipos"
+   },
+   {
+    "label": "Uso geral",
+    "value": "15% a 20%",
+    "note": "padrão da maioria das peças"
+   },
+   {
+    "label": "Funcional",
+    "value": "30% a 50%",
+    "note": "suportes e engrenagens"
+   },
+   {
+    "label": "Maciça",
+    "value": "100%",
+    "note": "peças pequenas muito fortes"
+   }
+  ],
+  "recommended": "15% a 20% resolve quase tudo. Para mais resistência, aumente antes o número de paredes.",
+  "tip": "Densidades baixas pedem mais camadas de topo para o teto não afundar.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "grid",
+     "density": 10,
+     "label": "10%"
+    },
+    {
+     "pattern": "grid",
+     "density": 20,
+     "label": "20%"
+    },
+    {
+     "pattern": "grid",
+     "density": 40,
+     "label": "40%"
+    }
+   ]
+  }
+ },
+ "fill_multiline": {
+  "category": "Preenchimento",
+  "what": "Imprime várias linhas paralelas em cada posição do padrão de preenchimento, quando o padrão escolhido aceita isso.",
+  "how": "Em vez de uma linha por posição, o fatiador desenha um feixe de linhas lado a lado. Isso reforça a estrutura sem aumentar o número de células, útil para peças que precisam de mais rigidez com o mesmo desenho.",
+  "more_title": "Aumentando",
+  "more": "Preenchimento mais forte, com mais plástico e tempo.",
+  "less_title": "Diminuindo",
+  "less": "Uma linha por posição, mais leve e rápido.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1",
+    "note": "uma linha"
+   },
+   {
+    "label": "Reforçado",
+    "value": "2 a 3",
+    "note": "mais rigidez"
+   }
+  ],
+  "recommended": "1 (padrão). Use 2 ou 3 só para reforçar peças com esforço e padrões compatíveis.",
+  "warn": "Nem todos os padrões aceitam; se não houver efeito, o padrão escolhido não suporta.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 10,
+     "label": "1 linha"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 30,
+     "label": "3 linhas"
+    }
+   ]
+  }
+ },
+ "sparse_infill_pattern": {
+  "category": "Preenchimento",
+  "what": "O desenho do preenchimento interno: como as linhas dentro da peça são organizadas, como grade, favo de mel ou ondas.",
+  "how": "Cada padrão tem uma característica: grades são rápidas, giroide (gyroid) é forte em todas as direções, favo de mel é rígido e bonito, lightning economiza apenas para apoiar o topo. O padrão afeta tempo, peso e resistência.",
+  "values": [
+   {
+    "label": "Rápido",
+    "value": "Grade / Retilíneo",
+    "note": "simples e veloz"
+   },
+   {
+    "label": "Uso geral",
+    "value": "Giroide ou cúbico",
+    "note": "forte em todas as direções"
+   },
+   {
+    "label": "Rígido",
+    "value": "Favo de mel",
+    "note": "mais lento, muito resistente"
+   },
+   {
+    "label": "Economia",
+    "value": "Lightning",
+    "note": "só apoia o topo"
+   }
+  ],
+  "recommended": "O padrão do perfil costuma estar certo. Giroide é uma ótima opção geral; use lightning em peças decorativas.",
+  "tip": "Troque de padrão só se tiver um motivo: vibrações, esforço numa direção ou economia de tempo.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "grid",
+     "density": 15,
+     "label": "Grade"
+    },
+    {
+     "pattern": "gyroid",
+     "density": 15,
+     "label": "Giroide"
+    },
+    {
+     "pattern": "honeycomb",
+     "density": 15,
+     "label": "Favo de mel"
+    }
+   ]
+  }
+ },
+ "adaptive_infill_mode": {
+  "category": "Preenchimento",
+  "what": "Cria um preenchimento giroide ou TPMS que muda de densidade ao longo da peça: mais denso perto da superfície e menos denso no centro.",
+  "how": "As células crescem da superfície para o centro. A densidade esparsa vale junto da superfície e a 'densidade interior' vale no centro. Os modos 'Distance warp', 'Smooth blend' e 'Stepped shells' seguem a distância até a superfície; outros seguem a direção da superfície.",
+  "more_title": "Ligado",
+  "more": "Economiza plástico no miolo sem perder a resistência perto da casca.",
+  "less_title": "Desligado",
+  "less": "Densidade uniforme em toda a peça.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "Desativado",
+    "note": "padrão"
+   },
+   {
+    "label": "Gradiente suave",
+    "value": "Smooth blend",
+    "note": "transição contínua"
+   },
+   {
+    "label": "Em degraus",
+    "value": "Stepped shells",
+    "note": "camadas de densidade"
+   }
+  ],
+  "recommended": "Mantenha desativado. Experimente em peças grandes quando quiser economizar material no centro.",
+  "warn": "Recurso experimental; só funciona com preenchimento giroide ou TPMS.",
+  "illus": {
+   "type": "infill",
+   "pattern": "gyroid",
+   "density": 15
+  }
+ },
+ "adaptive_infill_interior_density": {
+  "category": "Preenchimento",
+  "what": "A densidade do preenchimento adaptativo no centro da peça, longe da superfície.",
+  "how": "Na superfície vale a densidade esparsa normal; no centro vale este valor. Entre os dois, a densidade muda gradualmente conforme o gradiente escolhido.",
+  "more_title": "Aumentando",
+  "more": "Centro mais cheio, peça mais forte e pesada.",
+  "less_title": "Diminuindo",
+  "less": "Centro quase vazio, economia de plástico.",
+  "values": [
+   {
+    "label": "Muito leve",
+    "value": "3%",
+    "note": "peças grandes"
+   },
+   {
+    "label": "Padrão",
+    "value": "5%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Reforçado",
+    "value": "15%",
+    "note": "centro mais firme"
+   }
+  ],
+  "recommended": "5% (padrão). Aumente se o centro da peça precisar de mais rigidez.",
+  "tip": "Só tem efeito com 'Densidade adaptativa' ativada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 50,
+   "unit": "%",
+   "grad": "none",
+   "left": "centro vazio",
+   "right": "centro cheio",
+   "markers": [
+    {
+     "v": 3,
+     "t": "leve"
+    },
+    {
+     "v": 5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "reforçado"
+    }
+   ]
+  }
+ },
+ "adaptive_infill_gradient": {
+  "category": "Preenchimento",
+  "what": "Como a densidade muda da superfície até o centro no preenchimento adaptativo: constante, quase só no centro ou logo abaixo da superfície.",
+  "how": "Linear muda a densidade a uma taxa constante. Quadrático mantém a densidade próxima da superfície e muda mais rápido perto do centro. Exponencial muda rápido logo abaixo da superfície.",
+  "values": [
+   {
+    "label": "Linear",
+    "value": "Linear",
+    "note": "transição constante"
+   },
+   {
+    "label": "Quadrático",
+    "value": "Quadrático",
+    "note": "casca mais densa por mais tempo"
+   },
+   {
+    "label": "Exponencial",
+    "value": "Exponencial",
+    "note": "muda logo abaixo da casca"
+   }
+  ],
+  "recommended": "Linear (padrão). Use quadrático para manter a casca reforçada mais fundo.",
+  "tip": "Só tem efeito com 'Densidade adaptativa' ligada.",
+  "illus": {
+   "type": "card",
+   "title": "Do exterior ao centro",
+   "items": [
+    "Linear: queda constante",
+    "Quadrática: casca firme, queda perto do centro",
+    "Exponencial: queda rápida logo abaixo da casca"
+   ]
+  }
+ },
+ "gyroid_optimized": {
+  "category": "Preenchimento",
+  "what": "Ajusta a onda do preenchimento giroide para resistir melhor à compressão vertical em densidades baixas. É experimental.",
+  "how": "Encurta a coluna vertical efetiva da estrutura, o que reduz o risco de flambagem (a coluna dobrar quando comprimida). O gasto de filamento é o mesmo. Sem efeito perto de 30% de densidade ou mais.",
+  "more_title": "Ligado",
+  "more": "Mais resistência vertical em giroide de baixa densidade.",
+  "less_title": "Desligado",
+  "less": "Giroide padrão, com comportamento igual em todas as direções.",
+  "recommended": "Mantenha desligado. Teste em peças que levam carga vertical e usam giroide abaixo de 20%.",
+  "warn": "Experimental; só vale com padrão giroide.",
+  "illus": {
+   "type": "infill",
+   "pattern": "gyroid",
+   "density": 10
+  }
+ },
+ "sparse_infill_smooth_factor": {
+  "category": "Preenchimento",
+  "what": "Controla o quanto os cantos do preenchimento são arredondados. Com 0% mantém os cantos vivos; com 100% gera as maiores curvas possíveis.",
+  "how": "Cantos agudos fazem a máquina frear e acelerar, o que causa vibração. Curvas suaves deixam o movimento mais fluido. Reduz ruído e pode permitir velocidades maiores.",
+  "more_title": "Aumentando",
+  "more": "Movimento mais suave e silencioso, com desenho levemente alterado.",
+  "less_title": "Diminuindo",
+  "less": "Cantos fiéis ao padrão original.",
+  "values": [
+   {
+    "label": "Cantos vivos",
+    "value": "0%",
+    "note": "padrão"
+   },
+   {
+    "label": "Suave",
+    "value": "30%",
+    "note": "menos vibração"
+   },
+   {
+    "label": "Muito suave",
+    "value": "70%",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "0% (padrão). Teste 20% a 50% se o preenchimento causa barulho ou vibração.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "none",
+   "left": "cantos vivos",
+   "right": "curvas suaves",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 30,
+     "t": "suave"
+    },
+    {
+     "v": 70,
+     "t": "muito suave"
+    }
+   ]
+  }
+ },
+ "infill_direction": {
+  "category": "Preenchimento",
+  "what": "O ângulo das linhas do preenchimento esparso, que define a direção principal ou inicial do padrão.",
+  "how": "Muda a orientação do desenho em graus. Por exemplo, 45° coloca as linhas na diagonal; 0° as deixa alinhadas ao eixo X. A direção pode alterar a resistência em um sentido ou ajudar a evitar marcas nas paredes.",
+  "more_title": "Aumentando",
+  "more": "Gira o padrão; de 90° em 90° troca eixo X por Y.",
+  "less_title": "Diminuindo",
+  "less": "Gira no sentido contrário.",
+  "values": [
+   {
+    "label": "Eixo X",
+    "value": "0°",
+    "note": "linhas alinhadas ao eixo X"
+   },
+   {
+    "label": "Padrão",
+    "value": "45°",
+    "note": "diagonal, mais equilibrado"
+   },
+   {
+    "label": "Eixo Y",
+    "value": "90°",
+    "note": "alinhado ao eixo Y"
+   }
+  ],
+  "recommended": "45° (padrão) distribui bem o esforço. Mude só para reforçar a peça numa direção específica.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 180,
+   "unit": "°",
+   "grad": "none",
+   "left": "horizontal",
+   "right": "horizontal de novo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "0°"
+    },
+    {
+     "v": 45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "90°"
+    }
+   ]
+  }
+ },
+ "sparse_infill_rotate_template": {
+  "category": "Preenchimento",
+  "what": "Um modelo de ângulos que gira o preenchimento camada a camada. Você escreve os graus separados por vírgula e o fatiador os repete.",
+  "how": "Digite, por exemplo, '0,30,60,90': cada camada usa o próximo ângulo e, ao acabar a lista, recomeça. Sintaxe avançada: '+5' gira 5° a cada camada; '+5#5' gira 5° a cada 5 camadas.",
+  "values": [
+   {
+    "label": "Alternância simples",
+    "value": "0,90",
+    "note": "cruza as linhas"
+   },
+   {
+    "label": "Giro lento",
+    "value": "+5",
+    "note": "gira 5° por camada"
+   },
+   {
+    "label": "Giro a cada 5 camadas",
+    "value": "+5#5",
+    "note": "mudança gradual"
+   }
+  ],
+  "recommended": "Deixe vazio. Use só se quiser variar a direção e deixar a peça mais isotrópica (igual em todos os sentidos).",
+  "tip": "Campo vazio usa a direção fixa do preenchimento.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "0,30,60,90",
+    "+5",
+    "+5#5"
+   ],
+   "hl": 0
+  }
+ },
+ "skin_infill_density": {
+  "category": "Preenchimento",
+  "what": "Densidade da 'pele' do preenchimento, a faixa próxima à superfície externa da peça.",
+  "how": "O fatiador divide o interior em pele (perto da superfície) e esqueleto (mais ao centro), com densidades separadas. Assim é possível reforçar a casca e aliviar o miolo. Duas regiões com o mesmo esparso mas peles diferentes não viram regiões separadas.",
+  "more_title": "Aumentando",
+  "more": "Casca interna mais firme e melhor apoio sob as paredes.",
+  "less_title": "Diminuindo",
+  "less": "Economiza plástico perto da superfície.",
+  "values": [
+   {
+    "label": "Leve",
+    "value": "15%",
+    "note": "economia"
+   },
+   {
+    "label": "Padrão",
+    "value": "25%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Reforçado",
+    "value": "40%",
+    "note": "mais rigidez"
+   }
+  ],
+  "recommended": "25% (padrão). Aumente para reforçar a parte externa; reduza para economizar.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "grid",
+     "density": 15,
+     "label": "15%"
+    },
+    {
+     "pattern": "grid",
+     "density": 25,
+     "label": "25%"
+    },
+    {
+     "pattern": "grid",
+     "density": 40,
+     "label": "40%"
+    }
+   ]
+  }
+ },
+ "skeleton_infill_density": {
+  "category": "Preenchimento",
+  "what": "Densidade do 'esqueleto' do preenchimento, a parte interna que sobra depois de retirar a pele perto da superfície.",
+  "how": "É o miolo da peça. Dar densidade menor ao esqueleto economiza plástico onde o esforço costuma ser menor; dar maior deixa a peça mais rígida. Regiões com o mesmo esparso mas esqueletos diferentes crescem em regiões separadas.",
+  "more_title": "Aumentando",
+  "more": "Miolo mais denso e rígido, mais pesado.",
+  "less_title": "Diminuindo",
+  "less": "Miolo leve, economiza plástico.",
+  "values": [
+   {
+    "label": "Leve",
+    "value": "10%",
+    "note": "economia"
+   },
+   {
+    "label": "Padrão",
+    "value": "25%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Reforçado",
+    "value": "40%",
+    "note": "mais rigidez"
+   }
+  ],
+  "recommended": "25% (padrão). Reduza em peças grandes para economizar.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "grid",
+     "density": 10,
+     "label": "10%"
+    },
+    {
+     "pattern": "grid",
+     "density": 25,
+     "label": "25%"
+    },
+    {
+     "pattern": "grid",
+     "density": 40,
+     "label": "40%"
+    }
+   ]
+  }
+ },
+ "infill_lock_depth": {
+  "category": "Preenchimento",
+  "what": "A profundidade de sobreposição entre o miolo (esqueleto) e a pele do preenchimento, para que as duas regiões fiquem presas uma à outra.",
+  "how": "Quando pele e esqueleto têm densidades diferentes, é preciso que se encaixem para não se soltar. Este valor define o quanto elas se sobrepõem.",
+  "more_title": "Aumentando",
+  "more": "Pele e esqueleto mais conectados, mais plástico na junção.",
+  "less_title": "Diminuindo",
+  "less": "Junção mais fraca entre as regiões.",
+  "values": [
+   {
+    "label": "Leve",
+    "value": "0,5 mm",
+    "note": "economia"
+   },
+   {
+    "label": "Padrão",
+    "value": "1 mm",
+    "note": "bom travamento"
+   },
+   {
+    "label": "Forte",
+    "value": "2 mm",
+    "note": "mais conexão"
+   }
+  ],
+  "recommended": "1 mm (padrão). Aumente se notar que pele e miolo parecem se separar.",
+  "tip": "Só importa quando pele e esqueleto têm densidades diferentes.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pouca sobreposição",
+   "right": "muita sobreposição",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "leve"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "skin_infill_depth": {
+  "category": "Preenchimento",
+  "what": "A profundidade da pele do preenchimento: o quanto, a partir da superfície, a região é tratada como pele.",
+  "how": "Do lado da superfície até essa profundidade vale a densidade da pele; mais fundo vale a do esqueleto. Uma pele mais profunda reforça mais da casca.",
+  "more_title": "Aumentando",
+  "more": "Pele mais grossa, reforço mais fundo e mais plástico.",
+  "less_title": "Diminuindo",
+  "less": "Pele mais fina e peça mais leve.",
+  "values": [
+   {
+    "label": "Fina",
+    "value": "1 mm",
+    "note": "economia"
+   },
+   {
+    "label": "Padrão",
+    "value": "2 mm",
+    "note": "uso geral"
+   },
+   {
+    "label": "Grossa",
+    "value": "4 mm",
+    "note": "casca bem reforçada"
+   }
+  ],
+  "recommended": "2 mm (padrão). Aumente para reforçar melhor a casca interna.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pele fina",
+   "right": "pele grossa",
+   "markers": [
+    {
+     "v": 1,
+     "t": "fina"
+    },
+    {
+     "v": 2,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 4,
+     "t": "grossa"
+    }
+   ]
+  }
+ },
+ "skin_infill_line_width": {
+  "category": "Largura de linha",
+  "what": "A largura das linhas do preenchimento da pele, a faixa de preenchimento mais próxima da superfície.",
+  "how": "Pode ser dada em mm ou em % da largura de linha padrão do preenchimento. Linhas mais largas cobrem mais rápido e dão mais resistência; mais estreitas deixam o desenho mais fino e detalhado.",
+  "more_title": "Linha mais larga",
+  "more": "Pele mais forte e rápida de imprimir, com menos detalhe.",
+  "less_title": "Linha mais fina",
+  "less": "Mais detalhe, porém mais lenta e fraca.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "mesma largura base"
+   },
+   {
+    "label": "Mais forte",
+    "value": "120%",
+    "note": "cerca de 0,5 mm no bico de 0,4"
+   },
+   {
+    "label": "Detalhada",
+    "value": "80%",
+    "note": "cerca de 0,35 mm"
+   }
+  ],
+  "recommended": "100% (padrão). Ajuste só junto de outras mudanças de densidade da pele.",
+  "illus": {
+   "type": "lines_top",
+   "kind": "infill",
+   "compare": [
+    0.35,
+    0.5
+   ],
+   "labels": [
+    "fina (0,35 mm)",
+    "larga (0,50 mm)"
+   ]
+  }
+ },
+ "skeleton_infill_line_width": {
+  "category": "Largura de linha",
+  "what": "A largura das linhas do preenchimento do esqueleto, a parte interna que fica longe da superfície.",
+  "how": "Pode ser em mm ou em % da largura padrão do preenchimento. Linhas largas dão mais plástico por volta e preenchem mais rápido, o que serve bem no miolo, onde não importa o visual.",
+  "more_title": "Linha mais larga",
+  "more": "Miolo mais rápido e firme, menos detalhe.",
+  "less_title": "Linha mais fina",
+  "less": "Miolo mais fino e demorado.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "largura base"
+   },
+   {
+    "label": "Rápido",
+    "value": "125%",
+    "note": "miolo mais veloz"
+   },
+   {
+    "label": "Leve",
+    "value": "80%",
+    "note": "menos plástico por linha"
+   }
+  ],
+  "recommended": "100% (padrão). Em peças grandes, 120% acelera a impressão do miolo.",
+  "illus": {
+   "type": "lines_top",
+   "kind": "infill",
+   "compare": [
+    0.4,
+    0.55
+   ],
+   "labels": [
+    "fina (0,40 mm)",
+    "larga (0,55 mm)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,3299 @@
+{
+ "symmetric_infill_y_axis": {
+  "category": "Preenchimento",
+  "what": "Faz o desenho do preenchimento interno ficar espelhado em relação ao eixo Y (a linha que vai de frente para trás da mesa). Serve para peças que são par esquerda/direita, uma espelho da outra.",
+  "how": "Normalmente o padrão de preenchimento é igual para todas as peças. Com esta opção ligada numa das peças, o fatiador espelha o padrão, e as duas ficam com a mesma textura vista em espelho.",
+  "more_title": "Ligado",
+  "more": "A peça espelhada recebe o padrão espelhado, então o par (esquerdo e direito) tem textura simétrica.",
+  "less_title": "Desligado",
+  "less": "O padrão segue igual em todas as peças, sem espelhamento. É o normal para qualquer peça avulsa.",
+  "recommended": "Deixe desligado. Ligue só na peça espelhada de um par simétrico (por exemplo, duas metades de uma capa) quando a aparência do padrão importar.",
+  "tip": "Só faz diferença visível quando o preenchimento aparece, como em peças translúcidas ou com poucas paredes.",
+  "caption": "Duas peças espelhadas: o padrão também precisa ser espelhado.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 20,
+     "label": "Peça A"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 20,
+     "label": "Peça B (espelhada)"
+    }
+   ]
+  }
+ },
+ "infill_complete_top": {
+  "category": "Preenchimento",
+  "what": "Faz o fatiador completar o desenho do preenchimento até o topo, sem deixar a última fileira do padrão cortada ou incompleta logo abaixo das camadas sólidas de cima.",
+  "how": "O preenchimento esparso é um padrão repetido que termina onde começam as camadas sólidas de topo. Ligando esta opção, o fim desse padrão é preenchido por inteiro, o que dá um apoio mais uniforme para o teto da peça.",
+  "more_title": "Ligado",
+  "more": "Topo mais bem apoiado e uniforme; pode adicionar um pouco de plástico e tempo.",
+  "less_title": "Desligado",
+  "less": "Usa o comportamento padrão: o padrão simplesmente termina onde as camadas sólidas começam.",
+  "recommended": "Deixe desligado (padrão). Teste ligar se o topo ficar com marcas do padrão interno ou com pequenas falhas.",
+  "tip": "Se o problema é o topo marcado, aumentar as camadas de topo costuma resolver com mais certeza.",
+  "caption": "O preenchimento sobe até encontrar as camadas sólidas de topo.",
+  "illus": {
+   "type": "shell",
+   "top": 4,
+   "bottom": 3
+  }
+ },
+ "infill_shift_step": {
+  "category": "Preenchimento",
+  "what": "Quanto o desenho do preenchimento é deslocado de lado a cada camada, em milímetros. Esse pequeno deslize cria uma textura cruzada no interior da peça.",
+  "how": "Sem deslocamento, as linhas de uma camada ficam exatamente sobre as da anterior. Com um deslocamento pequeno, cada camada anda um pouquinho, e as linhas formam uma trama inclinada que muda a textura interna.",
+  "more_title": "Aumentando",
+  "more": "A trama fica mais inclinada e a textura interna muda mais; as paredes do preenchimento deixam de ficar empilhadas.",
+  "less_title": "Diminuindo",
+  "less": "Mais próximo de linhas alinhadas verticalmente. Com 0 mm, não há deslocamento.",
+  "values": [
+   {
+    "label": "Sem deslocamento",
+    "value": "0 mm",
+    "note": "linhas empilhadas"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,4 mm",
+    "note": "textura cruzada leve"
+   },
+   {
+    "label": "Textura marcada",
+    "value": "1 a 2 mm",
+    "note": "efeito visível, uso decorativo"
+   }
+  ],
+  "recommended": "Mantenha 0,4 mm. Só mude se quiser um efeito de textura específico no interior da peça.",
+  "caption": "Deslocamento do padrão de uma camada para a seguinte.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem deslocamento",
+   "right": "deslocamento grande",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado"
+    },
+    {
+     "v": 0.4,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "marcado"
+    }
+   ]
+  }
+ },
+ "lateral_lattice_angle_1": {
+  "category": "Preenchimento",
+  "what": "Ângulo do primeiro conjunto de varetas do preenchimento do tipo treliça lateral. Ele é medido em relação à vertical: 0° é uma vareta em pé, e valores positivos ou negativos inclinam para um lado ou para o outro.",
+  "how": "Esse preenchimento monta uma treliça com dois grupos de varetas inclinadas, como um X visto de lado. Este campo define a inclinação do primeiro grupo; o segundo tem seu próprio campo.",
+  "more_title": "Mais inclinado",
+  "more": "As varetas ficam mais deitadas, o que deixa a treliça mais baixa e imprime com mais risco de caírem sem apoio.",
+  "less_title": "Mais vertical",
+  "less": "As varetas ficam mais em pé e imprimem com facilidade, mas a treliça trabalha menos como diagonal.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "-45°",
+    "note": "primeiro grupo para a esquerda"
+   },
+   {
+    "label": "Vertical",
+    "value": "0°",
+    "note": "vareta em pé"
+   },
+   {
+    "label": "Mais deitado",
+    "value": "-60°",
+    "note": "mais inclinado, usa com cuidado"
+   }
+  ],
+  "recommended": "Use -45° aqui e 45° no segundo campo, formando um X simétrico. Só funciona quando o padrão de preenchimento escolhido for a treliça lateral.",
+  "warn": "Ângulos muito grandes (perto de 75°) deixam as varetas quase deitadas e podem imprimir mal.",
+  "caption": "Ângulo medido a partir da vertical (0° = em pé).",
+  "illus": {
+   "type": "scale",
+   "min": -75,
+   "max": 75,
+   "unit": "°",
+   "grad": "none",
+   "left": "inclina para um lado",
+   "right": "inclina para o outro",
+   "markers": [
+    {
+     "v": -60,
+     "t": "deitado"
+    },
+    {
+     "v": -45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0,
+     "t": "vertical"
+    }
+   ]
+  }
+ },
+ "lateral_lattice_angle_2": {
+  "category": "Preenchimento",
+  "what": "Ângulo do segundo conjunto de varetas da treliça lateral, medido a partir da vertical. Complementa o primeiro ângulo para formar o cruzamento da treliça.",
+  "how": "A treliça lateral cruza dois grupos de varetas inclinadas. O segundo grupo costuma ser o espelho do primeiro (por exemplo, -45° e +45°), formando um X simétrico que trava a peça nos dois sentidos.",
+  "more_title": "Mais inclinado",
+  "more": "O segundo grupo fica mais deitado; a treliça perde simetria se o outro ângulo não acompanhar.",
+  "less_title": "Mais vertical",
+  "less": "O segundo grupo fica mais em pé e fácil de imprimir, mas ajuda menos a travar a peça.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "45°",
+    "note": "espelho do primeiro grupo"
+   },
+   {
+    "label": "Vertical",
+    "value": "0°",
+    "note": "vareta em pé"
+   },
+   {
+    "label": "Mais deitado",
+    "value": "60°",
+    "note": "usa com cuidado"
+   }
+  ],
+  "recommended": "Mantenha 45°, igual em módulo ao primeiro ângulo e com sinal oposto. Só tem efeito com o preenchimento de treliça lateral.",
+  "warn": "Ângulos acima de uns 60° deixam as varetas quase deitadas e difíceis de imprimir.",
+  "caption": "Segundo grupo de varetas da treliça.",
+  "illus": {
+   "type": "scale",
+   "min": -75,
+   "max": 75,
+   "unit": "°",
+   "grad": "none",
+   "left": "inclina para um lado",
+   "right": "inclina para o outro",
+   "markers": [
+    {
+     "v": 0,
+     "t": "vertical"
+    },
+    {
+     "v": 45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "deitado"
+    }
+   ]
+  }
+ },
+ "infill_overhang_angle": {
+  "category": "Preenchimento",
+  "what": "Ângulo das linhas inclinadas do preenchimento, dentro do intervalo de 15° a 75°. Com 60°, o desenho resultante é um favo de mel puro (hexágonos regulares).",
+  "how": "Em preenchimentos feitos de linhas inclinadas, este ângulo decide o quão deitadas elas ficam em relação à camada de baixo. Quanto maior o ângulo, mais ele se aproxima de um favo de mel perfeito.",
+  "more_title": "Ângulo maior",
+  "more": "Linhas mais inclinadas, com mais área sem apoio embaixo, e o desenho se aproxima do favo de mel.",
+  "less_title": "Ângulo menor",
+  "less": "Linhas mais próximas da vertical, mais fáceis de apoiar na camada de baixo.",
+  "values": [
+   {
+    "label": "Mais vertical",
+    "value": "30°",
+    "note": "fácil de imprimir"
+   },
+   {
+    "label": "Equilibrado",
+    "value": "45°",
+    "note": "ainda seguro sem apoio"
+   },
+   {
+    "label": "Favo de mel puro",
+    "value": "60°",
+    "note": "padrão"
+   }
+  ],
+  "recommended": "Mantenha 60° (padrão). Abaixe só se as linhas de preenchimento estiverem falhando no ar.",
+  "caption": "Ângulo da linha inclinada do preenchimento.",
+  "illus": {
+   "type": "overhang",
+   "angle": 60
+  }
+ },
+ "lightning_overhang_angle": {
+  "category": "Preenchimento",
+  "what": "No preenchimento Relâmpago (galhos finos que só sustentam o topo), este é o ângulo máximo que um galho pode crescer para o lado sem apoio embaixo, medido em graus.",
+  "how": "O Relâmpago cresce como uma árvore: partindo do topo, cada camada puxa os galhos um pouco para onde são necessários. O ângulo limita o quanto cada galho pode se deslocar a cada camada, para continuar imprimível.",
+  "more_title": "Aumentando",
+  "more": "Galhos mais inclinados e menos material, porém com mais risco de imprimir sem apoio.",
+  "less_title": "Diminuindo",
+  "less": "Galhos mais verticais e mais seguros, mas com mais plástico e cobertura menos eficiente.",
+  "values": [
+   {
+    "label": "Conservador",
+    "value": "30°",
+    "note": "muito seguro"
+   },
+   {
+    "label": "Padrão",
+    "value": "45°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Econômico",
+    "value": "60°",
+    "note": "menos galhos, mais risco"
+   }
+  ],
+  "recommended": "Mantenha 45°. Só afeta o padrão de preenchimento Relâmpago.",
+  "caption": "Ângulo máximo de crescimento do galho.",
+  "illus": {
+   "type": "overhang",
+   "angle": 45
+  }
+ },
+ "lightning_prune_angle": {
+  "category": "Preenchimento",
+  "what": "Controla o quanto o fatiador poda (corta) galhos curtos ou sem apoio no preenchimento Relâmpago. O ângulo é convertido internamente numa distância por camada.",
+  "how": "Depois de crescer os galhos, o fatiador remove pedaços que não ajudam a sustentar nada. Um ângulo maior permite podar mais agressivamente, e um menor deixa os galhos mais longos.",
+  "more_title": "Aumentando",
+  "more": "Poda mais forte: menos galhos pequenos, menos material, mas com mais chance de faltar suporte em alguns pontos.",
+  "less_title": "Diminuindo",
+  "less": "Poda mais leve: mais galhos ficam, com mais plástico, mas topo mais bem apoiado.",
+  "values": [
+   {
+    "label": "Poda leve",
+    "value": "30°",
+    "note": "mais galhos"
+   },
+   {
+    "label": "Padrão",
+    "value": "45°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Poda forte",
+    "value": "60°",
+    "note": "menos material"
+   }
+  ],
+  "recommended": "Mantenha 45°. Só afeta o preenchimento Relâmpago e não vale mexer sem um motivo claro.",
+  "illus": {
+   "type": "scale",
+   "min": 5,
+   "max": 85,
+   "unit": "°",
+   "grad": "none",
+   "left": "poda leve",
+   "right": "poda forte",
+   "markers": [
+    {
+     "v": 30,
+     "t": "leve"
+    },
+    {
+     "v": 45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "lightning_straightening_angle": {
+  "category": "Preenchimento",
+  "what": "Ângulo máximo usado para simplificar (endireitar) os galhos do preenchimento Relâmpago. Quebras pequenas na direção do galho são alisadas até esse limite.",
+  "how": "Os galhos gerados podem ficar cheios de pequenos zigue-zagues. O fatiador substitui essas curvas por segmentos mais retos, desde que o desvio não passe do ângulo definido aqui.",
+  "more_title": "Aumentando",
+  "more": "Galhos mais retos e simples, com impressão mais suave e menos movimentos, mas que se afastam mais do desenho ideal.",
+  "less_title": "Diminuindo",
+  "less": "Galhos mais fiéis ao desenho original, porém mais cheios de curvinhas.",
+  "values": [
+   {
+    "label": "Pouco simplificado",
+    "value": "20°",
+    "note": "galho fiel"
+   },
+   {
+    "label": "Padrão",
+    "value": "45°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Bem simplificado",
+    "value": "60°",
+    "note": "galho reto"
+   }
+  ],
+  "recommended": "Mantenha 45°. É um ajuste fino do preenchimento Relâmpago, e o padrão costuma estar certo.",
+  "illus": {
+   "type": "scale",
+   "min": 5,
+   "max": 85,
+   "unit": "°",
+   "grad": "none",
+   "left": "galho fiel",
+   "right": "galho reto",
+   "markers": [
+    {
+     "v": 20,
+     "t": "fiel"
+    },
+    {
+     "v": 45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "reto"
+    }
+   ]
+  }
+ },
+ "infill_anchor_max": {
+  "category": "Preenchimento",
+  "what": "O comprimento máximo do pequeno trecho de parede extra que prende (ancora) as pontas das linhas de preenchimento à parede da peça. Em milímetros ou em % da largura da linha.",
+  "how": "Em vez de cada linha de preenchimento parar solta junto da parede, o fatiador liga a ponta a um trecho curto de parede. Este valor é o teto desse trecho. Com 0, usa o método antigo de ligação simples.",
+  "more_title": "Aumentando",
+  "more": "Mais linhas são ligadas às paredes, com preenchimento mais firme e menos paradas e partidas; pode deixar marcas na parede.",
+  "less_title": "Diminuindo",
+  "less": "Âncoras mais curtas e menos ligações; com 0, usa a ligação simples antiga.",
+  "values": [
+   {
+    "label": "Ligação simples",
+    "value": "0",
+    "note": "método antigo"
+   },
+   {
+    "label": "Padrão",
+    "value": "20 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Sem limite",
+    "value": "1000",
+    "note": "âncora longa quando possível"
+   }
+  ],
+  "recommended": "Mantenha 20 mm. Funciona junto com o campo 'Comprimento da âncora do preenchimento esparso', que decide o tamanho usual da âncora.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 50,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem âncora longa",
+   "right": "âncora longa",
+   "markers": [
+    {
+     "v": 0,
+     "t": "simples"
+    },
+    {
+     "v": 20,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 50,
+     "t": "longa"
+    }
+   ]
+  }
+ },
+ "infill_anchor": {
+  "category": "Preenchimento",
+  "what": "O comprimento usual do trecho de parede que prende as pontas das linhas de preenchimento à parede da peça. Em milímetros ou em % da largura da linha de preenchimento.",
+  "how": "Quando uma linha de preenchimento chega perto da parede, o fatiador pode acompanhar a parede por um trecho curto para ancorar a linha. Este campo limita esse trecho; o campo de comprimento máximo coloca um teto absoluto. Com 0, não há âncoras abertas numa só ponta.",
+  "more_title": "Aumentando",
+  "more": "Âncoras mais compridas, com preenchimento mais firmemente preso à parede, mas com risco de marcas na superfície.",
+  "less_title": "Diminuindo",
+  "less": "Âncoras curtas ou nenhuma, com impressão mais limpa na superfície, mas pontas menos presas.",
+  "values": [
+   {
+    "label": "Sem âncora aberta",
+    "value": "0",
+    "note": "desliga"
+   },
+   {
+    "label": "Curta",
+    "value": "2 a 5 mm",
+    "note": "marcas mínimas"
+   },
+   {
+    "label": "Padrão",
+    "value": "400%",
+    "note": "valor do perfil"
+   },
+   {
+    "label": "Sem limite",
+    "value": "1000",
+    "note": "âncora longa"
+   }
+  ],
+  "recommended": "Mantenha o padrão (400% da largura da linha). Reduza se as âncoras marcarem a parede externa.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem âncora",
+   "right": "âncora longa",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem âncora"
+    },
+    {
+     "v": 2,
+     "t": "curta"
+    },
+    {
+     "v": 5,
+     "t": "média",
+     "rec": true
+    },
+    {
+     "v": 10,
+     "t": "longa"
+    }
+   ]
+  }
+ },
+ "internal_solid_infill_pattern": {
+  "category": "Preenchimento",
+  "what": "O desenho das linhas nas camadas totalmente sólidas dentro da peça, as que ficam logo abaixo do topo ou acima do fundo, não visíveis por fora.",
+  "how": "Nessas camadas o plástico preenche 100% da área. O padrão define como as linhas são desenhadas, por exemplo em retas paralelas ou em círculos concêntricos. Em áreas muito estreitas, o fatiador pode usar concêntrico se a detecção de preenchimento sólido estreito estiver ligada.",
+  "values": [
+   {
+    "label": "Monotônico",
+    "value": "padrão",
+    "note": "linhas paralelas com ordem suave"
+   },
+   {
+    "label": "Retilíneo",
+    "value": "linhas",
+    "note": "rápido e simples"
+   },
+   {
+    "label": "Concêntrico",
+    "value": "anéis",
+    "note": "segue o contorno"
+   }
+  ],
+  "recommended": "Mantenha o padrão (monotônico), que deixa a camada sólida uniforme. Mude só se tiver um motivo, como acelerar com retilíneo.",
+  "caption": "Camada sólida com linhas paralelas contra anéis concêntricos.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 100,
+     "label": "Linhas paralelas"
+    },
+    {
+     "pattern": "concentric",
+     "density": 100,
+     "label": "Concêntrico"
+    }
+   ]
+  }
+ },
+ "solid_infill_direction": {
+  "category": "Preenchimento",
+  "what": "O ângulo em que as linhas do preenchimento sólido são impressas, medido em graus. Define a direção principal ou a direção da primeira camada.",
+  "how": "Camadas sólidas alternam a direção a cada camada (em geral cruzando a 90°) para ficarem mais fortes. Este ângulo decide a direção de partida desse padrão, em relação à mesa.",
+  "more_title": "Mudando o ângulo",
+  "more": "Gira a direção das linhas. Pode melhorar o encaixe com a geometria da peça ou o visual do topo.",
+  "less_title": "Ângulo padrão",
+  "less": "Com 45°, as linhas ficam na diagonal, uma escolha equilibrada para a maioria das peças.",
+  "values": [
+   {
+    "label": "Diagonal",
+    "value": "45°",
+    "note": "padrão"
+   },
+   {
+    "label": "Alinhado ao eixo X",
+    "value": "0°",
+    "note": "linhas paralelas ao eixo X"
+   },
+   {
+    "label": "Alinhado ao eixo Y",
+    "value": "90°",
+    "note": "linhas paralelas ao eixo Y"
+   }
+  ],
+  "recommended": "Mantenha 45°. Mude só se quiser controlar a direção das fibras de plástico para ganhar resistência num sentido.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 360,
+   "unit": "°",
+   "grad": "none",
+   "left": "0°",
+   "right": "360°",
+   "markers": [
+    {
+     "v": 0,
+     "t": "eixo X"
+    },
+    {
+     "v": 45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "eixo Y"
+    },
+    {
+     "v": 135,
+     "t": "outra diagonal"
+    }
+   ]
+  }
+ },
+ "solid_infill_rotate_template": {
+  "category": "Preenchimento",
+  "what": "Um modelo (uma lista de ângulos separados por vírgula) que gira a direção do preenchimento sólido camada a camada. Por exemplo, '0,90' alterna entre 0° e 90°.",
+  "how": "O primeiro ângulo vale para a primeira camada, o segundo para a seguinte, e assim por diante. Se houver mais camadas do que ângulos, a lista se repete. Nem todos os padrões de preenchimento sólido aceitam rotação.",
+  "recommended": "Deixe vazio (padrão) para o fatiador escolher sozinho. Se quiser controlar, use por exemplo '0,90' ou '0,60,120'.",
+  "tip": "Ângulos que variam mais entre camadas deixam a peça mais uniforme em todas as direções.",
+  "caption": "Exemplos de modelos de rotação.",
+  "illus": {
+   "type": "card",
+   "title": "Exemplos de modelo",
+   "items": [
+    "0,90: alterna entre 0° e 90°",
+    "0,60,120: gira em três direções",
+    "vazio: o fatiador decide sozinho",
+    "Os ângulos se repetem nas camadas seguintes"
+   ]
+  }
+ },
+ "gap_fill_target": {
+  "category": "Preenchimento",
+  "what": "Escolhe em quais superfícies sólidas o fatiador preenche frestas muito finas com uma linha extra de plástico: em todas, só no topo e no fundo, ou em nenhuma.",
+  "how": "Entre linhas de uma camada sólida podem sobrar frestas pequenas demais para uma linha normal. O 'gap fill' cobre essas frestas. Em 'Topo e fundo', evita furinhos nas superfícies visíveis sem sobrecarregar o preenchimento interno.",
+  "values": [
+   {
+    "label": "Em todo lugar",
+    "value": "Everywhere",
+    "note": "máxima resistência, usa mais plástico"
+   },
+   {
+    "label": "Topo e fundo",
+    "value": "Top and bottom",
+    "note": "evita furinhos visíveis"
+   },
+   {
+    "label": "Em lugar nenhum",
+    "value": "Nowhere",
+    "note": "padrão, mais simples e rápido"
+   }
+  ],
+  "recommended": "O padrão do perfil costuma estar bom. Teste 'Topo e fundo' se as superfícies tiverem furinhos.",
+  "warn": "Com o gerador de paredes clássico, a fresta entre paredes continua sendo preenchida independentemente desta opção.",
+  "illus": {
+   "type": "card",
+   "title": "Onde preencher frestas",
+   "items": [
+    "Em todo lugar: topo, fundo e sólido interno",
+    "Topo e fundo: só as superfícies visíveis",
+    "Em lugar nenhum: nenhuma fresta preenchida",
+    "Frestas entre paredes seguem outra regra"
+   ]
+  }
+ },
+ "filter_out_gap_fill": {
+  "category": "Preenchimento",
+  "what": "Ignora (não imprime) preenchimento de frestas mais curto do que este valor, em milímetros. Vale para topo, fundo, preenchimento sólido e, no gerador clássico, também para frestas entre paredes.",
+  "how": "Frestas minúsculas geram linhas curtinhas que atrapalham mais do que ajudam, com muitas paradas e partidas. Este filtro descarta as que são menores que o limite.",
+  "more_title": "Aumentando",
+  "more": "Menos frestas curtas são preenchidas, com impressão mais fluida, mas podem aparecer pequenos buracos.",
+  "less_title": "Diminuindo",
+  "less": "Mais frestas pequenas são preenchidas; com 0 nada é filtrado.",
+  "values": [
+   {
+    "label": "Sem filtro",
+    "value": "0 mm",
+    "note": "padrão, preenche tudo"
+   },
+   {
+    "label": "Filtro leve",
+    "value": "1 a 2 mm",
+    "note": "ignora micro-frestas"
+   },
+   {
+    "label": "Filtro forte",
+    "value": "5 mm ou mais",
+    "note": "só frestas longas"
+   }
+  ],
+  "recommended": "Comece com 0 mm. Suba para 1 a 2 mm se houver muitos tracinhos curtos e barulho de parada e partida.",
+  "warn": "Valores gigantes (999999) removem todas as frestas, inclusive entre paredes, o que enfraquece a peça.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "preenche tudo",
+   "right": "só frestas longas",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "filtro leve"
+    },
+    {
+     "v": 5,
+     "t": "forte"
+    }
+   ]
+  }
+ },
+ "separated_infills": {
+  "category": "Preenchimento",
+  "what": "Faz o preenchimento de cada peça ser centrado nela mesma, como se fosse fatiada sozinha, em vez de ser centrado no conjunto todo.",
+  "how": "Numa montagem com vários objetos, o padrão normalmente parte do centro do conjunto. Ligando, cada peça (ou grupo de peças que se tocam) parte do próprio centro, mantendo um preenchimento consistente. Peças que se tocam contam como um corpo só.",
+  "more_title": "Ligado",
+  "more": "Cada peça tem o padrão centrado nela, como se estivesse sozinha na mesa.",
+  "less_title": "Desligado",
+  "less": "Todas as peças compartilham o mesmo ponto de partida do padrão.",
+  "recommended": "Deixe desligado. Ligue se imprimir várias peças juntas e quiser o mesmo preenchimento em cada uma.",
+  "tip": "Preenchimento cúbico adaptativo e de suporte já centram cada peça sozinhos, e o Relâmpago não é afetado.",
+  "caption": "Padrão centrado no conjunto ou em cada peça.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "grid",
+     "density": 20
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "grid",
+     "density": 20
+    }
+   }
+  }
+ },
+ "infill_wall_overlap": {
+  "category": "Preenchimento",
+  "what": "Quanto o preenchimento avança por baixo da parede para se grudar nela, como porcentagem da largura da linha da parede interna.",
+  "how": "O preenchimento é 'esticado' um pouquinho para encostar e se fundir à parede. Mais sobreposição gruda melhor, mas pode acumular plástico e deixar o topo áspero.",
+  "more_title": "Aumentando",
+  "more": "Preenchimento mais colado à parede, mas risco de excesso de plástico e topo rugoso.",
+  "less_title": "Diminuindo",
+  "less": "Menos excesso de material, porém o preenchimento pode ficar mal colado, mostrando falhas entre ele e a parede.",
+  "values": [
+   {
+    "label": "Sem sobreposição",
+    "value": "0%",
+    "note": "risco de falha de ligação"
+   },
+   {
+    "label": "Padrão",
+    "value": "15%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Bem colado",
+    "value": "25%",
+    "note": "peças que sofrem esforço"
+   }
+  ],
+  "recommended": "Mantenha 15% (a faixa de 10 a 15% evita excesso de plástico e topo áspero).",
+  "caption": "Sobreposição do preenchimento sobre a parede.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 50,
+   "unit": "%",
+   "grad": "none",
+   "left": "pouco",
+   "right": "muito",
+   "markers": [
+    {
+     "v": 0,
+     "t": "nada"
+    },
+    {
+     "v": 15,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 25,
+     "t": "bem colado"
+    }
+   ]
+  }
+ },
+ "align_infill_direction_to_model": {
+  "category": "Preenchimento",
+  "what": "Faz as direções de preenchimento, ponte, passada de alisamento e das superfícies de topo e fundo acompanharem a rotação do modelo na mesa, em vez de ficarem fixas em relação à mesa.",
+  "how": "Sem esta opção, as linhas seguem ângulos absolutos da mesa. Com ela ligada, quando você gira a peça, todas essas direções giram juntas, mantendo a orientação pensada em relação à peça.",
+  "more_title": "Ligado",
+  "more": "As direções giram junto com o modelo, mantendo o mesmo resultado em relação à peça.",
+  "less_title": "Desligado",
+  "less": "As direções são fixas na mesa, e girar a peça muda como as linhas ficam em relação a ela.",
+  "recommended": "Deixe desligado. Ligue se você gira peças na mesa e quer que o acabamento continue o mesmo em relação à peça.",
+  "caption": "Direção das linhas em relação ao modelo.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "rectilinear",
+     "density": 30
+    }
+   },
+   "b": {
+    "title": "Ligado (acompanha o modelo)",
+    "illus": {
+     "type": "infill",
+     "pattern": "triangles",
+     "density": 30
+    }
+   }
+  }
+ },
+ "extra_solid_infills": {
+  "category": "Preenchimento",
+  "what": "Insere camadas de preenchimento sólido (100%) em alturas específicas dentro da peça, para reforçar pontos ou criar um 'piso' interno em certas camadas.",
+  "how": "Você escreve uma regra. 'N' insere uma camada sólida a cada N camadas. 'N#K' insere K camadas seguidas a cada N. Uma lista como '1,7,9' insere nessas camadas exatas. As camadas são contadas a partir de 1.",
+  "recommended": "Deixe vazio. Use só para reforços pontuais, por exemplo '20' para uma camada sólida a cada 20 camadas.",
+  "warn": "Muitas camadas sólidas aumentam muito o tempo e o consumo de filamento.",
+  "tip": "Útil para criar um ponto de pausa para inserir porcas ou ímãs sem deixar o interior oco logo acima.",
+  "caption": "Formatos aceitos pelo campo.",
+  "illus": {
+   "type": "card",
+   "title": "Como escrever a regra",
+   "items": [
+    "10: uma camada sólida a cada 10 camadas",
+    "5#2: 2 camadas sólidas a cada 5",
+    "1,7,9: nas camadas 1, 7 e 9",
+    "As camadas começam a contar em 1"
+   ]
+  }
+ },
+ "bridge_angle": {
+  "category": "Pontes",
+  "what": "A direção das linhas das pontes externas, aquelas visíveis por baixo da peça, medida em graus. Com 0 (padrão), o fatiador calcula o melhor ângulo sozinho para cada ponte.",
+  "how": "Uma ponte é uma camada impressa no ar entre dois apoios. As linhas devem ficar de apoio a apoio. Com um valor diferente de 0, você força um ângulo fixo. Use 180° se quiser realmente 0° absoluto.",
+  "more_title": "Valor definido",
+  "more": "Todas as pontes usam esse ângulo, mesmo quando outro seria melhor.",
+  "less_title": "Zero (automático)",
+  "less": "O fatiador escolhe o ângulo ideal ponte por ponte.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "0°",
+    "note": "padrão"
+   },
+   {
+    "label": "Eixo X",
+    "value": "180°",
+    "note": "0° absoluto"
+   },
+   {
+    "label": "Eixo Y",
+    "value": "90°",
+    "note": "força direção"
+   }
+  ],
+  "recommended": "Deixe em 0° (automático). Só force um ângulo se as pontes caírem por seguirem a direção errada.",
+  "caption": "Direção das linhas da ponte.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 180,
+   "unit": "°",
+   "grad": "none",
+   "left": "0°",
+   "right": "180°",
+   "markers": [
+    {
+     "v": 0,
+     "t": "automático",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "eixo Y"
+    },
+    {
+     "v": 180,
+     "t": "eixo X"
+    }
+   ]
+  }
+ },
+ "internal_bridge_angle": {
+  "category": "Pontes",
+  "what": "A direção das linhas das pontes internas, que ficam dentro da peça, sobre o preenchimento, em graus. Com 0 (padrão), o fatiador calcula o ângulo automaticamente.",
+  "how": "Pontes internas cobrem o preenchimento esparso antes das camadas sólidas de cima. Um ângulo fixo faz todas seguirem a mesma direção; em automático, cada uma escolhe a melhor. Use 180° para o 0° absoluto.",
+  "more_title": "Valor definido",
+  "more": "Todas as pontes internas usam o ângulo escolhido, com resultado igual e previsível.",
+  "less_title": "Zero (automático)",
+  "less": "Cada ponte interna usa o ângulo que melhor a apoia.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "0°",
+    "note": "padrão"
+   },
+   {
+    "label": "Eixo Y",
+    "value": "90°",
+    "note": "força direção"
+   },
+   {
+    "label": "Eixo X",
+    "value": "180°",
+    "note": "0° absoluto"
+   }
+  ],
+  "recommended": "Deixe em 0° (automático). Experimente um ângulo fixo se o primeiro teto sobre o preenchimento ficar afundado.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 180,
+   "unit": "°",
+   "grad": "none",
+   "left": "0°",
+   "right": "180°",
+   "markers": [
+    {
+     "v": 0,
+     "t": "automático",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "eixo Y"
+    },
+    {
+     "v": 180,
+     "t": "eixo X"
+    }
+   ]
+  }
+ },
+ "relative_bridge_angle": {
+  "category": "Pontes",
+  "what": "Faz o ângulo informado nos campos de ponte ser somado ao ângulo calculado automaticamente, em vez de substituí-lo.",
+  "how": "Normalmente um ângulo digitado vira o ângulo final. Com esta opção ligada, o fatiador calcula o melhor ângulo para cada ponte e adiciona o seu valor por cima, como um ajuste relativo.",
+  "more_title": "Ligado",
+  "more": "O seu ângulo vira um 'desvio' sobre o ideal de cada ponte, e a lógica automática continua valendo.",
+  "less_title": "Desligado",
+  "less": "O ângulo digitado é usado direto, ignorando o cálculo automático.",
+  "recommended": "Deixe desligado. Ligue se quiser girar todas as pontes um pouco sem perder o ajuste automático.",
+  "caption": "Ângulo absoluto ou somado ao automático.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado: ângulo fixo",
+    "illus": {
+     "type": "bridge",
+     "span": 30
+    }
+   },
+   "b": {
+    "title": "Ligado: automático + seu ângulo",
+    "illus": {
+     "type": "bridge",
+     "span": 30
+    }
+   }
+  }
+ },
+ "minimum_sparse_infill_area": {
+  "category": "Preenchimento",
+  "what": "Áreas de preenchimento esparso menores que este valor (em mm²) viram preenchimento sólido em vez de ficarem ocas.",
+  "how": "Pequenos trechos de preenchimento ralo entre paredes não valem a pena e podem ficar frágeis. O fatiador preenche essas áreas por inteiro, o que fortalece pontos finos.",
+  "more_title": "Aumentando",
+  "more": "Mais regiões pequenas viram sólidas: peça mais forte nesses pontos, com mais plástico.",
+  "less_title": "Diminuindo",
+  "less": "Mais regiões pequenas ficam com preenchimento ralo, com economia e risco de pontos frágeis.",
+  "values": [
+   {
+    "label": "Só áreas minúsculas",
+    "value": "5 mm²",
+    "note": "menos sólido"
+   },
+   {
+    "label": "Padrão",
+    "value": "15 mm²",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Reforço maior",
+    "value": "30 mm²",
+    "note": "peças finas e fortes"
+   }
+  ],
+  "recommended": "Mantenha 15 mm². É uma área pequena, mais ou menos 4 x 4 mm.",
+  "caption": "Área mínima em mm² para ficar ralo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 50,
+   "unit": "mm²",
+   "grad": "none",
+   "left": "pouco sólido",
+   "right": "mais sólido",
+   "markers": [
+    {
+     "v": 5,
+     "t": "pouco"
+    },
+    {
+     "v": 15,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 30,
+     "t": "reforço"
+    }
+   ]
+  }
+ },
+ "infill_combination": {
+  "category": "Preenchimento",
+  "what": "Junta o preenchimento esparso de várias camadas finas para imprimir de uma vez, numa camada mais grossa. Reduz o tempo de impressão.",
+  "how": "As paredes continuam sendo impressas na altura normal de cada camada, mas o miolo (preenchimento) é impresso a cada duas ou mais camadas, com linhas mais altas. Isso economiza muitas passadas.",
+  "more_title": "Ligado",
+  "more": "Impressão mais rápida, em especial com camadas finas; preenchimento com linhas mais altas.",
+  "less_title": "Desligado",
+  "less": "Preenchimento impresso em toda camada, na altura normal.",
+  "recommended": "Ligue para acelerar peças grandes com camadas finas (0,12 a 0,16 mm). Deixe desligado se a resistência for crítica.",
+  "tip": "A altura máxima combinada é limitada pelo campo 'Infill combination - Max layer height'.",
+  "caption": "Preenchimento a cada 2 camadas contra toda camada.",
+  "illus": {
+   "type": "layers_side",
+   "compare": [
+    0.2,
+    0.4
+   ],
+   "labels": [
+    "Preenchimento por camada",
+    "Preenchimento combinado"
+   ]
+  }
+ },
+ "infill_combination_max_layer_height": {
+  "category": "Preenchimento",
+  "what": "A altura máxima da camada combinada do preenchimento esparso, em mm ou % do diâmetro do bico. Limita quantas camadas podem ser juntas.",
+  "how": "O fatiador divide este valor pela altura de camada e arredonda para baixo, o resultado é quantas camadas juntar. Com 0 ou 100% usa o diâmetro do bico (máxima economia). Perto de 80% o preenchimento fica mais forte. Não pode passar do diâmetro do bico.",
+  "more_title": "Aumentando",
+  "more": "Mais camadas combinadas, com impressão mais rápida, mas ligação mais fraca do preenchimento.",
+  "less_title": "Diminuindo",
+  "less": "Menos camadas combinadas, com preenchimento mais forte, mas pouca economia.",
+  "values": [
+   {
+    "label": "Mais forte",
+    "value": "80% (0,32 mm)",
+    "note": "bico de 0,4 mm"
+   },
+   {
+    "label": "Máxima economia",
+    "value": "100% (0,40 mm)",
+    "note": "padrão"
+   },
+   {
+    "label": "Sem combinar",
+    "value": "igual à camada",
+    "note": "não junta nada"
+   }
+  ],
+  "recommended": "Mantenha 100% para ganhar tempo, ou use 80% (0,32 mm no bico de 0,4 mm) para um preenchimento mais forte. Só vale com a opção de combinação ligada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 0.5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pouca combinação",
+   "right": "muita combinação",
+   "markers": [
+    {
+     "v": 0.2,
+     "t": "camada normal"
+    },
+    {
+     "v": 0.32,
+     "t": "mais forte (80%)"
+    },
+    {
+     "v": 0.4,
+     "t": "máximo (100%)",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "detect_narrow_internal_solid_infill": {
+  "category": "Preenchimento",
+  "what": "Detecta áreas estreitas de preenchimento sólido interno e usa o padrão concêntrico (círculos dentro de círculos) nelas, o que acelera a impressão.",
+  "how": "Em faixas finas, linhas retas obrigam muitas viradas curtas. O padrão concêntrico segue o contorno da faixa, com menos paradas. Se a opção estiver desligada, o padrão retilíneo é usado em todas as áreas.",
+  "more_title": "Ligado",
+  "more": "Faixas estreitas usam concêntrico, com impressão mais fluida e rápida.",
+  "less_title": "Desligado",
+  "less": "Todas as áreas usam o padrão retilíneo, mesmo as estreitas.",
+  "recommended": "Deixe ligado (padrão). Desligue só se notar marcas estranhas em áreas sólidas finas.",
+  "caption": "Faixa estreita: concêntrico ou linhas retas.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 100,
+     "label": "Desligado: linhas"
+    },
+    {
+     "pattern": "concentric",
+     "density": 100,
+     "label": "Ligado: concêntrico"
+    }
+   ]
+  }
+ },
+ "ensure_vertical_shell_thickness": {
+  "category": "Paredes",
+  "what": "Adiciona preenchimento sólido perto de superfícies inclinadas para garantir uma espessura de casca (topo e fundo sólidos) mesmo nas laterais em rampa.",
+  "how": "Em uma cúpula ou numa parede inclinada, as camadas sólidas de topo ficam finas na lateral, porque a superfície 'escorrega'. Esta opção coloca plástico sólido nesses pontos para a casca não ficar fina demais.",
+  "values": [
+   {
+    "label": "Nenhum",
+    "value": "None",
+    "note": "não adiciona nada, risco em rampas"
+   },
+   {
+    "label": "Só crítico",
+    "value": "Critical Only",
+    "note": "não reforça as paredes"
+   },
+   {
+    "label": "Moderado",
+    "value": "Moderate",
+    "note": "só rampas fortes"
+   },
+   {
+    "label": "Todos",
+    "value": "All",
+    "note": "padrão"
+   }
+  ],
+  "recommended": "Mantenha 'Todos' (padrão). Escolha 'Nenhum' só se quiser peças mais leves e souber que não há superfícies inclinadas finas.",
+  "warn": "Com 'Nenhum', superfícies inclinadas podem ficar ocas ou mostrar o preenchimento por baixo.",
+  "caption": "Casca sólida de topo e fundo.",
+  "illus": {
+   "type": "shell",
+   "top": 5,
+   "bottom": 3
+  }
+ },
+ "initial_layer_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade de impressão das paredes e da aba (brim) da primeira camada, a que gruda na mesa.",
+  "how": "A primeira camada decide se a peça vai grudar bem. Imprimir devagar dá tempo do plástico se espalhar e aderir à mesa, e evita arrastar a peça.",
+  "more_title": "Mais rápido",
+  "more": "Imprime mais rápido, mas aumenta o risco de a primeira camada soltar ou ficar irregular.",
+  "less_title": "Mais lento",
+  "less": "Melhor aderência e camada mais regular, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "20 mm/s",
+    "note": "mesa difícil ou ABS"
+   },
+   {
+    "label": "Padrão",
+    "value": "30 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "50 mm/s",
+    "note": "mesa bem nivelada e aderente"
+   }
+  ],
+  "recommended": "Use 30 mm/s. Reduza se a primeira camada soltar ou falhar.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 20,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 30,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 50,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "initial_layer_infill_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade da primeira camada para tudo o que não é parede nem aba: preenchimento, frestas e suporte.",
+  "how": "A parede da primeira camada define o contorno e vai devagar. O interior da primeira camada pode ir mais rápido, porque é uma área larga e simples. Isso economiza tempo sem prejudicar a aderência.",
+  "more_title": "Mais rápido",
+  "more": "Primeira camada termina mais rápido; risco de falhas de aderência na área interna.",
+  "less_title": "Mais lento",
+  "less": "Aderência mais segura em toda a base, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "30 mm/s",
+    "note": "mesa difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "60 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "80 mm/s",
+    "note": "boa aderência"
+   }
+  ],
+  "recommended": "Use 60 mm/s. Reduza para 30 a 40 mm/s se a base descolar ou ficar com falhas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 30,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 60,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 100,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "initial_layer_travel_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade dos deslocamentos (sem imprimir) na primeira camada, em mm/s ou em porcentagem da velocidade de deslocamento normal.",
+  "how": "Deslocamentos são os movimentos em que o bico anda sem extrudar. Na primeira camada, se forem rápidos demais, o bico pode esbarrar em plástico ainda mole ou arrastar peças. Em 100%, usa a mesma velocidade do deslocamento normal.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo parado, mas maior risco de o bico bater em plástico recém-impresso.",
+  "less_title": "Mais lento",
+  "less": "Movimentos mais cuidadosos, com menos risco de soltar a peça, mas mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "50%",
+    "note": "mesa difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "igual ao deslocamento normal"
+   },
+   {
+    "label": "Em mm/s",
+    "value": "80 mm/s",
+    "note": "valor fixo"
+   }
+  ],
+  "recommended": "Mantenha 100%. Reduza para 50% se o bico derrubar ou arrancar partes da primeira camada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "%",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "igual ao deslocamento",
+   "markers": [
+    {
+     "v": 50,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "slow_down_layers": {
+  "category": "Velocidade",
+  "what": "Quantas das primeiras camadas são impressas mais devagar, com a velocidade subindo aos poucos até a velocidade normal.",
+  "how": "Em vez de passar bruscamente da primeira camada lenta para a velocidade plena, o fatiador faz uma rampa gradual ao longo desse número de camadas. Com 0, não há rampa.",
+  "more_title": "Aumentando",
+  "more": "Mais camadas lentas, com início mais suave e aderência mais segura, mas com mais tempo.",
+  "less_title": "Diminuindo",
+  "less": "Chega mais cedo na velocidade normal; com 0, não há rampa.",
+  "values": [
+   {
+    "label": "Sem rampa",
+    "value": "0 camadas",
+    "note": "padrão"
+   },
+   {
+    "label": "Suave",
+    "value": "2 camadas",
+    "note": "uso comum"
+   },
+   {
+    "label": "Bem gradual",
+    "value": "5 camadas",
+    "note": "peças com base difícil"
+   }
+  ],
+  "recommended": "O padrão (0) funciona bem para a maioria. Use 2 a 3 camadas se a aderência for problema nas primeiras camadas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "camadas",
+   "grad": "none",
+   "left": "sem rampa",
+   "right": "rampa longa",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2,
+     "t": "suave"
+    },
+    {
+     "v": 5,
+     "t": "gradual"
+    }
+   ]
+  }
+ },
+ "outer_wall_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade com que o bico imprime a parede de fora da peça, a que você vê e toca.",
+  "how": "Como a parede externa define o acabamento, ela costuma ser mais lenta que as internas. Andar devagar deixa a linha mais precisa e sem marcas; andar rápido ganha tempo, mas pode deixar ondulações e perder detalhe.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo de impressão, mas com risco de ondulações, cantos arredondados e fios irregulares na superfície.",
+  "less_title": "Mais lento",
+  "less": "Superfície mais lisa e cantos mais nítidos, com impressão mais demorada.",
+  "values": [
+   {
+    "label": "Acabamento fino",
+    "value": "30 a 40 mm/s",
+    "note": "peças de exposição"
+   },
+   {
+    "label": "Padrão",
+    "value": "60 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "100 a 150 mm/s",
+    "note": "só impressoras rápidas, rascunhos"
+   }
+  ],
+  "recommended": "Comece em 60 mm/s. Reduza para 30 a 40 mm/s se buscar acabamento caprichado.",
+  "tip": "Ficar mais lenta também reduz marcas de vibração (ringing) em cantos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 35,
+     "t": "fino"
+    },
+    {
+     "v": 60,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 120,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "inner_wall_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade com que o bico imprime as paredes internas, as que ficam escondidas atrás da parede de fora.",
+  "how": "Como não aparecem, as paredes internas podem ir mais rápido que a externa sem estragar o acabamento. Ainda assim, precisam de boa aderência entre si, então velocidade extrema enfraquece.",
+  "more_title": "Mais rápido",
+  "more": "Impressão mais ágil, mas com risco de falta de aderência entre as paredes e de a impressora não dar conta do fluxo.",
+  "less_title": "Mais lento",
+  "less": "Paredes internas melhor coladas, com mais tempo de impressão.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "40 mm/s",
+    "note": "peças que precisam de resistência"
+   },
+   {
+    "label": "Padrão",
+    "value": "60 mm/s",
+    "note": "igual à externa"
+   },
+   {
+    "label": "Rápido",
+    "value": "100 a 200 mm/s",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "Comece em 60 mm/s. Em impressoras rápidas, suba aos poucos mantendo a externa mais lenta.",
+  "warn": "Acima da capacidade do hotend (limite de fluxo), o plástico sai de menos e as paredes enfraquecem.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 250,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 40,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 60,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 150,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "small_perimeter_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para perímetros pequenos (como furos e contornos minúsculos), em mm/s ou em % da velocidade da parede externa.",
+  "how": "Contornos pequenos têm curvas fechadas e esfriam pouco entre camadas. Imprimir devagar deixa o círculo mais redondo e evita derreter e deformar. O limiar de tamanho é definido no campo 'Limiar dos perímetros pequenos'.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo, com risco de furos deformados e aquecimento excessivo em peças pequenas.",
+  "less_title": "Mais lento",
+  "less": "Furos e detalhes mais precisos e firmes, com mais tempo.",
+  "values": [
+   {
+    "label": "Mais cuidado",
+    "value": "30%",
+    "note": "furos precisos"
+   },
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "metade da externa"
+   },
+   {
+    "label": "Sem redução",
+    "value": "100%",
+    "note": "igual à parede externa"
+   }
+  ],
+  "recommended": "Mantenha 50%. Só vale quando o limiar de perímetro pequeno estiver acima de 0.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "igual à externa",
+   "markers": [
+    {
+     "v": 30,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 100,
+     "t": "sem redução"
+    }
+   ]
+  }
+ },
+ "small_perimeter_threshold": {
+  "category": "Velocidade",
+  "what": "O tamanho (comprimento do contorno, em mm) abaixo do qual um perímetro é tratado como pequeno e imprime na velocidade de perímetros pequenos. O padrão é 0 mm.",
+  "how": "O fatiador compara o tamanho de cada contorno com este limiar. Os que forem menores usam a velocidade reduzida de perímetros pequenos. Com 0, nenhum contorno é considerado pequeno por esta regra.",
+  "more_title": "Aumentando",
+  "more": "Mais contornos (furos maiores) passam a imprimir devagar, com mais qualidade, mas mais tempo.",
+  "less_title": "Diminuindo",
+  "less": "Só detalhes bem pequenos são desacelerados; com 0, desligado.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Furos pequenos",
+    "value": "10 a 20 mm",
+    "note": "furos de parafusos"
+   },
+   {
+    "label": "Mais abrangente",
+    "value": "40 mm",
+    "note": "depende da peça"
+   }
+  ],
+  "recommended": "Mantenha 0 mm. Se seus furos saírem deformados, teste de 10 a 20 mm, junto com a velocidade de perímetro pequeno.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 60,
+   "unit": "mm",
+   "grad": "none",
+   "left": "só os menores",
+   "right": "mais contornos",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "furos"
+    },
+    {
+     "v": 40,
+     "t": "maior"
+    }
+   ]
+  }
+ },
+ "sparse_infill_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para o preenchimento esparso, o miolo ralo que fica dentro da peça.",
+  "how": "O preenchimento não aparece, então pode ir rápido e economizar tempo. O limite real é o fluxo máximo que o bico dá conta de derreter, e a vibração da impressora.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo, mas pode faltar plástico (subextrusão) e vibrar a peça.",
+  "less_title": "Mais lento",
+  "less": "Preenchimento mais bem colado e silencioso, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "60 mm/s",
+    "note": "impressoras comuns"
+   },
+   {
+    "label": "Padrão",
+    "value": "100 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "150 a 250 mm/s",
+    "note": "impressoras rápidas e hotend potente"
+   }
+  ],
+  "recommended": "Comece em 100 mm/s e suba aos poucos até aparecer falha de plástico, depois volte um passo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 300,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 60,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 200,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "internal_solid_infill_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade do preenchimento sólido interno, as camadas 100% cheias escondidas dentro da peça, sem contar topo e fundo.",
+  "how": "Camadas sólidas usam mais plástico por segundo que o preenchimento ralo. Elas apoiam as camadas de cima, então precisam de boa aderência. Em geral vão um pouco abaixo ou iguais ao preenchimento ralo.",
+  "more_title": "Mais rápido",
+  "more": "Economiza tempo, com risco de falta de plástico e menos colagem nas áreas sólidas.",
+  "less_title": "Mais lento",
+  "less": "Camadas sólidas mais densas e firmes, preparando bem o topo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "60 mm/s",
+    "note": "mais firme"
+   },
+   {
+    "label": "Padrão",
+    "value": "100 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "150 mm/s",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "Comece em 100 mm/s. Se o topo ficar com falhas, reduza esta velocidade primeiro.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 250,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 60,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 150,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "top_surface_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade do preenchimento sólido da superfície de cima da peça, a camada final visível.",
+  "how": "O topo é o que mais se vê e se toca. Velocidade mais baixa deixa as linhas mais lisas e bem coladas, com menos fios soltos e estrias.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo, mas topo mais áspero e com mais chance de estrias e falhas.",
+  "less_title": "Mais lento",
+  "less": "Topo mais liso e uniforme, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Acabamento fino",
+    "value": "40 a 60 mm/s",
+    "note": "topo lisinho"
+   },
+   {
+    "label": "Padrão",
+    "value": "100 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "150 mm/s",
+    "note": "peças simples"
+   }
+  ],
+  "recommended": "Use de 50 a 100 mm/s. Reduza se o topo tiver estrias ou aspecto irregular.",
+  "tip": "Combine com uma largura de linha de topo mais fina para um acabamento ainda melhor.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 50,
+     "t": "fino"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 150,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "gap_infill_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade com que o bico preenche frestas estreitas (gap fill), por onde não cabe uma linha normal de plástico.",
+  "how": "Frestas têm largura irregular: a linha varia de fina a grossa. Por isso, imprime-se devagar para o plástico sair de forma controlada, sem falhas nem excesso.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo, mas as linhas de fresta saem irregulares ou falhadas.",
+  "less_title": "Mais lento",
+  "less": "Frestas melhor preenchidas, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "20 mm/s",
+    "note": "frestas precisas"
+   },
+   {
+    "label": "Padrão",
+    "value": "30 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Mais rápido",
+    "value": "50 mm/s",
+    "note": "se a fresta for pouco importante"
+   }
+  ],
+  "recommended": "Mantenha 30 mm/s. Há pouco ganho de tempo em acelerar, pois frestas são curtas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 20,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 30,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 50,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "ironing_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade da passada de alisamento (ironing), em que o bico quase sem plástico desliza sobre o topo para deixá-lo liso.",
+  "how": "No alisamento, o bico quente passa sobre a camada de topo e arrasta o plástico, preenchendo pequenos vãos. Devagar dá tempo de alisar direito; rápido não alisa e pode riscar.",
+  "more_title": "Mais rápido",
+  "more": "Alisamento mais rápido, porém menos eficaz, com risco de marcas.",
+  "less_title": "Mais lento",
+  "less": "Topo mais liso e brilhante, com muito mais tempo de impressão.",
+  "values": [
+   {
+    "label": "Muito liso",
+    "value": "10 a 15 mm/s",
+    "note": "mais tempo"
+   },
+   {
+    "label": "Padrão",
+    "value": "20 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "30 mm/s",
+    "note": "alisamento leve"
+   }
+  ],
+  "recommended": "Mantenha 20 mm/s. Só afeta a impressão se o alisamento estiver ligado.",
+  "caption": "O bico alisa o topo com velocidade baixa.",
+  "illus": {
+   "type": "ironing"
+  }
+ },
+ "support_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade com que o bico imprime o corpo do suporte, a estrutura que sustenta partes no ar.",
+  "how": "O suporte vai ser removido, então aparência importa pouco. Ele pode ir mais rápido, desde que fique firme o bastante para não cair durante a impressão.",
+  "more_title": "Mais rápido",
+  "more": "Economiza tempo, mas suportes mais frágeis, que podem soltar ou falhar.",
+  "less_title": "Mais lento",
+  "less": "Suporte mais firme, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "50 mm/s",
+    "note": "suportes altos e finos"
+   },
+   {
+    "label": "Padrão",
+    "value": "80 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "120 mm/s",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "Comece em 80 mm/s. Reduza se o suporte desmoronar ou soltar da mesa.",
+  "caption": "Suporte sob um balanço.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "support_interface_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade da interface do suporte, a camada fina de contato entre o suporte e a peça.",
+  "how": "A interface é a camada que realmente encosta na peça. Imprimi-la devagar deixa a superfície de baixo da peça mais lisa e o suporte mais fácil de tirar. Rápido demais pode deixar marcas.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo, mas pode piorar o acabamento por baixo da peça.",
+  "less_title": "Mais lento",
+  "less": "Face inferior da peça mais lisa, com mais tempo.",
+  "values": [
+   {
+    "label": "Face lisa",
+    "value": "40 a 50 mm/s",
+    "note": "melhor acabamento"
+   },
+   {
+    "label": "Padrão",
+    "value": "80 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "100 mm/s",
+    "note": "se o acabamento não importar"
+   }
+  ],
+  "recommended": "Use 80 mm/s. Reduza para 40 a 50 mm/s se quiser a parte de baixo da peça mais lisa.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 45,
+     "t": "face lisa"
+    },
+    {
+     "v": 80,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 100,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "small_support_perimeter_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para pequenos perímetros do suporte, em mm/s ou em % da velocidade do suporte. Funciona como os perímetros pequenos da peça, mas aplicado aos suportes.",
+  "how": "Áreas pequenas de suporte esfriam pouco e têm curvas fechadas. Imprimir mais devagar deixa essas partes firmes. O que conta como pequeno é definido no limiar de perímetros pequenos de suporte.",
+  "more_title": "Mais rápido",
+  "more": "Economiza tempo, com risco de pontas de suporte tortas ou derretidas.",
+  "less_title": "Mais lento",
+  "less": "Pontas de suporte mais firmes e certinhas.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "30%",
+    "note": "mais firme"
+   },
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "metade da velocidade do suporte"
+   },
+   {
+    "label": "Sem redução",
+    "value": "100%",
+    "note": "igual ao suporte"
+   }
+  ],
+  "recommended": "Mantenha 50%. Só tem efeito quando o limiar de suporte pequeno estiver acima de 0.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "igual ao suporte",
+   "markers": [
+    {
+     "v": 30,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 100,
+     "t": "sem redução"
+    }
+   ]
+  }
+ },
+ "small_support_perimeter_threshold": {
+  "category": "Velocidade",
+  "what": "O tamanho (comprimento do contorno, em mm) abaixo do qual um perímetro de suporte é considerado pequeno. O padrão é 0 mm.",
+  "how": "O fatiador mede os contornos dos suportes e, se forem menores que este limiar, aplica a velocidade reduzida de perímetros pequenos de suporte. Com 0, nenhuma área é considerada pequena.",
+  "more_title": "Aumentando",
+  "more": "Mais áreas de suporte são desaceleradas, com pontas mais firmes e mais tempo.",
+  "less_title": "Diminuindo",
+  "less": "Só as menores áreas são desaceleradas; com 0, desligado.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Pontas finas",
+    "value": "10 a 20 mm",
+    "note": "suportes pequenos"
+   },
+   {
+    "label": "Mais abrangente",
+    "value": "30 mm",
+    "note": "depende da peça"
+   }
+  ],
+  "recommended": "Mantenha 0 mm, a menos que seus suportes pequenos saiam tortos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 60,
+   "unit": "mm",
+   "grad": "none",
+   "left": "só os menores",
+   "right": "mais áreas",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "pontas finas"
+    },
+    {
+     "v": 30,
+     "t": "abrangente"
+    }
+   ]
+  }
+ },
+ "enable_overhang_speed": {
+  "category": "Velocidade",
+  "what": "Reduz a velocidade nos trechos de balanço (overhang), onde a parede é impressa com pouco ou nenhum apoio embaixo.",
+  "how": "Quanto maior a parte da linha sem apoio, mais devagar o fatiador imprime. Assim o plástico tem tempo de esfriar e ficar no lugar, em vez de curvar para cima ou cair. As velocidades por faixa são ajustadas nos campos de 10%, 25%, 50% e 75%.",
+  "more_title": "Ligado",
+  "more": "Balanços mais limpos e menos curvados, com um pouco mais de tempo.",
+  "less_title": "Desligado",
+  "less": "Balanços impressos na velocidade normal da parede, com risco de curvar e ficar áspero.",
+  "recommended": "Deixe ligado (padrão), especialmente em peças com curvas e inclinações.",
+  "caption": "Quanto mais inclinado o balanço, mais devagar.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 60
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 45
+    }
+   }
+  }
+ },
+ "slowdown_for_curled_perimeters": {
+  "category": "Velocidade",
+  "what": "Reduz a velocidade onde as paredes podem ter curvado para cima, como nos cantos agudos em balanço (por exemplo, a proa de um barquinho 3DBenchy).",
+  "how": "Quando uma borda sem apoio se levanta, ela pode bater no bico e piorar a cada camada. Esta opção freia nesses pontos. Se ligada, trechos de parede em balanço usam a velocidade de balanço, mesmo que façam parte de uma ponte.",
+  "more_title": "Ligado",
+  "more": "Menos curvas para cima nos balanços, mas pode aparecer marcas se a velocidade variar muito.",
+  "less_title": "Desligado",
+  "less": "Velocidade constante, com risco de pontas curvadas nos balanços, a não ser que o resfriamento seja forte.",
+  "recommended": "Costuma valer deixar ligado, se sua peça tem balanços. Com a opção ligada, reduza o suavizador (smooth time) do pressure advance para cerca de 0,015 a 0,02 s.",
+  "warn": "Com paredes externas muito rápidas, a mudança brusca de velocidade pode deixar marcas na parede.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 60
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 40
+    }
+   }
+  }
+ },
+ "overhang_1_4_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para balanços leves, em que cerca de 10% da largura da linha está sem apoio embaixo. Pode ser em mm/s ou em %. O padrão é 0.",
+  "how": "O fatiador mede quanto da linha está no ar. Em 10% quase tudo está apoiado, então a velocidade pode ficar próxima da normal. É a primeira de quatro faixas (10%, 25%, 50% e 75%) que só valem com 'Reduzir velocidade em balanços' ligado.",
+  "more_title": "Mais rápido",
+  "more": "Balanço leve mais rápido, com pouco risco, porque quase tudo está apoiado.",
+  "less_title": "Mais lento",
+  "less": "Mais cuidado desnecessário, com mais tempo.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "0",
+    "note": "ver perfil do filamento"
+   },
+   {
+    "label": "Quase normal",
+    "value": "60 mm/s",
+    "note": "balanço leve"
+   },
+   {
+    "label": "Cuidadoso",
+    "value": "40 mm/s",
+    "note": "peças com resfriamento fraco"
+   }
+  ],
+  "recommended": "Deixe o valor do perfil. Em geral esta faixa vai quase na velocidade da parede, e as faixas mais altas (50% e 75%) ficam bem mais lentas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 40,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 60,
+     "t": "quase normal",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "overhang_2_4_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para balanços médios-leves, em que cerca de 25% da largura da linha está sem apoio. Em mm/s ou %. O padrão é 0.",
+  "how": "Um quarto da linha está no ar. É preciso reduzir um pouco a velocidade para o plástico esfriar e não curvar, mas ainda sobra bastante apoio embaixo. É a segunda das quatro faixas de balanço.",
+  "more_title": "Mais rápido",
+  "more": "Imprime mais rápido, com risco de bordas curvadas nos balanços.",
+  "less_title": "Mais lento",
+  "less": "Borda mais bem comportada, com mais tempo.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "0",
+    "note": "ver perfil do filamento"
+   },
+   {
+    "label": "Moderado",
+    "value": "50 mm/s",
+    "note": "uso comum"
+   },
+   {
+    "label": "Cuidadoso",
+    "value": "30 mm/s",
+    "note": "resfriamento fraco"
+   }
+  ],
+  "recommended": "Deixe o valor do perfil. Deve ser menor ou igual ao da faixa de 10% e maior ou igual ao da faixa de 50%.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 30,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 50,
+     "t": "moderado",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "overhang_3_4_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para balanços fortes, em que cerca de 50% da largura da linha está sem apoio embaixo. Em mm/s ou %. O padrão é 0.",
+  "how": "Metade da linha fica no ar, então o plástico precisa esfriar rápido para não cair ou curvar. Por isso a velocidade deve ser bem menor. É a terceira das quatro faixas de balanço.",
+  "more_title": "Mais rápido",
+  "more": "Risco de borda caída e curvada pra cima, que se acumula nas camadas seguintes.",
+  "less_title": "Mais lento",
+  "less": "Borda mais firme e bem formada, com mais tempo.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "0",
+    "note": "ver perfil do filamento"
+   },
+   {
+    "label": "Moderado",
+    "value": "30 mm/s",
+    "note": "uso comum"
+   },
+   {
+    "label": "Cuidadoso",
+    "value": "15 mm/s",
+    "note": "PETG ou resfriamento fraco"
+   }
+  ],
+  "recommended": "Deixe o valor do perfil. Para peças com muitos balanços, vale testar de 15 a 30 mm/s.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 15,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 30,
+     "t": "moderado",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "overhang_4_4_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade para balanços extremos, em que cerca de 75% ou mais da largura da linha está no ar. Em mm/s ou %. O padrão é 0.",
+  "how": "Quase toda a linha está sem apoio, quase como uma ponte curta. Para dar certo é preciso ir bem devagar e com bom resfriamento. É a última das quatro faixas de balanço.",
+  "more_title": "Mais rápido",
+  "more": "Alta chance de a linha cair ou enrolar para cima.",
+  "less_title": "Mais lento",
+  "less": "Linha mais bem esticada e apoiada pelo ar frio, com mais tempo.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "0",
+    "note": "ver perfil do filamento"
+   },
+   {
+    "label": "Cuidadoso",
+    "value": "10 mm/s",
+    "note": "balanços extremos"
+   },
+   {
+    "label": "Moderado",
+    "value": "20 mm/s",
+    "note": "com bom resfriamento"
+   }
+  ],
+  "recommended": "Deixe o valor do perfil. Para PLA com bom resfriamento, 10 a 20 mm/s é uma faixa comum.",
+  "warn": "Em balanços muito grandes, nenhuma velocidade resolve sozinha: use suporte.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 10,
+     "t": "cuidadoso",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "moderado"
+    }
+   ]
+  }
+ },
+ "bridge_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade das pontes externas, as linhas impressas no ar que ficam visíveis. Também vale para balanços com menos de cerca de 13% de apoio quando 'Reduzir para perímetros curvados' está desligado.",
+  "how": "Uma ponte esticada precisa esfriar enquanto é impressa, então se imprime devagar, e muitas vezes com o ventilador no máximo. Rápido demais, a linha afunda; devagar demais, ela pode derreter e ficar mole.",
+  "more_title": "Mais rápido",
+  "more": "Ponte mais esticada, porém com risco de falhar e de ficar frouxa se esfriar pouco.",
+  "less_title": "Mais lento",
+  "less": "Linhas mais bem formadas, mas se for muito lenta a ponte pode ceder.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "20 mm/s",
+    "note": "pontes longas"
+   },
+   {
+    "label": "Padrão",
+    "value": "25 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "40 a 60 mm/s",
+    "note": "pontes curtas, bom resfriamento"
+   }
+  ],
+  "recommended": "Comece em 25 mm/s, com ventilador forte. Ajuste junto com o fluxo de ponte.",
+  "caption": "Ponte de 30 mm de vão.",
+  "illus": {
+   "type": "bridge",
+   "span": 30
+  }
+ },
+ "internal_bridge_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade das pontes internas, as que cobrem o preenchimento ralo antes das camadas sólidas de cima. Em % é calculada sobre a velocidade da ponte externa. O padrão é 150%.",
+  "how": "Pontes internas ficam escondidas e têm menos vão. Podem ir mais rápido que as externas. Em 150%, andam uma vez e meia a velocidade da ponte externa.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo, mas o primeiro teto sobre o preenchimento pode afundar.",
+  "less_title": "Mais lento",
+  "less": "Primeiro teto mais bem esticado e firme, com mais tempo.",
+  "values": [
+   {
+    "label": "Igual à externa",
+    "value": "100%",
+    "note": "mais cuidadoso"
+   },
+   {
+    "label": "Padrão",
+    "value": "150%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "200%",
+    "note": "bom resfriamento"
+   }
+  ],
+  "recommended": "Mantenha 150%. Reduza se o topo afundar sobre o preenchimento.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 300,
+   "unit": "%",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 100,
+     "t": "igual à externa"
+    },
+    {
+     "v": 150,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 200,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "travel_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade dos deslocamentos, quando o bico anda de um ponto a outro sem imprimir.",
+  "how": "Como não sai plástico, esses movimentos podem ser rápidos e economizam tempo. O limite é a capacidade da impressora: rápido demais causa vibração e, em alguns casos, perda de passo do motor.",
+  "more_title": "Mais rápido",
+  "more": "Menos tempo perdido e menos escorrimento (fiozinhos), com mais vibração e ruído.",
+  "less_title": "Mais lento",
+  "less": "Mais silencioso e estável, com mais tempo e mais fiozinhos entre as partes.",
+  "values": [
+   {
+    "label": "Impressora comum",
+    "value": "120 mm/s",
+    "note": "padrão"
+   },
+   {
+    "label": "Mais ágil",
+    "value": "150 a 200 mm/s",
+    "note": "estrutura firme"
+   },
+   {
+    "label": "Impressora rápida",
+    "value": "300 mm/s",
+    "note": "CoreXY e firmware ajustado"
+   }
+  ],
+  "recommended": "Mantenha 120 mm/s ou o valor do perfil da sua impressora.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 400,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 120,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 200,
+     "t": "ágil"
+    },
+    {
+     "v": 300,
+     "t": "rápida"
+    }
+   ]
+  }
+ },
+ "default_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração padrão, em mm/s², para a impressão normal e para os deslocamentos depois da primeira camada. É o quanto a velocidade pode mudar em um segundo.",
+  "how": "Acelerações altas saem rápido da parada e fazem a impressão andar mais depressa, mas a impressora vibra e pode deixar ondulações (ringing). Mais baixas são suaves e silenciosas, porém mais lentas.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo de impressão, com mais vibração e marcas de ondulação nos cantos.",
+  "less_title": "Mais baixa",
+  "less": "Acabamento mais limpo e mais silêncio, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadosa",
+    "value": "500 mm/s²",
+    "note": "padrão"
+   },
+   {
+    "label": "Impressoras de mesa móvel",
+    "value": "1000 a 3000 mm/s²",
+    "note": "dependendo da estrutura"
+   },
+   {
+    "label": "Impressoras rápidas",
+    "value": "5000 a 10000 mm/s²",
+    "note": "CoreXY com firmware ajustado"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora. Suba aos poucos e observe ondulações nos cantos.",
+  "warn": "O firmware tem seu próprio limite; valores acima dele não têm efeito.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20000,
+   "unit": "mm/s²",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 500,
+     "t": "cuidadosa",
+     "rec": true
+    },
+    {
+     "v": 3000,
+     "t": "média"
+    },
+    {
+     "v": 10000,
+     "t": "rápida"
+    }
+   ]
+  }
+ },
+ "outer_wall_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração usada ao imprimir a parede externa, em mm/s². Valores menores melhoram a qualidade.",
+  "how": "A parede de fora aparece, então é a que mais sofre com vibração. Com aceleração baixa nela, os cantos saem mais limpos e o fatiador pode acelerar mais nas partes que não aparecem.",
+  "more_title": "Mais alta",
+  "more": "Mais rápido, mas com ondulações visíveis nos cantos externos.",
+  "less_title": "Mais baixa",
+  "less": "Superfície externa mais limpa, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Acabamento fino",
+    "value": "300 a 500 mm/s²",
+    "note": "peças de exposição"
+   },
+   {
+    "label": "Padrão",
+    "value": "500 mm/s²",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Impressoras rápidas",
+    "value": "2000 a 5000 mm/s²",
+    "note": "com firmware ajustado"
+   }
+  ],
+  "recommended": "Use o valor do perfil. Reduza se aparecerem ondulações nos cantos da parede externa.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10000,
+   "unit": "mm/s²",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 500,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2000,
+     "t": "rápida"
+    },
+    {
+     "v": 5000,
+     "t": "muito rápida"
+    }
+   ]
+  }
+ },
+ "inner_wall_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração das paredes internas, em mm/s². O padrão é alto (10000), porque elas ficam escondidas.",
+  "how": "Como a parede interna não aparece, pode usar aceleração alta para economizar tempo. O limite é o que o firmware da impressora aceita e a vibração que a estrutura aguenta.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo, com mais vibração, que pode aparecer na parede externa se for grande demais.",
+  "less_title": "Mais baixa",
+  "less": "Menos vibração, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadosa",
+    "value": "1000 mm/s²",
+    "note": "impressoras simples"
+   },
+   {
+    "label": "Intermediária",
+    "value": "5000 mm/s²",
+    "note": "uso comum"
+   },
+   {
+    "label": "Padrão",
+    "value": "10000 mm/s²",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "Use o valor do perfil. Em impressoras mais simples, escolha de 1000 a 3000 mm/s².",
+  "warn": "Se o firmware limitar a aceleração a um valor menor, o excesso é ignorado.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20000,
+   "unit": "mm/s²",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 1000,
+     "t": "simples"
+    },
+    {
+     "v": 5000,
+     "t": "intermediária"
+    },
+    {
+     "v": 10000,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "bridge_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração durante as pontes. Em %, é calculada sobre a aceleração da parede externa. O padrão é 50%.",
+  "how": "Pontes são linhas no ar: acelerar bruscamente puxa o plástico ainda mole e pode estragar a linha. Acelerar com calma ajuda a ponte a ficar esticada e reta.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo, com risco de ponte irregular ou frouxa.",
+  "less_title": "Mais baixa",
+  "less": "Pontes mais limpas e retas.",
+  "values": [
+   {
+    "label": "Cuidadosa",
+    "value": "30%",
+    "note": "pontes longas"
+   },
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "metade da parede externa"
+   },
+   {
+    "label": "Mesma da parede",
+    "value": "100%",
+    "note": "pontes curtas"
+   }
+  ],
+  "recommended": "Mantenha 50%. Se a ponte sair irregular, reduza.",
+  "caption": "Ponte: aceleração suave mantém a linha esticada.",
+  "illus": {
+   "type": "bridge",
+   "span": 30
+  }
+ },
+ "sparse_infill_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração do preenchimento esparso. Em %, é calculada sobre a aceleração padrão. O padrão é 100%.",
+  "how": "O preenchimento é invisível, então tolera aceleração alta para ganhar tempo. Em % da aceleração padrão, subir deixa o miolo mais rápido sem mexer na aparência.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo, com mais vibração e ruído no miolo.",
+  "less_title": "Mais baixa",
+  "less": "Mais silencioso e suave, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Igual à padrão",
+    "value": "100%",
+    "note": "padrão"
+   },
+   {
+    "label": "Mais rápida",
+    "value": "200%",
+    "note": "estrutura firme"
+   },
+   {
+    "label": "Em mm/s²",
+    "value": "5000 mm/s²",
+    "note": "valor fixo"
+   }
+  ],
+  "recommended": "Mantenha 100%, ou suba se sua impressora aguentar sem vibrar.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 300,
+   "unit": "%",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 200,
+     "t": "mais alta"
+    }
+   ]
+  }
+ },
+ "internal_solid_infill_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração do preenchimento sólido interno. Em %, é calculada sobre a aceleração padrão. O padrão é 100%.",
+  "how": "As camadas sólidas internas não aparecem, mas apoiam o topo. A aceleração pode ser a mesma da impressão normal; reduzir ajuda se a vibração aparecer na superfície de cima.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo, com mais vibração.",
+  "less_title": "Mais baixa",
+  "less": "Camadas sólidas mais suaves e silenciosas.",
+  "values": [
+   {
+    "label": "Cuidadosa",
+    "value": "50%",
+    "note": "menos vibração"
+   },
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "igual à padrão"
+   },
+   {
+    "label": "Mais rápida",
+    "value": "200%",
+    "note": "estrutura firme"
+   }
+  ],
+  "recommended": "Mantenha 100%.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 300,
+   "unit": "%",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 50,
+     "t": "cuidadosa"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 200,
+     "t": "alta"
+    }
+   ]
+  }
+ },
+ "initial_layer_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração da primeira camada, em mm/s². O padrão é 300.",
+  "how": "Limitar a aceleração na primeira camada ajuda a aderência, porque arranques bruscos podem arrancar o plástico recém-colocado da mesa.",
+  "more_title": "Mais alta",
+  "more": "Primeira camada mais rápida, com risco de soltar ou ficar irregular.",
+  "less_title": "Mais baixa",
+  "less": "Aderência mais segura, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadosa",
+    "value": "200 mm/s²",
+    "note": "mesa difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "300 mm/s²",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Mais rápida",
+    "value": "500 a 1000 mm/s²",
+    "note": "mesa bem aderente"
+   }
+  ],
+  "recommended": "Mantenha 300 mm/s². Reduza se a primeira camada descolar ou for arrastada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2000,
+   "unit": "mm/s²",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 200,
+     "t": "cuidadosa"
+    },
+    {
+     "v": 300,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 1000,
+     "t": "rápida"
+    }
+   ]
+  }
+ },
+ "initial_layer_travel_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração dos deslocamentos na primeira camada. Em %, é relativa à aceleração de deslocamento. O padrão é 100%.",
+  "how": "Deslocamentos rápidos demais na primeira camada podem fazer o bico esbarrar no plástico ainda mole. Uma aceleração menor deixa esses movimentos mais calmos.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo, com risco de o bico bater no que acabou de ser impresso.",
+  "less_title": "Mais baixa",
+  "less": "Movimentos mais calmos e seguros, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Cuidadosa",
+    "value": "50%",
+    "note": "mesa difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "igual ao deslocamento normal"
+   },
+   {
+    "label": "Em mm/s²",
+    "value": "2000 mm/s²",
+    "note": "valor fixo"
+   }
+  ],
+  "recommended": "Mantenha 100%. Reduza para 50% se o bico arrastar partes da primeira camada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "%",
+   "grad": "speed",
+   "left": "suave",
+   "right": "igual ao deslocamento",
+   "markers": [
+    {
+     "v": 50,
+     "t": "cuidadosa"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "top_surface_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração do preenchimento do topo da peça, em mm/s². Valor menor pode melhorar o acabamento. O padrão é 500.",
+  "how": "O topo é muito visível. Acelerações baixas nele evitam ondulações e marcas nas curvas e nos cantos das linhas.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo, com topo mais marcado e menos liso.",
+  "less_title": "Mais baixa",
+  "less": "Topo mais liso e uniforme, com mais tempo.",
+  "values": [
+   {
+    "label": "Acabamento fino",
+    "value": "300 a 500 mm/s²",
+    "note": "topos de exposição"
+   },
+   {
+    "label": "Padrão",
+    "value": "500 mm/s²",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Mais rápida",
+    "value": "2000 mm/s²",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "Use o valor do perfil e reduza se o topo sair com marcas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 5000,
+   "unit": "mm/s²",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 300,
+     "t": "fino"
+    },
+    {
+     "v": 500,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 2000,
+     "t": "rápida"
+    }
+   ]
+  }
+ },
+ "travel_acceleration": {
+  "category": "Aceleração",
+  "what": "A aceleração dos deslocamentos (movimentos sem imprimir), em mm/s². O padrão é 10000.",
+  "how": "Como não há plástico saindo, deslocamentos podem ter aceleração alta para perder menos tempo. O limite é a firmeza da impressora e o que o firmware aceita.",
+  "more_title": "Mais alta",
+  "more": "Menos tempo parado, com mais vibração e barulho.",
+  "less_title": "Mais baixa",
+  "less": "Mais silencioso e estável, com mais tempo.",
+  "values": [
+   {
+    "label": "Impressora simples",
+    "value": "1000 a 3000 mm/s²",
+    "note": "estrutura mais leve"
+   },
+   {
+    "label": "Intermediária",
+    "value": "5000 mm/s²",
+    "note": "uso comum"
+   },
+   {
+    "label": "Padrão",
+    "value": "10000 mm/s²",
+    "note": "impressoras rápidas"
+   }
+  ],
+  "recommended": "Use o valor do perfil. Reduza se a impressora tremer ou perder passos nos deslocamentos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20000,
+   "unit": "mm/s²",
+   "grad": "speed",
+   "left": "suave",
+   "right": "agressiva",
+   "markers": [
+    {
+     "v": 2000,
+     "t": "simples"
+    },
+    {
+     "v": 5000,
+     "t": "intermediária"
+    },
+    {
+     "v": 10000,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "accel_to_decel_enable": {
+  "category": "Aceleração",
+  "what": "Ajusta automaticamente o parâmetro max_accel_to_decel do Klipper, que limita a aceleração de frenagem em relação à aceleração de ida. É um ajuste de firmware Klipper.",
+  "how": "Com a opção ligada, o fatiador define esse parâmetro a cada trecho, com base em uma porcentagem da aceleração (veja o campo ao lado). Assim as frenagens acompanham a aceleração usada em cada tipo de linha.",
+  "more_title": "Ligado",
+  "more": "O fatiador escreve o max_accel_to_decel no G-code, de acordo com a porcentagem definida.",
+  "less_title": "Desligado",
+  "less": "O valor do Klipper continua o que está na configuração da impressora.",
+  "recommended": "Só mude se usar Klipper e souber o motivo. O padrão do perfil costuma estar certo.",
+  "warn": "Em firmware que não seja Klipper, esta opção não faz efeito útil.",
+  "caption": "Linha de G-code típica para Klipper.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "SET_VELOCITY_LIMIT ACCEL=3000",
+    "SET_VELOCITY_LIMIT ACCEL_TO_DECEL=1500",
+    "G1 X50 Y50 E1.2 F6000"
+   ],
+   "hl": 1
+  }
+ },
+ "accel_to_decel_factor": {
+  "category": "Aceleração",
+  "what": "A porcentagem da aceleração usada como max_accel_to_decel do Klipper. O padrão é 50%, ou seja, a frenagem acontece com metade da aceleração.",
+  "how": "O Klipper usa esse valor para limitar a rapidez com que a impressora passa de acelerar para frear. Um percentual menor suaviza as mudanças e reduz vibração; um maior permite perfis mais agressivos.",
+  "more_title": "Aumentando",
+  "more": "Mudanças de aceleração para frenagem mais rápidas, com mais rapidez e mais vibração.",
+  "less_title": "Diminuindo",
+  "less": "Transições mais suaves, com menos vibração e movimentos um pouco mais lentos.",
+  "values": [
+   {
+    "label": "Suave",
+    "value": "30%",
+    "note": "menos vibração"
+   },
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Agressivo",
+    "value": "100%",
+    "note": "sem limite adicional"
+   }
+  ],
+  "recommended": "Mantenha 50%. Só vale com Klipper e a opção anterior ligada.",
+  "illus": {
+   "type": "scale",
+   "min": 1,
+   "max": 100,
+   "unit": "%",
+   "grad": "none",
+   "left": "suave",
+   "right": "agressivo",
+   "markers": [
+    {
+     "v": 30,
+     "t": "suave"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 100,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "default_junction_deviation": {
+  "category": "Aceleração",
+  "what": "O 'desvio de junção' do firmware Marlin: quanto a velocidade pode ser mantida ao passar por cantos. Substitui o antigo ajuste de jerk nas direções X e Y. Em mm, de 0 a 0,3.",
+  "how": "Em cada canto, o firmware decide a que velocidade passar. Um desvio maior deixa passar mais rápido pelos cantos, com mais vibração; menor força a desacelerar mais, resultando em cantos mais limpos e movimento mais lento.",
+  "more_title": "Aumentando",
+  "more": "Cantos mais rápidos, com mais risco de ondulações e vibração.",
+  "less_title": "Diminuindo",
+  "less": "Cantos mais limpos e precisos, com um pouco mais de tempo. Com 0, a opção fica desligada.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0",
+    "note": "padrão, usa o jerk"
+   },
+   {
+    "label": "Cuidadoso",
+    "value": "0,013 mm",
+    "note": "valor típico do Marlin"
+   },
+   {
+    "label": "Mais rápido",
+    "value": "0,05 mm",
+    "note": "impressoras firmes"
+   }
+  ],
+  "recommended": "Mantenha 0 (desligado), a menos que seu firmware use junction deviation e você saiba o valor. Verifique no firmware antes de mudar.",
+  "warn": "Só vale em Marlin com a função ativa. Em outros firmwares, não tem efeito.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 0.3,
+   "unit": "mm",
+   "grad": "none",
+   "left": "cantos lentos e limpos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado",
+     "rec": true
+    },
+    {
+     "v": 0.013,
+     "t": "Marlin típico"
+    },
+    {
+     "v": 0.05,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "default_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk padrão: o salto de velocidade, em mm/s, que a impressora aceita dar de uma vez nos cantos, sem frear até parar. Com 0, usa o valor do firmware.",
+  "how": "Num canto, a impressora precisa mudar a direção do movimento. O jerk é a variação de velocidade que ela aceita sem desacelerar totalmente. Quanto maior, mais rápido passa pelo canto, mas mais vibra.",
+  "more_title": "Aumentando",
+  "more": "Cantos mais rápidos, com mais vibração, ondulações e barulho.",
+  "less_title": "Diminuindo",
+  "less": "Cantos mais limpos e suaves, com impressão mais lenta.",
+  "values": [
+   {
+    "label": "Usa o firmware",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Cuidadoso",
+    "value": "5 mm/s",
+    "note": "acabamento"
+   },
+   {
+    "label": "Comum",
+    "value": "8 a 10 mm/s",
+    "note": "uso geral"
+   }
+  ],
+  "recommended": "Mantenha 0 (usa o valor do firmware). Se quiser definir, 8 a 10 mm/s é uma faixa comum.",
+  "warn": "Valores altos demais causam ondulação, ruído e podem fazer o motor perder passos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "cantos lentos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 0,
+     "t": "firmware",
+     "rec": true
+    },
+    {
+     "v": 5,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 10,
+     "t": "comum"
+    }
+   ]
+  }
+ },
+ "outer_wall_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk (salto de velocidade permitido nos cantos) da parede externa, em mm/s. O padrão é 9.",
+  "how": "Valores menores deixam os cantos da parede de fora mais limpos, porque a impressora desacelera mais antes da curva. É a parede visível, então costuma receber o jerk mais baixo.",
+  "more_title": "Aumentando",
+  "more": "Cantos externos mais rápidos, com mais vibração visível.",
+  "less_title": "Diminuindo",
+  "less": "Cantos mais bem definidos, com mais tempo.",
+  "values": [
+   {
+    "label": "Acabamento fino",
+    "value": "5 mm/s",
+    "note": "cantos limpos"
+   },
+   {
+    "label": "Padrão",
+    "value": "9 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "12 mm/s",
+    "note": "peças simples"
+   }
+  ],
+  "recommended": "Mantenha 9 mm/s. Reduza se aparecerem ondulações nos cantos externos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "cantos limpos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 5,
+     "t": "fino"
+    },
+    {
+     "v": 9,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 12,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "inner_wall_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk (salto de velocidade permitido nos cantos) das paredes internas, em mm/s. O padrão é 9.",
+  "how": "As paredes internas ficam escondidas, então podem aceitar cantos mais rápidos que a parede externa. Ainda assim, valores muito altos podem fazer a vibração aparecer na superfície.",
+  "more_title": "Aumentando",
+  "more": "Cantos internos mais rápidos, com mais vibração.",
+  "less_title": "Diminuindo",
+  "less": "Movimento mais suave, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "5 mm/s",
+    "note": "menos vibração"
+   },
+   {
+    "label": "Padrão",
+    "value": "9 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "12 a 15 mm/s",
+    "note": "impressoras firmes"
+   }
+  ],
+  "recommended": "Mantenha 9 mm/s ou o valor do perfil.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "cantos lentos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 5,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 9,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "infill_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk (salto de velocidade permitido nos cantos) do preenchimento, em mm/s. O padrão é 9.",
+  "how": "O preenchimento não aparece, então pode usar um jerk mais alto para ganhar tempo. Mas isso aumenta vibração e ruído, que podem se transferir para a peça.",
+  "more_title": "Aumentando",
+  "more": "Mais rápido, com mais ruído e vibração.",
+  "less_title": "Diminuindo",
+  "less": "Mais silencioso, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "5 mm/s",
+    "note": "mais silencioso"
+   },
+   {
+    "label": "Padrão",
+    "value": "9 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "15 mm/s",
+    "note": "estrutura firme"
+   }
+  ],
+  "recommended": "Mantenha 9 mm/s ou o valor do perfil.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "cantos lentos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 5,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 9,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "top_surface_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk (salto de velocidade permitido nos cantos) da superfície de topo, em mm/s. O padrão é 9.",
+  "how": "O topo é visível. Um jerk mais baixo deixa os cantos de cada linha mais limpos e reduz marcas e estrias.",
+  "more_title": "Aumentando",
+  "more": "Topo mais rápido, com mais marcas de vibração.",
+  "less_title": "Diminuindo",
+  "less": "Topo mais liso e uniforme, com mais tempo.",
+  "values": [
+   {
+    "label": "Acabamento fino",
+    "value": "5 mm/s",
+    "note": "topo liso"
+   },
+   {
+    "label": "Padrão",
+    "value": "9 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "12 mm/s",
+    "note": "peças simples"
+   }
+  ],
+  "recommended": "Mantenha 9 mm/s. Reduza se o topo ficar com marcas nos cantos das linhas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "cantos limpos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 5,
+     "t": "fino"
+    },
+    {
+     "v": 9,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 12,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "initial_layer_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk (salto de velocidade permitido nos cantos) da primeira camada, em mm/s. O padrão é 9.",
+  "how": "Na primeira camada, qualquer solavanco pode arrancar o plástico recém-grudado. Um jerk mais baixo ajuda a manter a aderência.",
+  "more_title": "Aumentando",
+  "more": "Primeira camada mais rápida, com risco de descolar.",
+  "less_title": "Diminuindo",
+  "less": "Aderência mais segura, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "5 mm/s",
+    "note": "mesa difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "9 mm/s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "12 mm/s",
+    "note": "mesa bem aderente"
+   }
+  ],
+  "recommended": "Mantenha 9 mm/s. Reduza se a primeira camada descolar nos cantos.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "cantos lentos",
+   "right": "cantos rápidos",
+   "markers": [
+    {
+     "v": 5,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 9,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 12,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "initial_layer_travel_jerk": {
+  "category": "Aceleração",
+  "what": "O jerk dos deslocamentos na primeira camada. Em %, é relativo ao jerk de deslocamento normal. O padrão é 100%.",
+  "how": "Deslocamentos na primeira camada com jerk alto podem esbarrar no plástico mole. Um valor menor deixa esses movimentos mais calmos.",
+  "more_title": "Aumentando",
+  "more": "Deslocamentos mais rápidos, com risco de esbarrar na primeira camada.",
+  "less_title": "Diminuindo",
+  "less": "Movimentos mais calmos e seguros, com um pouco mais de tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "50%",
+    "note": "mesa difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "igual ao deslocamento normal"
+   },
+   {
+    "label": "Em mm/s",
+    "value": "9 mm/s",
+    "note": "valor fixo"
+   }
+  ],
+  "recommended": "Mantenha 100%.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "%",
+   "grad": "speed",
+   "left": "calmo",
+   "right": "igual ao deslocamento",
+   "markers": [
+    {
+     "v": 50,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 100,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,2661 @@
+{
+ "fan_kickstart": {
+  "category": "Resfriamento",
+  "what": "Um 'empurrãozinho' para a ventoinha da peça: por alguns segundos ela recebe potência máxima antes de cair para a velocidade que você pediu.",
+  "how": "Ventoinhas pequenas muitas vezes não conseguem sair do repouso com pouca potência (ex.: 30%). Com o kick-start, o fatiador manda 100% por X segundos para ela começar a girar e só depois reduz para a velocidade alvo. Com 0, o recurso fica desligado.",
+  "more_title": "Mais tempo",
+  "more": "A ventoinha gira com certeza, mas o plástico recebe um jato forte de ar por mais tempo no início, o que pode esfriar demais o começo da camada.",
+  "less_title": "Menos tempo",
+  "less": "Menos ar extra, porém há risco de a ventoinha continuar parada quando o comando for baixo.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0 s",
+    "note": "a ventoinha já parte com pouca potência"
+   },
+   {
+    "label": "Ventoinha teimosa",
+    "value": "0,3 a 0,5 s",
+    "note": "a maioria dos casos"
+   },
+   {
+    "label": "Ventoinha fraca/antiga",
+    "value": "1 s",
+    "note": "só se não girar com 0,5 s"
+   }
+  ],
+  "recommended": "Deixe em 0 s. Só ative (0,3 a 0,5 s) se perceber que a ventoinha não gira quando a velocidade é baixa, como 20% a 30%.",
+  "tip": "Ouça a impressora no começo de uma camada: se a ventoinha só 'acorda' depois de alguns segundos, o kick-start resolve.",
+  "caption": "Pico de 100% no início, depois a velocidade pedida",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 2,
+   "unit": "s",
+   "grad": "none",
+   "left": "desligado",
+   "right": "jato longo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado",
+     "rec": true
+    },
+    {
+     "v": 0.4,
+     "t": "típico se precisar"
+    },
+    {
+     "v": 1,
+     "t": "máximo razoável"
+    }
+   ]
+  }
+ },
+ "part_cooling_fan_min_pwm": {
+  "category": "Resfriamento",
+  "what": "A menor velocidade de ventoinha que o fatiador pode pedir quando ela estiver ligada. Qualquer comando abaixo desse valor (mas acima de zero) é elevado até ele.",
+  "how": "Muitas ventoinhas não giram com 5% ou 10% de potência: ficam zumbindo, paradas. Com este piso, a ventoinha ou está desligada (0%) ou recebe potência suficiente para girar de verdade. Ventoinha desligada continua exatamente desligada.",
+  "more_title": "Piso mais alto",
+  "more": "A ventoinha nunca fica fraca demais, mas deixa de dar ventos suaves: o mínimo vira esse valor.",
+  "less_title": "Piso mais baixo / 0",
+  "less": "Respeita fielmente os valores do filamento, mesmo que a ventoinha não consiga girar neles.",
+  "values": [
+   {
+    "label": "Sem piso",
+    "value": "0 %",
+    "note": "padrão; a ventoinha parte com pouco"
+   },
+   {
+    "label": "Ventoinha comum de 5015",
+    "value": "10 a 20 %",
+    "note": "evita que ela fique parada"
+   },
+   {
+    "label": "Mesmo valor do firmware",
+    "value": "igual ao off_below",
+    "note": "ex.: 10 % se o firmware corta abaixo de 10 %"
+   }
+  ],
+  "recommended": "Comece em 0 %. Se alguma camada com ventoinha baixa fica sem resfriamento, descubra a menor potência em que ela gira e use esse valor.",
+  "tip": "Se o firmware (como o Klipper) já ignora valores abaixo de um limite, use o mesmo número aqui para os dois concordarem.",
+  "caption": "O valor mínimo vira um 'piso' para a ventoinha",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "cool",
+   "left": "parada",
+   "right": "máxima",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligada",
+     "rec": true
+    },
+    {
+     "v": 15,
+     "t": "piso típico"
+    },
+    {
+     "v": 50,
+     "t": "velocidade normal"
+    }
+   ]
+  }
+ },
+ "extruder_clearance_radius": {
+  "category": "Impressora",
+  "what": "O 'raio de segurança' ao redor do bico: o espaço que o cabeçote ocupa em volta da ponta. É usado no modo de imprimir um objeto de cada vez.",
+  "how": "Ao imprimir objeto por objeto, o fatiador precisa garantir que o cabeçote não bata nas peças já terminadas. Ele afasta os objetos por essa distância e checa colisões. Quanto maior o raio, mais distantes ficam as peças na mesa.",
+  "more_title": "Raio maior",
+  "more": "Mais seguro contra batidas, porém cabem menos objetos na mesa por vez.",
+  "less_title": "Raio menor",
+  "less": "Cabem mais peças, mas o cabeçote pode raspar numa peça já pronta.",
+  "values": [
+   {
+    "label": "Cabeçote compacto",
+    "value": "30 a 40 mm",
+    "note": "bico com ventoinha pequena"
+   },
+   {
+    "label": "Padrão",
+    "value": "40 mm",
+    "note": "serve para a maioria"
+   },
+   {
+    "label": "Cabeçote grande",
+    "value": "50 a 70 mm",
+    "note": "duto de ar largo ou sensor"
+   }
+  ],
+  "recommended": "Mantenha o valor do perfil da sua impressora. Meça do centro do bico até a parte mais distante do cabeçote e adicione 2 a 3 mm de folga.",
+  "tip": "Só importa se você usa 'imprimir por objeto'. Em impressão normal (camada a camada) este valor não é usado.",
+  "caption": "Círculo de folga em volta do bico",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 80,
+   "unit": "mm",
+   "grad": "none",
+   "left": "cabeçote enxuto",
+   "right": "cabeçote largo",
+   "markers": [
+    {
+     "v": 30,
+     "t": "compacto"
+    },
+    {
+     "v": 40,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "grande"
+    }
+   ]
+  }
+ },
+ "extruder_clearance_dist_to_rod": {
+  "category": "Impressora",
+  "what": "A distância horizontal da ponta do bico até a borda mais distante da barra (eixo) por onde o cabeçote desliza.",
+  "how": "No modo 'um objeto de cada vez', a barra do pórtico passa por cima das peças já prontas. O fatiador usa essa distância para saber de onde a barra consegue alcançar e se um objeto alto vai encostar nela.",
+  "more_title": "Valor maior",
+  "more": "Trata a barra como mais afastada do bico, o que limita mais a organização dos objetos.",
+  "less_title": "Valor menor",
+  "less": "Aproxima a barra do bico no cálculo; se estiver abaixo do real, pode haver colisão.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "40 mm",
+    "note": "perfil genérico"
+   },
+   {
+    "label": "Pórtico estreito",
+    "value": "20 a 30 mm",
+    "note": "cabeçote próximo à barra"
+   },
+   {
+    "label": "Cabeçote largo",
+    "value": "50 mm ou mais",
+    "note": "meça na sua máquina"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora; ele já foi medido para o modelo. Só ajuste se mediu com régua e o número difere.",
+  "warn": "Valor menor que a realidade pode fazer a barra bater em peças prontas no modo por objeto.",
+  "caption": "Distância horizontal do bico até a barra",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "mm",
+   "grad": "none",
+   "left": "barra perto",
+   "right": "barra longe",
+   "markers": [
+    {
+     "v": 25,
+     "t": "pórtico estreito"
+    },
+    {
+     "v": 40,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "afastada"
+    }
+   ]
+  }
+ },
+ "extruder_clearance_height_to_rod": {
+  "category": "Impressora",
+  "what": "A altura entre a ponta do bico e a barra inferior do pórtico. Acima dessa altura, a barra pode bater em uma peça.",
+  "how": "Ao imprimir um objeto por vez, a peça já pronta não pode ser mais alta que essa distância, senão a barra bate nela. O fatiador compara a altura do objeto com este número e avisa se não cabe.",
+  "more_title": "Valor maior",
+  "more": "Permite objetos mais altos no modo por objeto.",
+  "less_title": "Valor menor",
+  "less": "Só aceita peças baixas; se for maior que a medida real, arrisca colisão.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "40 mm",
+    "note": "valor genérico"
+   },
+   {
+    "label": "Pórtico alto",
+    "value": "60 a 100 mm",
+    "note": "barra bem acima do bico"
+   },
+   {
+    "label": "Impressora com barra baixa",
+    "value": "20 a 30 mm",
+    "note": "objetos precisam ser baixos"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora. Se imprime sempre peças de uma vez só, pode ignorar.",
+  "tip": "Peças mais altas que esse valor devem ser impressas todas juntas, camada a camada.",
+  "warn": "Se estiver maior que a medida real, a barra pode raspar nas peças já impressas.",
+  "caption": "Altura útil antes de a barra encostar",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "mm",
+   "grad": "none",
+   "left": "barra baixa",
+   "right": "barra alta",
+   "markers": [
+    {
+     "v": 30,
+     "t": "barra baixa"
+    },
+    {
+     "v": 40,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "pórtico alto"
+    }
+   ]
+  }
+ },
+ "extruder_clearance_height_to_lid": {
+  "category": "Impressora",
+  "what": "A distância da ponta do bico até a 'tampa' da impressora, ou seja, o limite vertical onde o cabeçote pode chegar sem bater em cima.",
+  "how": "No modo de imprimir um objeto por vez, o fatiador soma essa altura para saber qual é a altura máxima de objeto permitida na mesa. Se a peça passar desse limite, o cabeçote bateria no teto.",
+  "more_title": "Valor maior",
+  "more": "Permite imprimir objetos mais altos, desde que seja verdade na sua máquina.",
+  "less_title": "Valor menor",
+  "less": "Limita a altura das peças; é mais seguro quando há dúvida.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "120 mm",
+    "note": "valor do fatiador"
+   },
+   {
+    "label": "Impressora com teto baixo",
+    "value": "50 a 100 mm",
+    "note": "caixa fechada pequena"
+   },
+   {
+    "label": "Sem tampa",
+    "value": "valor alto",
+    "note": "altura máxima do eixo Z"
+   }
+  ],
+  "recommended": "Mantenha o valor do perfil. Se a sua impressora é aberta e sem teto, o limite real é a altura do eixo Z.",
+  "tip": "Meça com régua do bico (no ponto mais baixo) até o teto ou a tampa e use esse número.",
+  "caption": "Altura livre até a tampa",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 300,
+   "unit": "mm",
+   "grad": "none",
+   "left": "teto baixo",
+   "right": "teto alto",
+   "markers": [
+    {
+     "v": 80,
+     "t": "caixa pequena"
+    },
+    {
+     "v": 120,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 250,
+     "t": "sem tampa"
+    }
+   ]
+  }
+ },
+ "bed_mesh_min": {
+  "category": "Impressora",
+  "what": "O canto inferior esquerdo da região da mesa onde o sensor pode medir o nivelamento (malha de nivelamento). Pontos de fora dessa área não são medidos.",
+  "how": "Sensores de nivelamento ficam deslocados do bico e por isso não alcançam toda a mesa. Este ponto (X, Y) limita a medição para o sensor nunca ir parar fora da mesa. O padrão (-99999, -99999) significa 'sem limite'.",
+  "more_title": "Ponto mais para dentro",
+  "more": "Mede uma área menor da mesa e evita que o sensor saia da mesa.",
+  "less_title": "Ponto mais para fora",
+  "less": "Mede mais área, com risco de o sensor ficar sem mesa embaixo.",
+  "values": [
+   {
+    "label": "Sem limite",
+    "value": "-99999, -99999",
+    "note": "padrão do fatiador"
+   },
+   {
+    "label": "Com sensor deslocado",
+    "value": "ex.: 20, 20",
+    "note": "margem de segurança em milímetros"
+   },
+   {
+    "label": "Perfil do fabricante",
+    "value": "valor do manual",
+    "note": "o fabricante costuma informar"
+   }
+  ],
+  "recommended": "Use os valores do perfil ou do manual do fabricante. Se não souber, deixe o padrão e use a margem adaptativa.",
+  "tip": "Procure no manual ou no arquivo de configuração da impressora (no Klipper, mesh_min).",
+  "warn": "Se o limite estiver errado, o sensor pode tentar medir fora da mesa e o nivelamento falhar.",
+  "caption": "Retângulo da malha entre o mínimo e o máximo",
+  "illus": {
+   "type": "bed",
+   "w": 220,
+   "h": 220,
+   "kind": "exclude",
+   "label": "área medida pelo sensor"
+  }
+ },
+ "bed_mesh_max": {
+  "category": "Impressora",
+  "what": "O canto superior direito da região da mesa onde o sensor pode medir o nivelamento. Junto com o ponto mínimo, desenha o retângulo máximo da malha.",
+  "how": "Como o sensor é deslocado do bico, ele não chega às bordas da mesa. Este ponto (X, Y) impede o fatiador de pedir medições fora do alcance. O padrão (99999, 99999) significa 'sem limite'.",
+  "more_title": "Ponto mais para fora",
+  "more": "Permite medir mais perto da borda; só vale se o sensor alcança.",
+  "less_title": "Ponto mais para dentro",
+  "less": "Reduz a área medida e garante que o sensor fique sobre a mesa.",
+  "values": [
+   {
+    "label": "Sem limite",
+    "value": "99999, 99999",
+    "note": "padrão"
+   },
+   {
+    "label": "Mesa de 220 x 220",
+    "value": "ex.: 200, 200",
+    "note": "20 mm de folga na borda"
+   },
+   {
+    "label": "Perfil do fabricante",
+    "value": "valor do manual",
+    "note": "o mais confiável"
+   }
+  ],
+  "recommended": "Use o valor do perfil ou do fabricante. Em dúvida, deixe o padrão e use a margem adaptativa.",
+  "tip": "No Klipper o equivalente é mesh_max na seção bed_mesh.",
+  "warn": "Se estiver acima do alcance real, a impressora pode tentar sondar fora da mesa.",
+  "caption": "Canto superior direito da área medida",
+  "illus": {
+   "type": "bed",
+   "w": 220,
+   "h": 220,
+   "kind": "exclude",
+   "label": "área medida pelo sensor"
+  }
+ },
+ "bed_mesh_probe_distance": {
+  "category": "Impressora",
+  "what": "O espaço entre um ponto de medição e outro na mesa (X e Y). Define o tamanho da grade usada para medir o nivelamento.",
+  "how": "Para corrigir mesa empenada, o sensor toca vários pontos e a impressora compensa as diferenças. Pontos mais próximos medem mais detalhes, mas demoram mais. O padrão é 50 mm para os dois eixos.",
+  "more_title": "Distância maior",
+  "more": "Menos pontos, medição mais rápida e menos precisa em mesas com relevo.",
+  "less_title": "Distância menor",
+  "less": "Mais pontos e correção mais fiel, mas a medição leva mais tempo.",
+  "values": [
+   {
+    "label": "Rápido",
+    "value": "70 a 100 mm",
+    "note": "mesa muito plana"
+   },
+   {
+    "label": "Padrão",
+    "value": "50 mm",
+    "note": "bom equilíbrio"
+   },
+   {
+    "label": "Detalhado",
+    "value": "25 a 35 mm",
+    "note": "mesa com empeno"
+   }
+  ],
+  "recommended": "Comece com 50 mm em X e Y. Reduza para 30 a 35 mm se a primeira camada varia muito entre os cantos.",
+  "tip": "Isso só vale para impressoras que medem a malha antes de imprimir (a chamada malha adaptativa).",
+  "caption": "Pontos de medição espaçados regularmente",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 120,
+   "unit": "mm",
+   "grad": "none",
+   "left": "mais pontos",
+   "right": "menos pontos",
+   "markers": [
+    {
+     "v": 30,
+     "t": "detalhado"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "adaptive_bed_mesh_margin": {
+  "category": "Impressora",
+  "what": "Uma folga extra ao redor da área onde a malha adaptativa mede a mesa. O sensor mede só onde a peça será impressa, mais essa margem.",
+  "how": "Na malha adaptativa, o fatiador mede apenas a região ocupada pelas peças para economizar tempo. Esta margem aumenta essa região para todos os lados (X e Y), garantindo que as bordas da peça também tenham correção.",
+  "more_title": "Margem maior",
+  "more": "A área medida cresce, ficando mais segura nas bordas, porém demora mais.",
+  "less_title": "Margem menor / 0",
+  "less": "Mede só o necessário e é mais rápida, mas as bordas da peça ficam sem medição próxima.",
+  "values": [
+   {
+    "label": "Sem margem",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Folga leve",
+    "value": "5 mm",
+    "note": "pequena garantia nas bordas"
+   },
+   {
+    "label": "Folga confortável",
+    "value": "10 mm",
+    "note": "peças grandes ou mesa empenada"
+   }
+  ],
+  "recommended": "Mantenha em 0 mm. Aumente para 5 a 10 mm se as bordas da primeira camada saírem inconsistentes.",
+  "tip": "O resultado nunca ultrapassa os limites de 'Bed mesh min/max'.",
+  "caption": "Margem extra além da área da peça",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "sem margem",
+   "right": "mais folga",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 5,
+     "t": "leve"
+    },
+    {
+     "v": 10,
+     "t": "confortável"
+    }
+   ]
+  }
+ },
+ "nozzle_hrc": {
+  "category": "Impressora",
+  "what": "A dureza do bico, medida na escala HRC (Rockwell C). Quanto maior o número, mais resistente ao desgaste é o material do bico.",
+  "how": "O fatiador compara essa dureza com a que o filamento exige (filamentos com fibra de carbono ou vidro desgastam bicos macios). Se o bico for mais mole que o necessário, ele avisa. Com 0, nenhuma checagem é feita.",
+  "more_title": "Dureza maior",
+  "more": "Aceita filamentos abrasivos, como fibra de carbono, sem aviso.",
+  "less_title": "Dureza menor / 0",
+  "less": "Sem checagem (0) ou com avisos em filamentos que gastam o bico.",
+  "values": [
+   {
+    "label": "Sem checagem",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Bico de aço endurecido",
+    "value": "cerca de 55 HRC",
+    "note": "varia conforme o fabricante"
+   },
+   {
+    "label": "Bico de latão",
+    "value": "0 ou deixe em branco",
+    "note": "não é medido em HRC"
+   }
+  ],
+  "recommended": "Deixe em 0, a não ser que use bico endurecido e queira que o fatiador avise ao escolher filamentos abrasivos.",
+  "tip": "Veja a dureza na embalagem ou no site do bico. Latão comum se desgasta rápido com carbono ou brilho (glow).",
+  "caption": "Escala de dureza HRC do bico",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 70,
+   "unit": "HRC",
+   "grad": "none",
+   "left": "macio",
+   "right": "muito duro",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem checagem",
+     "rec": true
+    },
+    {
+     "v": 55,
+     "t": "aço endurecido (varia)"
+    }
+   ]
+  }
+ },
+ "auxiliary_fan": {
+  "category": "Impressora",
+  "what": "Informa ao fatiador que a sua impressora tem uma segunda ventoinha de resfriamento da peça, além da principal (ventoinha auxiliar).",
+  "how": "Com a opção ligada, o fatiador emite o comando M106 P2 S(0-255) para controlar essa ventoinha extra junto com a principal. Sem ela, o fatiador só controla a ventoinha de peça normal.",
+  "more_title": "Ligado",
+  "more": "O G-code passa a controlar a ventoinha auxiliar, melhorando o resfriamento de balanços e pontes.",
+  "less_title": "Desligado",
+  "less": "A ventoinha auxiliar não recebe comandos; se existir, ela fica sem controle do fatiador.",
+  "recommended": "Ligue só se a impressora realmente tem ventoinha auxiliar (muito comum em máquinas fechadas). Máquinas simples devem ficar desligadas.",
+  "tip": "Verifique no manual se o comando M106 P2 é aceito pela sua máquina.",
+  "caption": "Uma ventoinha só ou duas controladas",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "fan",
+     "value": 70,
+     "note": "só a ventoinha principal"
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "fan",
+     "value": 70,
+     "note": "principal + auxiliar (M106 P2)"
+    }
+   }
+  }
+ },
+ "fan_direction": {
+  "category": "Impressora",
+  "what": "O lado do cabeçote de onde o ar da ventoinha da peça sopra: esquerdo, direito, nos dois ou indefinido.",
+  "how": "É uma informação sobre a sua impressora. O fatiador pode usá-la, por exemplo, para decidir de que lado a peça esfria mais e como orientar a impressão. Se você deixar 'Indefinido', nenhuma suposição é feita.",
+  "more_title": "Esquerda / Direita / Ambos",
+  "more": "Informa ao fatiador de que lado há ar, para estratégias que dependem disso.",
+  "less_title": "Indefinido",
+  "less": "O fatiador não presume nada sobre o lado do ar.",
+  "recommended": "Mantenha o valor do perfil da sua impressora. Se não souber a direção, deixe 'Indefinido': não há problema.",
+  "tip": "Dá para descobrir olhando o duto de ar do cabeçote: de que lado ele fica.",
+  "illus": {
+   "type": "card",
+   "title": "Direção do ar",
+   "items": [
+    "Esquerda: ar sai pelo lado esquerdo",
+    "Direita: ar sai pelo lado direito",
+    "Ambos: dutos nos dois lados",
+    "Indefinido: sem informação (padrão)"
+   ]
+  }
+ },
+ "support_chamber_temp_control": {
+  "category": "Impressora",
+  "what": "Informa que a impressora consegue controlar a temperatura da câmara fechada (o aquecedor interno). Libera os campos de temperatura de câmara.",
+  "how": "Quando ligado, o fatiador gera o comando M141 S(temperatura) no G-code para a impressora aquecer ou manter a câmara quente, algo útil para ABS e ASA, que empenam no frio.",
+  "more_title": "Ligado",
+  "more": "Libera os ajustes de câmara e o G-code passa a incluir o comando de temperatura da câmara.",
+  "less_title": "Desligado",
+  "less": "Os campos de câmara ficam escondidos e nenhum comando de câmara é enviado.",
+  "recommended": "Ligue só se a sua impressora tem aquecedor de câmara de verdade. Caso contrário, mantenha desligado para evitar comandos inúteis.",
+  "tip": "Ter uma caixa fechada não basta: precisa haver aquecedor de câmara controlável pelo firmware.",
+  "caption": "Comando enviado ao ligar o recurso",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M141 S45 ; câmara a 45 °C",
+    "M190 S100 ; mesa a 100 °C",
+    "M109 S250 ; bico a 250 °C"
+   ],
+   "hl": 0
+  }
+ },
+ "support_air_filtration": {
+  "category": "Impressora",
+  "what": "Informa que a impressora tem um filtro de ar (de carvão ativado ou HEPA) que o fatiador pode ligar durante a impressão.",
+  "how": "Quando ativado, o fatiador pode gerar o comando M106 P3 S(0-255) para ligar o filtro. É útil com materiais que liberam cheiro ou vapores, como ABS e ASA.",
+  "more_title": "Ligado",
+  "more": "Libera as opções de filtragem e o G-code inclui o comando do filtro.",
+  "less_title": "Desligado",
+  "less": "Nenhum comando de filtro de ar é enviado.",
+  "recommended": "Ligue só se a sua impressora realmente tem filtro controlado pelo firmware. Se não tem, deixe desligado.",
+  "warn": "Se a impressora não reconhecer o comando M106 P3, ele pode ser ignorado ou até ligar a ventoinha errada.",
+  "caption": "Comando que liga o filtro de ar",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M106 P3 S255 ; filtro de ar ligado",
+    "G1 X50 Y50 F3000",
+    "M106 P3 S0 ; filtro desligado"
+   ],
+   "hl": 0
+  }
+ },
+ "cooling_filter_enabled": {
+  "category": "Impressora",
+  "what": "Informa ao fatiador que a impressora tem um filtro de resfriamento, e liga as opções ligadas a ele.",
+  "how": "É um interruptor de recurso: com ele ligado, os ajustes relacionados ao filtro aparecem e o fatiador pode gerar os comandos de controle correspondentes. Não muda a forma da peça, só o G-code e as opções disponíveis.",
+  "more_title": "Ligado",
+  "more": "Habilita os controles do filtro no perfil.",
+  "less_title": "Desligado",
+  "less": "O fatiador ignora qualquer filtro.",
+  "recommended": "Mantenha desligado, a menos que a sua impressora tenha esse hardware e o perfil do fabricante já o tenha ligado.",
+  "tip": "Em caso de dúvida, olhe o manual da impressora: a lista de acessórios costuma trazer o filtro.",
+  "illus": {
+   "type": "card",
+   "title": "Filtro de resfriamento",
+   "items": [
+    "Ligue só se existir o hardware",
+    "Libera opções do filtro no perfil",
+    "Não altera a forma da peça",
+    "Padrão: desligado"
+   ]
+  }
+ },
+ "file_start_gcode": {
+  "category": "G-code",
+  "what": "Texto que é escrito no topo do arquivo de G-code, antes de qualquer outra coisa, normalmente em forma de comentários (informações sobre a impressão).",
+  "how": "Alguns firmwares e telas leem as primeiras linhas do arquivo para mostrar tempo estimado e quanto filamento será gasto. Aqui você coloca esses dados usando variáveis como {print_time_total_sec} e {used_filament_length}, que o fatiador substitui pelos valores reais.",
+  "values": [
+   {
+    "label": "Tempo em segundos",
+    "value": "{print_time_total_sec}",
+    "note": "tempo total estimado"
+   },
+   {
+    "label": "Tempo em partes",
+    "value": "{print_time_hour}, {print_time_minute}",
+    "note": "horas e minutos separados"
+   },
+   {
+    "label": "Filamento usado",
+    "value": "{used_filament_length}",
+    "note": "comprimento em mm"
+   }
+  ],
+  "recommended": "Deixe em branco, a menos que seu firmware precise ler dados do topo do arquivo. O perfil da impressora já costuma trazer o necessário.",
+  "tip": "Linhas que começam com ponto e vírgula (;) são comentários e não movimentam a máquina.",
+  "warn": "Este trecho vem antes de tudo: comandos de movimento aqui rodam antes do aquecimento e do home. Use só comentários.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; tempo estimado (s) = {print_time_total_sec}",
+    "; filamento (mm) = {used_filament_length}",
+    "G28 ; início normal depois"
+   ],
+   "hl": 0
+  }
+ },
+ "machine_start_gcode": {
+  "category": "G-code",
+  "what": "Os comandos que a impressora executa antes de começar a imprimir: levar os eixos ao ponto zero (home), aquecer, nivelar e preparar o bico.",
+  "how": "O fatiador cola esse trecho no começo do arquivo. É aqui que se faz o G28 (home), o aquecimento da mesa e do bico e, muitas vezes, uma linha de limpeza do bico. O padrão é bem básico: home e subir o bico.",
+  "recommended": "Use o que vem no perfil da sua impressora: ele já foi testado. Só edite se souber o que cada comando faz.",
+  "tip": "Dá para usar variáveis, como {first_layer_temperature[0]} e {first_layer_bed_temperature[0]}, para aquecer na temperatura do filamento.",
+  "warn": "Um erro aqui pode bater o bico na mesa ou deixar de aquecer; teste com a mesa vazia e acompanhe os primeiros segundos.",
+  "caption": "Exemplo de início de impressão",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "G28 ; home em todos os eixos",
+    "G1 Z5 F5000 ; levanta o bico",
+    "M190 S60 ; espera a mesa a 60 °C",
+    "M109 S215 ; espera o bico a 215 °C"
+   ],
+   "hl": 0
+  }
+ },
+ "machine_end_gcode": {
+  "category": "G-code",
+  "what": "Os comandos executados quando a impressão termina: esfriar o bico, afastar o cabeçote e soltar os motores.",
+  "how": "O fatiador cola esse trecho no final do arquivo. O padrão desliga o aquecimento do bico (M104 S0), leva o eixo X ao ponto zero (G28 X0) e desliga os motores (M84), para você poder tirar a peça.",
+  "recommended": "Use o final do perfil da sua impressora. Costuma incluir desligar a mesa e a ventoinha e levantar o bico antes de afastar.",
+  "tip": "Dá para somar um aviso sonoro (M300) ou levar a mesa para frente para facilitar tirar a peça.",
+  "warn": "Esquecer de desligar o aquecimento deixa o bico quente após o fim da impressão.",
+  "caption": "Exemplo de fim de impressão",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M104 S0 ; desliga o bico",
+    "M140 S0 ; desliga a mesa",
+    "G28 X0 ; leva X ao ponto zero",
+    "M84 ; solta os motores"
+   ],
+   "hl": 0
+  }
+ },
+ "printing_by_object_gcode": {
+  "category": "G-code",
+  "what": "Comandos inseridos entre um objeto e o próximo quando você imprime 'um objeto de cada vez' (e não tudo junto, camada por camada).",
+  "how": "Ao terminar um objeto, o cabeçote passa para o seguinte. Aqui você coloca o que deve ocorrer nessa troca, como levantar o bico, limpá-lo ou pausar. Só vale nesse modo de impressão; fora dele, nada é usado.",
+  "recommended": "Deixe em branco, a não ser que precise de uma ação entre os objetos, como levantar mais o bico para passar por cima das peças.",
+  "tip": "Útil para retirar uma peça pronta, esperar a mesa esfriar ou limpar o bico entre objetos.",
+  "warn": "Esse trecho só roda no modo 'um objeto por vez'; em impressão normal ele é ignorado.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "G1 Z{max_layer_z + 10} F3000 ; sobe o bico",
+    "G1 X0 Y0 F6000 ; vai ao canto",
+    "M400 ; espera terminar os movimentos"
+   ],
+   "hl": 0
+  }
+ },
+ "before_layer_change_gcode": {
+  "category": "G-code",
+  "what": "Comandos inseridos no fim de cada camada, antes de o bico subir para a camada seguinte.",
+  "how": "A cada camada, o fatiador executa este trecho primeiro e só depois faz o movimento de subida do eixo Z. Serve para ações que precisam de ocorrer na altura da camada que acabou, como contar camadas ou acionar um sensor.",
+  "recommended": "Deixe em branco, a não ser que tenha um motivo claro, como um macro de acompanhamento por camada.",
+  "tip": "Dá para usar variáveis como {layer_num} (número da camada) e {layer_z} (altura atual).",
+  "warn": "Comandos de movimento aqui acontecem a cada camada: erros viram milhares de repetições.",
+  "caption": "Roda antes da subida em Z",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; fim da camada {layer_num}",
+    "M117 Camada {layer_num}",
+    "; agora sobe o eixo Z"
+   ],
+   "hl": 1
+  }
+ },
+ "layer_change_gcode": {
+  "category": "G-code",
+  "what": "Comandos inseridos a cada troca de camada, logo depois de o bico subir para a nova altura.",
+  "how": "Executado em toda camada, já na nova altura Z. É comum para acionar câmera de timelapse, atualizar a tela da impressora, registrar progresso ou chamar um macro.",
+  "recommended": "Deixe em branco, a não ser que precise de uma ação por camada. Para timelapse, use o campo próprio, se houver.",
+  "tip": "Variáveis úteis: {layer_num} (camada atual) e {layer_z} (altura em mm).",
+  "warn": "Esse código roda centenas ou milhares de vezes: evite comandos lentos, como esperar temperatura.",
+  "caption": "Roda depois da subida em Z",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; camada nova: {layer_num} em Z={layer_z}",
+    "M117 Camada {layer_num}",
+    "SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num}"
+   ],
+   "hl": 1
+  }
+ },
+ "time_lapse_gcode": {
+  "category": "G-code",
+  "what": "Comandos usados para fazer o timelapse: mover o cabeçote para fora do caminho e disparar uma foto a cada camada.",
+  "how": "Quando o timelapse está ligado, o fatiador insere este trecho a cada camada. Normalmente estaciona o cabeçote num canto, chama a câmera e volta, para a peça aparecer sem o bico na frente. O que fazer depende do firmware.",
+  "recommended": "Use o do perfil da sua impressora ou o macro do seu sistema (no Klipper, algo como TIMELAPSE_TAKE_FRAME). Não é preciso mexer se o perfil já funciona.",
+  "tip": "Cada foto aumenta um pouco o tempo total, porque o cabeçote precisa ir e voltar.",
+  "warn": "Uma pausa longa a cada camada deixa a impressão bem mais demorada e pode causar marcas na peça.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; timelapse: tira foto da camada",
+    "TIMELAPSE_TAKE_FRAME",
+    "G1 X{print_bed_max[0]/2} Y10 F9000 ; estaciona"
+   ],
+   "hl": 1
+  }
+ },
+ "wrapping_detection_gcode": {
+  "category": "G-code",
+  "what": "Comandos para a detecção de acúmulo de plástico (bolotas) no bico, quando a impressora tem esse recurso. Chama-se 'clumping detection'.",
+  "how": "Em máquinas com sensor para detectar plástico grudando no bico, o fatiador insere este trecho nos pontos em que a checagem deve ocorrer. Sem hardware compatível, o campo não serve para nada.",
+  "recommended": "Não mexa. É um recurso de modelos específicos e o perfil de fábrica já traz o código correto.",
+  "tip": "Deixe vazio em impressoras sem esse sensor: não há ganho em preencher.",
+  "warn": "Comandos inventados aqui podem parar a impressão ou causar movimentos inesperados.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; só para máquinas com sensor",
+    "; trecho vem do perfil de fábrica",
+    "; vazio = sem detecção"
+   ],
+   "hl": 1
+  }
+ },
+ "change_filament_gcode": {
+  "category": "G-code",
+  "what": "Os comandos executados quando o filamento muda (troca de cor ou material), incluindo o comando T que seleciona o extrusor.",
+  "how": "Em multimaterial, o fatiador insere este trecho a cada troca. Nele vão o comando T0, T1... (escolher a ferramenta) e, em sistemas de carretel único, a sequência de descarregar e carregar o filamento.",
+  "recommended": "Use o do perfil da sua impressora ou sistema multimaterial. Em impressoras de um só filamento, deixe em branco.",
+  "tip": "Variáveis como {next_extruder} e {previous_extruder} indicam o extrusor de saída e o de entrada.",
+  "warn": "Um G-code errado pode deixar o bico sem filamento ou entupir. Teste com uma peça pequena.",
+  "caption": "Exemplo de troca de ferramenta",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; troca de filamento",
+    "T{next_extruder} ; escolhe o novo extrusor",
+    "G1 E-2 F1800 ; pequena retração"
+   ],
+   "hl": 1
+  }
+ },
+ "change_extrusion_role_gcode": {
+  "category": "G-code",
+  "what": "Comandos executados sempre que o tipo de linha muda, por exemplo de parede externa para preenchimento, ou de preenchimento para suporte.",
+  "how": "O fatiador identifica cada tipo de trecho (parede, preenchimento, topo, ponte etc.) e insere este G-code no momento da troca. Serve para impressoras que ajustam algo, como ventoinha ou aceleração, de acordo com o tipo de linha.",
+  "recommended": "Deixe em branco. É um recurso avançado, quase sempre usado em macros do Klipper feitos pelo próprio usuário.",
+  "tip": "Use variáveis do fatiador para saber o tipo novo e o anterior; veja a lista de variáveis do perfil.",
+  "warn": "Roda muitas vezes por camada: comandos pesados podem causar pausas e marcas na peça.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; mudou o tipo de linha",
+    "M117 {extrusion_role}",
+    "; ajuste opcional de aceleração"
+   ],
+   "hl": 1
+  }
+ },
+ "machine_pause_gcode": {
+  "category": "G-code",
+  "what": "O comando que pausa a impressão. É inserido quando você agenda uma pausa (por exemplo, para trocar a cor em uma camada).",
+  "how": "No visualizador de G-code você pode marcar camadas para pausar. Nesse ponto o fatiador coloca o código deste campo. O comum é M600 (troca de filamento) ou PAUSE, dependendo do firmware.",
+  "recommended": "Use o do perfil da impressora. Marlin costuma usar M600; Klipper costuma usar PAUSE.",
+  "tip": "Muito útil para peças com troca manual de cor: pause, troque o filamento e continue.",
+  "warn": "Se o comando não existir no firmware, a impressora ignora e não pausa; teste antes de uma impressão longa.",
+  "caption": "Pausa para troca manual de cor",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; pausa agendada na camada 35",
+    "M600 ; Marlin: troca de filamento",
+    "; Klipper usaria: PAUSE"
+   ],
+   "hl": 1
+  }
+ },
+ "template_custom_gcode": {
+  "category": "G-code",
+  "what": "Um G-code livre que o fatiador usa como código personalizado: um espaço para um trecho seu, inserido onde você pedir.",
+  "how": "Quando você adiciona código personalizado ao projeto (por exemplo, numa camada específica), este é o texto base usado. Serve para pausas, ruídos, alertas ou macros próprios.",
+  "recommended": "Deixe em branco, a não ser que tenha um comando específico para inserir. Prefira usar os campos próprios (início, fim, pausa).",
+  "tip": "Teste com comandos simples, como M117 (mensagem na tela) ou M300 (som), antes de usar algo que mova a máquina.",
+  "warn": "Comandos de movimento inseridos sem cuidado podem bater o bico na peça.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M117 Meu aviso na tela",
+    "M300 S440 P200 ; beep curto",
+    "; fim do trecho personalizado"
+   ],
+   "hl": 0
+  }
+ },
+ "printer_notes": {
+  "category": "Impressora",
+  "what": "Um espaço de texto livre para você anotar o que quiser sobre a impressora: apelido, ajustes feitos, data da última manutenção.",
+  "how": "O texto fica salvo junto com o perfil da impressora e não altera a impressão. Serve só para você se lembrar, como uma etiqueta. Alguns perfis o usam para guardar marcações que o fatiador reconhece.",
+  "recommended": "Use para lembretes, como 'bico de 0,6 mm instalado em março' ou 'ventoinha trocada'. Pode deixar vazio.",
+  "tip": "Anote datas de manutenção e peças trocadas: ajuda a achar a causa quando a qualidade muda.",
+  "warn": "Em perfis prontos, não apague o texto sem saber: alguns usam palavras-chave dentro das notas.",
+  "illus": {
+   "type": "card",
+   "title": "Para que serve",
+   "items": [
+    "Não altera a impressão",
+    "Fica salvo junto ao perfil",
+    "Bom para lembretes e manutenção",
+    "Em perfis prontos, preserve as marcações"
+   ]
+  }
+ },
+ "display_width": {
+  "category": "Impressora de resina",
+  "what": "A largura física da tela (LCD) da impressora de resina, em milímetros. É o tamanho real da área que a luz cobre.",
+  "how": "Em impressoras de resina, a imagem de cada camada é projetada por uma tela. O fatiador precisa saber o tamanho dessa tela para converter pixels em milímetros e dar o tamanho certo à peça.",
+  "more_title": "Valor maior",
+  "more": "O fatiador entende a área de impressão como mais larga e estica a imagem.",
+  "less_title": "Valor menor",
+  "less": "A área de impressão fica menor e a peça sai encolhida na largura.",
+  "values": [
+   {
+    "label": "Telas de 6\"",
+    "value": "cerca de 120 mm",
+    "note": "padrão do fatiador: 120 mm"
+   },
+   {
+    "label": "Telas de 8\"",
+    "value": "cerca de 165 mm",
+    "note": "varia por modelo"
+   },
+   {
+    "label": "Telas grandes (10\" ou mais)",
+    "value": "190 mm ou mais",
+    "note": "veja a ficha técnica"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora de resina. Só mude se o fabricante informar a medida exata.",
+  "warn": "Um número errado deixa a peça com a escala errada: use o dado do fabricante.",
+  "caption": "Largura da área iluminada pela tela",
+  "illus": {
+   "type": "bed",
+   "w": 120,
+   "h": 68,
+   "label": "tela LCD (largura)"
+  }
+ },
+ "display_height": {
+  "category": "Impressora de resina",
+  "what": "A altura física da tela (LCD) da impressora de resina, em milímetros: o outro lado da área que a luz cobre.",
+  "how": "Junto com a largura, define o tamanho real em milímetros da área de impressão. O fatiador divide esse valor pelo número de pixels para saber quanto mede cada ponto da imagem.",
+  "more_title": "Valor maior",
+  "more": "A área de impressão é entendida como mais alta, e a peça sai esticada.",
+  "less_title": "Valor menor",
+  "less": "A peça sai encolhida nessa direção.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "68 mm",
+    "note": "relação 120 x 68"
+   },
+   {
+    "label": "Telas de 6\"",
+    "value": "cerca de 68 mm",
+    "note": "varia por modelo"
+   },
+   {
+    "label": "Telas maiores",
+    "value": "100 mm ou mais",
+    "note": "veja a ficha técnica"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora de resina ou a medida da ficha técnica do fabricante.",
+  "warn": "Se largura e altura forem inconsistentes, a peça sai com proporção errada (esticada).",
+  "caption": "Altura da área iluminada pela tela",
+  "illus": {
+   "type": "bed",
+   "w": 120,
+   "h": 68,
+   "label": "tela LCD (altura)"
+  }
+ },
+ "display_pixels_x": {
+  "category": "Impressora de resina",
+  "what": "A quantidade de pixels da tela na horizontal. Quanto mais pixels, mais detalhe a impressora de resina pode reproduzir.",
+  "how": "O fatiador gera uma imagem por camada com essa resolução. Dividindo a largura da tela em mm por este número, ele sabe o tamanho de cada pixel (por exemplo, 120 mm / 2560 pixels = cerca de 0,047 mm).",
+  "more_title": "Mais pixels",
+  "more": "Detalhes mais finos e pixels menores, desde que a tela realmente tenha essa resolução.",
+  "less_title": "Menos pixels",
+  "less": "Pixels maiores e detalhes mais grosseiros.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "2560 px",
+    "note": "tela 2K"
+   },
+   {
+    "label": "Tela 4K",
+    "value": "3840 px",
+    "note": "mais detalhe"
+   },
+   {
+    "label": "Tela 8K",
+    "value": "7680 px",
+    "note": "telas modernas grandes"
+   }
+  ],
+  "recommended": "Use os pixels exatos da ficha técnica da sua impressora. Não coloque um valor maior pensando em melhorar o detalhe: a tela tem uma resolução fixa.",
+  "warn": "Se o número diferir da tela real, a imagem chega distorcida.",
+  "illus": {
+   "type": "scale",
+   "min": 1000,
+   "max": 8000,
+   "unit": "px",
+   "grad": "none",
+   "left": "resolução baixa",
+   "right": "resolução alta",
+   "markers": [
+    {
+     "v": 2560,
+     "t": "2K (padrão)",
+     "rec": true
+    },
+    {
+     "v": 3840,
+     "t": "4K"
+    },
+    {
+     "v": 7680,
+     "t": "8K"
+    }
+   ]
+  }
+ },
+ "display_pixels_y": {
+  "category": "Impressora de resina",
+  "what": "A quantidade de pixels da tela na vertical. Junto com os pixels na horizontal, forma a resolução da tela da impressora de resina.",
+  "how": "O fatiador cria uma imagem por camada com essa altura em pixels. A altura da tela em milímetros dividida por este número dá o tamanho de cada pixel no eixo Y.",
+  "more_title": "Mais pixels",
+  "more": "Pixels menores e mais detalhe, se a tela suportar de fato.",
+  "less_title": "Menos pixels",
+  "less": "Pixels maiores e detalhes mais grosseiros.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1440 px",
+    "note": "tela 2K"
+   },
+   {
+    "label": "Tela 4K",
+    "value": "2400 px",
+    "note": "varia por modelo"
+   },
+   {
+    "label": "Tela 8K",
+    "value": "4320 px",
+    "note": "telas modernas grandes"
+   }
+  ],
+  "recommended": "Use a resolução vertical da ficha técnica da sua impressora; é um dado fixo do aparelho.",
+  "warn": "Se estiver diferente da tela real, a imagem das camadas fica deformada.",
+  "illus": {
+   "type": "scale",
+   "min": 500,
+   "max": 5000,
+   "unit": "px",
+   "grad": "none",
+   "left": "resolução baixa",
+   "right": "resolução alta",
+   "markers": [
+    {
+     "v": 1440,
+     "t": "2K (padrão)",
+     "rec": true
+    },
+    {
+     "v": 2400,
+     "t": "4K"
+    },
+    {
+     "v": 4320,
+     "t": "8K"
+    }
+   ]
+  }
+ },
+ "display_orientation": {
+  "category": "Impressora de resina",
+  "what": "Define se a tela da impressora de resina é usada na horizontal (paisagem) ou na vertical (retrato) no cálculo das camadas.",
+  "how": "O fatiador precisa saber como a tela está posicionada para desenhar cada camada com o lado certo para cima. Se ficar trocado, as peças podem sair giradas 90 graus em relação à posição da mesa.",
+  "more_title": "Paisagem",
+  "more": "Tela mais larga do que alta, na posição horizontal.",
+  "less_title": "Retrato",
+  "less": "Tela mais alta do que larga, na posição vertical (padrão do fatiador).",
+  "recommended": "Use o valor do perfil da sua impressora. Só mude se a peça sair girada em relação ao que aparece no fatiador.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Paisagem",
+    "illus": {
+     "type": "bed",
+     "w": 160,
+     "h": 90,
+     "label": "tela na horizontal"
+    }
+   },
+   "b": {
+    "title": "Retrato",
+    "illus": {
+     "type": "bed",
+     "w": 90,
+     "h": 160,
+     "label": "tela na vertical"
+    }
+   }
+  }
+ },
+ "display_mirror_x": {
+  "category": "Impressora de resina",
+  "what": "Espelha a imagem de cada camada no eixo horizontal (esquerda e direita), para corrigir impressoras de resina que projetam a imagem invertida.",
+  "how": "Algumas telas ou conjuntos óticos mostram a imagem de trás para frente. Com o espelho ligado, o fatiador envia a imagem já invertida para o resultado sair certo na horizontal.",
+  "more_title": "Ligado",
+  "more": "A imagem de cada camada é espelhada na esquerda e direita.",
+  "less_title": "Desligado",
+  "less": "A imagem é enviada como está.",
+  "recommended": "Mantenha como o perfil da sua impressora. Se a peça sair espelhada, é só inverter o valor.",
+  "tip": "Texto em relevo é um bom teste: se as letras saem ao contrário, ajuste o espelho.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "card",
+     "title": "Sem espelho",
+     "items": [
+      "Imagem como foi fatiada"
+     ]
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "card",
+     "title": "Espelhado em X",
+     "items": [
+      "Esquerda e direita trocadas"
+     ]
+    }
+   }
+  }
+ },
+ "display_mirror_y": {
+  "category": "Impressora de resina",
+  "what": "Espelha a imagem de cada camada no eixo vertical (frente e trás), para corrigir impressoras de resina que projetam de cabeça para baixo.",
+  "how": "Dependendo de como a tela está montada, a imagem pode aparecer invertida na vertical. Ligar esta opção faz o fatiador inverter a imagem antes de enviá-la.",
+  "more_title": "Ligado",
+  "more": "A imagem de cada camada é espelhada de frente para trás.",
+  "less_title": "Desligado",
+  "less": "A imagem é enviada normalmente (padrão).",
+  "recommended": "Deixe desligado, a menos que a sua impressora mostre a peça invertida na frente e atrás. O perfil da máquina costuma estar certo.",
+  "tip": "Faça um teste com uma peça assimétrica pequena para conferir.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "card",
+     "title": "Sem espelho",
+     "items": [
+      "Frente e trás como fatiado"
+     ]
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "card",
+     "title": "Espelhado em Y",
+     "items": [
+      "Frente e trás trocados"
+     ]
+    }
+   }
+  }
+ },
+ "fast_tilt_time": {
+  "category": "Impressora de resina",
+  "what": "O tempo, em segundos, que a impressora de resina leva na inclinação rápida da cuba: o movimento que descola a camada do fundo.",
+  "how": "Em impressoras com cuba basculante (tilt), após cada camada o fundo se inclina para soltar a peça. O fatiador soma esse tempo para estimar a duração total. A inclinação rápida é usada quando a camada é pequena.",
+  "more_title": "Mais tempo",
+  "more": "O fatiador estima uma impressão mais longa.",
+  "less_title": "Menos tempo",
+  "less": "A estimativa de tempo total diminui.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "5 s",
+    "note": "por camada"
+   },
+   {
+    "label": "Impressoras rápidas",
+    "value": "2 a 4 s",
+    "note": "depende do modelo"
+   },
+   {
+    "label": "Mais lentas",
+    "value": "6 s ou mais",
+    "note": "meça na sua máquina"
+   }
+  ],
+  "recommended": "Use o valor do perfil da impressora. Só serve para o cálculo de tempo e para o movimento da máquina de resina com tilt.",
+  "tip": "Cronometre uma camada com o tilt rápido para ajustar a estimativa de tempo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 15,
+   "unit": "s",
+   "grad": "speed",
+   "left": "rápido",
+   "right": "lento",
+   "markers": [
+    {
+     "v": 3,
+     "t": "rápido"
+    },
+    {
+     "v": 5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 10,
+     "t": "lento"
+    }
+   ]
+  }
+ },
+ "slow_tilt_time": {
+  "category": "Impressora de resina",
+  "what": "O tempo, em segundos, da inclinação lenta da cuba na impressora de resina, usada para camadas grandes que grudam mais no fundo.",
+  "how": "Quando a área da camada é grande, soltá-la rápido pode rasgar a peça ou o filme da cuba. Então a impressora inclina devagar. O fatiador soma esse tempo ao total da camada.",
+  "more_title": "Mais tempo",
+  "more": "Descolamento mais suave, mas a impressão demora mais.",
+  "less_title": "Menos tempo",
+  "less": "Mais rápido, porém com mais risco de rasgar camadas grandes.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "8 s",
+    "note": "por camada grande"
+   },
+   {
+    "label": "Impressoras rápidas",
+    "value": "4 a 6 s",
+    "note": "depende do modelo"
+   },
+   {
+    "label": "Camadas bem grandes",
+    "value": "10 s ou mais",
+    "note": "mais suave"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora. Faz diferença apenas em máquinas com cuba basculante.",
+  "tip": "Se camadas grandes rasgam ou saem rachadas, a inclinação lenta mais demorada costuma ajudar.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20,
+   "unit": "s",
+   "grad": "speed",
+   "left": "rápido",
+   "right": "lento",
+   "markers": [
+    {
+     "v": 5,
+     "t": "rápido"
+    },
+    {
+     "v": 8,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 14,
+     "t": "bem suave"
+    }
+   ]
+  }
+ },
+ "area_fill": {
+  "category": "Impressora de resina",
+  "what": "A porcentagem da área da tela que, se a camada ocupar mais do que isso, faz a impressora usar a inclinação lenta em vez da rápida.",
+  "how": "O fatiador compara o tamanho de cada camada com a área da tela. Se a camada ocupa uma fração maior que este valor, ela gruda mais no fundo e a cuba inclina devagar. Se for menor, a inclinação rápida basta.",
+  "more_title": "Valor maior",
+  "more": "Mais camadas usam a inclinação rápida (impressão mais veloz).",
+  "less_title": "Valor menor",
+  "less": "Mais camadas usam a inclinação lenta (mais segura e mais demorada).",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "50 %",
+    "note": "metade da tela"
+   },
+   {
+    "label": "Mais cautela",
+    "value": "30 a 40 %",
+    "note": "resina grudenta"
+   },
+   {
+    "label": "Mais velocidade",
+    "value": "60 a 70 %",
+    "note": "peças leves"
+   }
+  ],
+  "recommended": "Mantenha 50 %. Reduza se camadas grandes rasgarem durante o descolamento.",
+  "tip": "Só afeta impressoras de resina com cuba basculante.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "none",
+   "left": "quase sempre lento",
+   "right": "quase sempre rápido",
+   "markers": [
+    {
+     "v": 30,
+     "t": "cauteloso"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 70,
+     "t": "veloz"
+    }
+   ]
+  }
+ },
+ "absolute_correction": {
+  "category": "Impressora de resina",
+  "what": "Um ajuste de tamanho aplicado a todas as camadas: aumenta ou reduz o contorno da peça um pouco, em milímetros.",
+  "how": "Na resina, a luz espalha um pouco e as peças podem sair levemente maiores ou menores. Valor positivo infla o contorno de cada camada; negativo, encolhe. Serve para acertar medidas depois de uma peça de teste.",
+  "more_title": "Valor positivo",
+  "more": "O contorno cresce: peças mais grossas, furos menores.",
+  "less_title": "Valor negativo",
+  "less": "O contorno diminui: peças mais finas, furos maiores.",
+  "values": [
+   {
+    "label": "Sem correção",
+    "value": "0 mm",
+    "note": "padrão"
+   },
+   {
+    "label": "Peça saindo grande",
+    "value": "-0,05 mm",
+    "note": "exemplo de ajuste fino"
+   },
+   {
+    "label": "Peça saindo pequena",
+    "value": "+0,05 mm",
+    "note": "exemplo de ajuste fino"
+   }
+  ],
+  "recommended": "Comece em 0. Imprima uma peça de teste de 20 mm, meça e ajuste em passos de 0,02 a 0,05 mm.",
+  "tip": "Meça sempre a mesma peça com paquímetro depois da cura completa da resina.",
+  "caption": "O contorno cresce ou encolhe",
+  "illus": {
+   "type": "xycomp"
+  }
+ },
+ "elefant_foot_min_width": {
+  "category": "Impressora de resina",
+  "what": "A largura mínima que as partes da base da peça devem manter ao corrigir o 'pé de elefante', aquele alargamento da base nas primeiras camadas.",
+  "how": "A correção do pé de elefante encolhe as camadas iniciais. Para não destruir partes finas, o fatiador respeita esta largura mínima: nenhum detalhe da base fica mais estreito do que esse valor.",
+  "more_title": "Valor maior",
+  "more": "Protege mais os detalhes finos, mas corrige menos o pé de elefante.",
+  "less_title": "Valor menor",
+  "less": "Corrige mais, porém pode afinar demais detalhes pequenos na base.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "0,2 mm",
+    "note": "largura mínima"
+   },
+   {
+    "label": "Detalhes delicados",
+    "value": "0,3 a 0,5 mm",
+    "note": "mais proteção"
+   },
+   {
+    "label": "Peças robustas",
+    "value": "0,1 mm",
+    "note": "correção mais agressiva"
+   }
+  ],
+  "recommended": "Mantenha 0,2 mm. Aumente se perceber partes finas da base sumindo na peça final.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "mm",
+   "grad": "none",
+   "left": "correção forte",
+   "right": "mais proteção",
+   "markers": [
+    {
+     "v": 0.1,
+     "t": "agressivo"
+    },
+    {
+     "v": 0.2,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.5,
+     "t": "protetor"
+    }
+   ]
+  }
+ },
+ "gamma_correction": {
+  "category": "Impressora de resina",
+  "what": "Um ajuste de brilho aplicado às bordas suavizadas (anti-aliasing) da imagem de cada camada, de 0 a 1.",
+  "how": "Para deixar bordas mais lisas, o fatiador cria imagens com pixels em tons de cinza nas beiradas. A correção gama controla como esses cinzas viram luz de verdade na tela, alterando levemente o quanto a borda é curada.",
+  "more_title": "Valor maior",
+  "more": "Bordas com mais luz, o que tende a deixar contornos um pouco mais grossos.",
+  "less_title": "Valor menor",
+  "less": "Bordas com menos luz, contornos um pouco mais finos.",
+  "values": [
+   {
+    "label": "Sem correção",
+    "value": "1,0",
+    "note": "padrão"
+   },
+   {
+    "label": "Bordas mais finas",
+    "value": "0,8 a 0,9",
+    "note": "uso avançado"
+   },
+   {
+    "label": "Muito reduzido",
+    "value": "abaixo de 0,7",
+    "note": "raramente útil"
+   }
+  ],
+  "recommended": "Deixe em 1,0. É um ajuste fino para quem calibra a resina e a tela; o perfil costuma estar certo.",
+  "warn": "Valores bem diferentes de 1,0 podem deixar a borda mal curada. Só mexa em testes.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "",
+   "grad": "none",
+   "left": "menos luz nas bordas",
+   "right": "mais luz nas bordas",
+   "markers": [
+    {
+     "v": 0.8,
+     "t": "fino"
+    },
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "min_exposure_time": {
+  "category": "Impressora de resina",
+  "what": "O menor tempo de exposição por camada que você pode escolher, em segundos. É o piso do campo de tempo de exposição.",
+  "how": "Exposição é o tempo que a luz fica ligada para endurecer cada camada de resina. Este valor limita o mínimo aceito, para evitar escolher um tempo curto demais que não cura a resina. O padrão 0 não impõe limite.",
+  "more_title": "Piso mais alto",
+  "more": "Impede valores muito curtos de exposição.",
+  "less_title": "Piso mais baixo / 0",
+  "less": "Aceita qualquer tempo, inclusive tempos curtos demais.",
+  "values": [
+   {
+    "label": "Sem limite",
+    "value": "0 s",
+    "note": "padrão"
+   },
+   {
+    "label": "Resina comum",
+    "value": "1 a 2 s",
+    "note": "piso razoável"
+   },
+   {
+    "label": "Resina rápida",
+    "value": "0,5 a 1 s",
+    "note": "alguns modelos"
+   }
+  ],
+  "recommended": "Deixe em 0 ou use o valor do perfil. O tempo ideal vem do fabricante da resina e se acha com um teste de calibração.",
+  "tip": "O tempo de exposição de verdade é definido no perfil de resina, não aqui.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "s",
+   "grad": "none",
+   "left": "muito curto",
+   "right": "longo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem limite",
+     "rec": true
+    },
+    {
+     "v": 1,
+     "t": "piso razoável"
+    }
+   ]
+  }
+ },
+ "max_exposure_time": {
+  "category": "Impressora de resina",
+  "what": "O maior tempo de exposição por camada permitido, em segundos. É o teto do campo de tempo de exposição.",
+  "how": "Serve para evitar um erro de digitação, como colocar 600 em vez de 6 segundos, que cozinharia a resina e deformaria a peça. O fatiador não deixa escolher tempos acima deste limite. O padrão é 100 s.",
+  "more_title": "Teto mais alto",
+  "more": "Permite tempos longos de exposição.",
+  "less_title": "Teto mais baixo",
+  "less": "Evita valores exagerados, mas pode bloquear tempos legítimos.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "100 s",
+    "note": "teto bem folgado"
+   },
+   {
+    "label": "Resinas comuns",
+    "value": "2 a 10 s",
+    "note": "uso normal por camada"
+   },
+   {
+    "label": "Primeiras camadas",
+    "value": "até 60 s",
+    "note": "veja o campo inicial"
+   }
+  ],
+  "recommended": "Mantenha o padrão. Só serve como proteção para o campo de exposição.",
+  "tip": "Resina comum cura por camada em poucos segundos; tempos acima de 15 s são raros.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "s",
+   "grad": "none",
+   "left": "curto",
+   "right": "longo",
+   "markers": [
+    {
+     "v": 6,
+     "t": "uso comum"
+    },
+    {
+     "v": 100,
+     "t": "teto padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "min_initial_exposure_time": {
+  "category": "Impressora de resina",
+  "what": "O menor tempo de exposição permitido para as camadas iniciais, em segundos. Essas primeiras camadas recebem mais luz para grudar na plataforma.",
+  "how": "As primeiras camadas de resina precisam de exposição bem maior que as demais, para aderir à plataforma. Este número é o piso do campo de exposição inicial, evitando escolher um tempo curto demais.",
+  "more_title": "Piso mais alto",
+  "more": "Garante exposições longas nas camadas de base.",
+  "less_title": "Piso mais baixo / 0",
+  "less": "Aceita tempos curtos que podem não grudar na plataforma.",
+  "values": [
+   {
+    "label": "Sem limite",
+    "value": "0 s",
+    "note": "padrão"
+   },
+   {
+    "label": "Base comum",
+    "value": "20 a 40 s",
+    "note": "valor típico de exposição inicial"
+   },
+   {
+    "label": "Resina fraca",
+    "value": "40 s ou mais",
+    "note": "veja o fabricante"
+   }
+  ],
+  "recommended": "Deixe em 0 ou no valor do perfil. O tempo de verdade vem da resina usada e do teste de calibração.",
+  "tip": "Peça soltando da plataforma na primeira camada é sinal de exposição inicial curta.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "s",
+   "grad": "none",
+   "left": "curto",
+   "right": "longo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem limite",
+     "rec": true
+    },
+    {
+     "v": 25,
+     "t": "base típica"
+    }
+   ]
+  }
+ },
+ "max_initial_exposure_time": {
+  "category": "Impressora de resina",
+  "what": "O maior tempo de exposição permitido para as camadas iniciais da impressão de resina, em segundos. O padrão é 150 s.",
+  "how": "Funciona como proteção do campo de exposição inicial: o fatiador não aceita valores acima deste teto. Evita erros de digitação que deixariam a base da peça cozinhada, fundida e difícil de tirar.",
+  "more_title": "Teto mais alto",
+  "more": "Permite exposições iniciais bem longas.",
+  "less_title": "Teto mais baixo",
+  "less": "Evita exageros, mas pode bloquear valores legítimos.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "150 s",
+    "note": "teto folgado"
+   },
+   {
+    "label": "Base comum",
+    "value": "20 a 40 s",
+    "note": "uso real"
+   },
+   {
+    "label": "Plataforma difícil",
+    "value": "até 60 s",
+    "note": "casos específicos"
+   }
+  ],
+  "recommended": "Mantenha o padrão (150 s). É só um limite de segurança; o tempo real vem do perfil de resina.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 200,
+   "unit": "s",
+   "grad": "none",
+   "left": "curto",
+   "right": "longo",
+   "markers": [
+    {
+     "v": 30,
+     "t": "uso comum"
+    },
+    {
+     "v": 150,
+     "t": "teto padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "emit_machine_limits_to_gcode": {
+  "category": "Limites da máquina",
+  "what": "Faz o fatiador escrever no G-code os limites de velocidade, aceleração e jerk da impressora (comandos M201, M203, M204, M205).",
+  "how": "Com a opção ligada, esses limites vão para o início do arquivo e o firmware passa a obedecê-los durante a impressão. Em máquinas com Klipper, a opção é ignorada: os limites vêm do arquivo de configuração do próprio Klipper.",
+  "more_title": "Ligado",
+  "more": "O G-code carrega os limites do perfil e o firmware os aplica a cada impressão.",
+  "less_title": "Desligado",
+  "less": "Os limites ficam como estão salvos no firmware.",
+  "recommended": "Deixe ligado em Marlin e firmwares parecidos, se os limites do perfil estão corretos. Em Klipper, não faz diferença.",
+  "tip": "Se o desempenho da impressora muda de um arquivo para outro, confira se os limites do G-code estão iguais aos do firmware.",
+  "warn": "Limites altos demais podem causar perda de passos ou vibração. Use os do perfil.",
+  "caption": "Limites escritos no começo do arquivo",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M201 X5000 Y5000 Z100 ; aceleração máxima",
+    "M203 X300 Y300 Z20 ; velocidade máxima",
+    "M204 P3000 T3000 ; aceleração de impressão"
+   ],
+   "hl": 0
+  }
+ },
+ "resonance_avoidance": {
+  "category": "Limites da máquina",
+  "what": "Evita que a parede externa seja impressa em velocidades que fazem a impressora vibrar demais (ressonância), o que deixa ondulações na superfície ('ringing').",
+  "how": "Toda impressora tem faixas de velocidade em que a estrutura vibra mais. O fatiador reduz a velocidade da parede externa para sair dessa zona, definida pelos valores mínimo e máximo logo abaixo.",
+  "more_title": "Ligado",
+  "more": "Menos ondulações na superfície, às vezes à custa de pequena perda de velocidade.",
+  "less_title": "Desligado",
+  "less": "Velocidade livre, o que pode causar ondulações em certas faixas.",
+  "recommended": "Deixe desligado por padrão. Ligue só se perceber ondulações repetitivas (ringing) em certas velocidades.",
+  "tip": "Desligue ao fazer testes de ringing, para medir o problema de verdade.",
+  "caption": "Zona de velocidades evitadas",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 300,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "devagar",
+   "right": "rápido",
+   "markers": [
+    {
+     "v": 70,
+     "t": "início da zona"
+    },
+    {
+     "v": 120,
+     "t": "fim da zona"
+    },
+    {
+     "v": 200,
+     "t": "fora da zona",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "min_resonance_avoidance_speed": {
+  "category": "Limites da máquina",
+  "what": "O início da faixa de velocidade que o fatiador evita ao imprimir a parede externa (a zona de ressonância da impressora).",
+  "how": "Quando a evitação de ressonância está ligada, velocidades entre este mínimo e o máximo são puladas: a parede externa vai mais devagar que o mínimo ou mais rápido que o máximo, conforme a decisão do fatiador.",
+  "more_title": "Valor maior",
+  "more": "A zona evitada começa mais tarde (mais velocidades permitidas abaixo dela).",
+  "less_title": "Valor menor",
+  "less": "A zona evitada começa mais cedo.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "70 mm/s",
+    "note": "início da zona"
+   },
+   {
+    "label": "Máquinas leves",
+    "value": "100 a 150 mm/s",
+    "note": "ressonância mais alta"
+   },
+   {
+    "label": "Máquinas rígidas",
+    "value": "50 mm/s",
+    "note": "casos específicos"
+   }
+  ],
+  "recommended": "Mantenha 70 mm/s, a não ser que tenha achado a faixa de vibração da sua impressora num teste de ringing.",
+  "tip": "Só vale se 'Resonance avoidance' estiver ligada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 250,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "devagar",
+   "right": "rápido",
+   "markers": [
+    {
+     "v": 70,
+     "t": "mínimo (padrão)",
+     "rec": true
+    },
+    {
+     "v": 120,
+     "t": "máximo (padrão)"
+    }
+   ]
+  }
+ },
+ "max_resonance_avoidance_speed": {
+  "category": "Limites da máquina",
+  "what": "O fim da faixa de velocidade que o fatiador evita na parede externa. É o teto da zona de ressonância da impressora.",
+  "how": "Junto com o valor mínimo, delimita as velocidades com vibração forte. Ao passar do máximo, a impressora volta a velocidades onde a estrutura não ressoa, e as ondulações diminuem.",
+  "more_title": "Valor maior",
+  "more": "A zona evitada fica mais larga, e mais velocidades são puladas.",
+  "less_title": "Valor menor",
+  "less": "A zona evitada fica mais estreita.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "120 mm/s",
+    "note": "fim da zona"
+   },
+   {
+    "label": "Máquinas leves",
+    "value": "150 a 200 mm/s",
+    "note": "zona mais alta"
+   },
+   {
+    "label": "Máquinas rígidas",
+    "value": "80 a 100 mm/s",
+    "note": "zona mais baixa"
+   }
+  ],
+  "recommended": "Mantenha 120 mm/s, a menos que um teste de ringing (cubo com ondulações) mostre outra faixa na sua impressora.",
+  "tip": "Só vale se 'Resonance avoidance' estiver ligada. O máximo deve ser maior que o mínimo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 250,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "devagar",
+   "right": "rápido",
+   "markers": [
+    {
+     "v": 70,
+     "t": "mínimo"
+    },
+    {
+     "v": 120,
+     "t": "máximo (padrão)",
+     "rec": true
+    },
+    {
+     "v": 180,
+     "t": "livre"
+    }
+   ]
+  }
+ },
+ "input_shaping_emit": {
+  "category": "Limites da máquina",
+  "what": "Faz o fatiador enviar as próprias configurações de 'input shaping' (modelagem de entrada), uma técnica que reduz as vibrações em altas velocidades.",
+  "how": "O input shaping suaviza os movimentos para anular o balanço da estrutura. Com esta opção ligada, o fatiador escreve no G-code o tipo e as frequências que você definiu, substituindo as do firmware. Desligada, vale o que já está no firmware.",
+  "more_title": "Ligado",
+  "more": "O G-code configura o input shaping a cada impressão com os valores abaixo.",
+  "less_title": "Desligado",
+  "less": "O firmware usa as suas próprias configurações salvas.",
+  "recommended": "Deixe desligado. Ligue só se você mediu as frequências da sua máquina e quer que cada perfil as aplique.",
+  "tip": "Em Klipper, o comando equivalente é SET_INPUT_SHAPER; em Marlin, M593.",
+  "warn": "Frequências erradas pioram a qualidade. Se não mediu a máquina, não ligue.",
+  "caption": "Comandos que o fatiador passa a emitir",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "SET_INPUT_SHAPER SHAPER_FREQ_X=45 SHAPER_FREQ_Y=38",
+    "SET_INPUT_SHAPER SHAPER_TYPE=mzv",
+    "; Marlin usaria: M593 X F45"
+   ],
+   "hl": 0
+  }
+ },
+ "input_shaping_type": {
+  "category": "Limites da máquina",
+  "what": "O tipo de algoritmo de input shaping, a técnica que suaviza os movimentos para reduzir vibração e ondulações em alta velocidade.",
+  "how": "Cada algoritmo (como ZV, MZV, EI) equilibra de forma diferente a redução de vibração e a perda de precisão em cantos. 'Padrão' usa o do firmware; 'Desativar' desliga o input shaping no firmware.",
+  "values": [
+   {
+    "label": "Usar o do firmware",
+    "value": "Padrão",
+    "note": "não muda nada"
+   },
+   {
+    "label": "Desligar",
+    "value": "Desativar",
+    "note": "desliga o input shaping no firmware"
+   },
+   {
+    "label": "Equilibrado",
+    "value": "MZV",
+    "note": "comum no Klipper"
+   }
+  ],
+  "recommended": "Deixe em 'Padrão'. Só escolha um tipo se você mediu a sua máquina (por exemplo com um acelerômetro) e souber o que o resultado indicou.",
+  "tip": "Os ajustes 'Emit input shaping' e as frequências abaixo só valem se você ligar a emissão.",
+  "illus": {
+   "type": "card",
+   "title": "Tipos de input shaper",
+   "items": [
+    "Padrão: usa a configuração do firmware",
+    "Desativar: desliga o input shaping",
+    "ZV: simples e rápido",
+    "MZV/EI: mais suaves, usadas no Klipper"
+   ]
+  }
+ },
+ "input_shaping_freq_x": {
+  "category": "Limites da máquina",
+  "what": "A frequência de vibração do eixo X da impressora, em Hz, que o input shaping usa para cancelar a vibração desse eixo.",
+  "how": "Quando a máquina balança, ela vibra numa frequência própria. Informando essa frequência, o input shaping suaviza os movimentos para anular o balanço. Com 0, o fatiador usa o valor já configurado no firmware.",
+  "more_title": "Valor maior",
+  "more": "Indica uma estrutura mais rígida (vibra mais rápido).",
+  "less_title": "Valor menor",
+  "less": "Indica estrutura mais flexível; o suavizador atua mais forte.",
+  "values": [
+   {
+    "label": "Usar o do firmware",
+    "value": "0 Hz",
+    "note": "padrão"
+   },
+   {
+    "label": "Impressora de cama móvel",
+    "value": "30 a 60 Hz",
+    "note": "valores comuns"
+   },
+   {
+    "label": "CoreXY rígida",
+    "value": "60 a 100 Hz",
+    "note": "varia por máquina"
+   }
+  ],
+  "recommended": "Deixe em 0 Hz. Só informe uma frequência se a mediu (acelerômetro ou teste de ringing) e se a emissão de input shaping está ligada.",
+  "warn": "Valor errado piora a qualidade da superfície. Se não souber, deixe 0.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "Hz",
+   "grad": "none",
+   "left": "estrutura flexível",
+   "right": "estrutura rígida",
+   "markers": [
+    {
+     "v": 0,
+     "t": "firmware",
+     "rec": true
+    },
+    {
+     "v": 45,
+     "t": "típico"
+    },
+    {
+     "v": 80,
+     "t": "rígida"
+    }
+   ]
+  }
+ },
+ "input_shaping_freq_y": {
+  "category": "Limites da máquina",
+  "what": "A frequência de vibração do eixo Y da impressora, em Hz, usada pelo input shaping para cancelar a vibração desse eixo.",
+  "how": "Em muitas impressoras o eixo Y (a mesa ou o cabeçote, conforme o modelo) vibra numa frequência diferente da de X. Informando-a, o suavizador cancela o balanço nesse eixo. Com 0, usa o valor do firmware.",
+  "more_title": "Valor maior",
+  "more": "Indica uma estrutura mais rígida nesse eixo.",
+  "less_title": "Valor menor",
+  "less": "Indica estrutura mais flexível; o suavizador atua mais forte.",
+  "values": [
+   {
+    "label": "Usar o do firmware",
+    "value": "0 Hz",
+    "note": "padrão"
+   },
+   {
+    "label": "Mesa móvel (Y pesado)",
+    "value": "25 a 45 Hz",
+    "note": "costuma ser menor que X"
+   },
+   {
+    "label": "CoreXY rígida",
+    "value": "50 a 90 Hz",
+    "note": "varia por máquina"
+   }
+  ],
+  "recommended": "Deixe em 0 Hz. Informe só se mediu a máquina e deseja que o perfil carregue o valor.",
+  "warn": "Frequência errada deixa a superfície pior que sem input shaping.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "Hz",
+   "grad": "none",
+   "left": "estrutura flexível",
+   "right": "estrutura rígida",
+   "markers": [
+    {
+     "v": 0,
+     "t": "firmware",
+     "rec": true
+    },
+    {
+     "v": 35,
+     "t": "mesa móvel"
+    },
+    {
+     "v": 70,
+     "t": "CoreXY"
+    }
+   ]
+  }
+ },
+ "input_shaping_damp_x": {
+  "category": "Limites da máquina",
+  "what": "A taxa de amortecimento do eixo X para o input shaping: um número de 0 a 1 que diz quão rápido a vibração desse eixo some sozinha.",
+  "how": "Estruturas com muita fricção param de balançar rápido (amortecimento alto); estruturas soltas balançam mais tempo (baixo). O suavizador usa esse número para calcular o filtro. Com 0, vale o do firmware.",
+  "more_title": "Valor maior",
+  "more": "Assume que a vibração some rápido; o filtro atua de forma diferente.",
+  "less_title": "Valor menor",
+  "less": "Assume que a vibração dura mais tempo.",
+  "values": [
+   {
+    "label": "Usar o do firmware",
+    "value": "0",
+    "note": "ignora este campo"
+   },
+   {
+    "label": "Padrão de muitos firmwares",
+    "value": "0,1",
+    "note": "valor típico"
+   },
+   {
+    "label": "Estrutura bem amortecida",
+    "value": "0,15 a 0,2",
+    "note": "pouco comum"
+   }
+  ],
+  "recommended": "Mantenha 0,1, que é o valor típico, ou 0 para usar o do firmware. Só mude com medição própria.",
+  "tip": "Em Klipper, o equivalente é damping_ratio_x.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 0.5,
+   "unit": "",
+   "grad": "none",
+   "left": "vibra por mais tempo",
+   "right": "para logo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "firmware"
+    },
+    {
+     "v": 0.1,
+     "t": "típico",
+     "rec": true
+    },
+    {
+     "v": 0.2,
+     "t": "bem amortecida"
+    }
+   ]
+  }
+ },
+ "input_shaping_damp_y": {
+  "category": "Limites da máquina",
+  "what": "A taxa de amortecimento do eixo Y para o input shaping: um número de 0 a 1 que indica quão rápido a vibração desse eixo some.",
+  "how": "É o mesmo conceito do eixo X, aplicado ao eixo Y. A vibração da mesa ou do cabeçote em Y pode ser diferente da de X, e por isso há um valor separado. Com 0, o fatiador usa o do firmware.",
+  "more_title": "Valor maior",
+  "more": "Assume que a vibração some rápido.",
+  "less_title": "Valor menor",
+  "less": "Assume que a vibração dura mais tempo.",
+  "values": [
+   {
+    "label": "Usar o do firmware",
+    "value": "0",
+    "note": "ignora este campo"
+   },
+   {
+    "label": "Valor típico",
+    "value": "0,1",
+    "note": "padrão"
+   },
+   {
+    "label": "Estrutura bem amortecida",
+    "value": "0,15 a 0,2",
+    "note": "pouco comum"
+   }
+  ],
+  "recommended": "Mantenha 0,1 ou 0. Só altere se mediu a sua máquina e sabe o resultado.",
+  "tip": "Em Klipper, o equivalente é damping_ratio_y.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 0.5,
+   "unit": "",
+   "grad": "none",
+   "left": "vibra por mais tempo",
+   "right": "para logo",
+   "markers": [
+    {
+     "v": 0,
+     "t": "firmware"
+    },
+    {
+     "v": 0.1,
+     "t": "típico",
+     "rec": true
+    },
+    {
+     "v": 0.2,
+     "t": "bem amortecida"
+    }
+   ]
+  }
+ },
+ "single_extruder_multi_material": {
+  "category": "Multimaterial",
+  "what": "Indica que a impressora usa um único bico para imprimir vários filamentos (várias cores ou materiais), trocando o filamento na entrada do mesmo bico.",
+  "how": "Com um só bico, a cada troca o filamento antigo sai e o novo entra. Isso exige limpar o bico (torre de limpeza) e fazer a troca de filamento. Se a opção estiver desligada, o fatiador espera um extrusor separado para cada filamento.",
+  "more_title": "Ligado",
+  "more": "Habilita as opções de torre de limpeza, descarga e carga de filamento.",
+  "less_title": "Desligado",
+  "less": "Cada filamento usa o próprio extrusor, como em máquinas com várias ferramentas.",
+  "recommended": "Ligue se a impressora tem um bico e vários filamentos (como sistemas com carretéis automáticos). Desligue em máquinas com vários cabeçotes.",
+  "tip": "Com esse modo ligado, o fatiador cria a torre de limpeza para limpar o bico a cada troca de cor.",
+  "caption": "Um bico, várias cores, torre de limpeza",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "manual_filament_change": {
+  "category": "Multimaterial",
+  "what": "Para quem troca o filamento à mão: faz o fatiador não emitir o comando de troca de ferramenta (como T0) em toda a impressão.",
+  "how": "No modo manual, você usa pausa (M600 ou PAUSE) para trocar o filamento. O comando T, que escolhe ferramenta, atrapalharia e é pulado. Também omite o G-code de troca de filamento personalizado no início da impressão.",
+  "more_title": "Ligado",
+  "more": "Nenhum comando T é emitido; a troca depende das pausas que você inserir.",
+  "less_title": "Desligado",
+  "less": "O fatiador emite os comandos de troca normais.",
+  "recommended": "Deixe desligado, a menos que troque filamento manualmente em uma impressora de um bico e use pausas nas camadas certas.",
+  "tip": "Combine com o campo 'Pause G-code' e pausas agendadas nas camadas em que a cor deve trocar.",
+  "caption": "Troca manual por pausa, sem comando T",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; camada 20: troca de cor",
+    "M600 ; pausa e troca manual",
+    "; nenhum comando T é emitido"
+   ],
+   "hl": 1
+  }
+ },
+ "bed_temperature_formula": {
+  "category": "Multimaterial",
+  "what": "Define como a temperatura da mesa é escolhida quando a impressão usa vários filamentos que pedem temperaturas diferentes.",
+  "how": "A mesa tem uma temperatura única. Com 'Pelo primeiro filamento', vale a do primeiro filamento usado. Com 'Pela maior temperatura', vale a mais alta entre os filamentos da impressão.",
+  "more_title": "Pela maior temperatura",
+  "more": "Todos os filamentos ficam com mesa quente o bastante, mas o material de menor temperatura pode amolecer.",
+  "less_title": "Pelo primeiro filamento",
+  "less": "A mesa segue o primeiro filamento: o seguinte pode ter aderência pior.",
+  "recommended": "Deixe 'Pela maior temperatura' (padrão) quando misturar materiais como PLA (55 a 60 °C) e PETG (70 a 80 °C).",
+  "tip": "Misturar PLA e ABS na mesma peça costuma dar problema por causa da diferença de temperatura.",
+  "warn": "Combinar filamentos com temperaturas de mesa muito diferentes (PLA com ABS) pode amolecer o PLA.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 120,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "mais frio",
+   "right": "mais quente",
+   "markers": [
+    {
+     "v": 60,
+     "t": "PLA"
+    },
+    {
+     "v": 80,
+     "t": "PETG"
+    },
+    {
+     "v": 100,
+     "t": "ABS"
+    }
+   ]
+  }
+ },
+ "wipe_tower_type": {
+  "category": "Multimaterial",
+  "what": "Escolhe o modelo de torre de limpeza usada nas trocas de filamento: o tipo 1 ou o tipo 2.",
+  "how": "A torre de limpeza é um pilar ao lado da peça onde o bico descarrega o filamento antigo. O tipo 1 foi pensado para impressoras com cortador de filamento (modelos que cortam o filamento na troca). O tipo 2 é mais compatível com sistemas de várias ferramentas e com MMU.",
+  "values": [
+   {
+    "label": "Com cortador de filamento",
+    "value": "Tipo 1",
+    "note": "máquinas com cortador"
+   },
+   {
+    "label": "Várias ferramentas ou MMU",
+    "value": "Tipo 2",
+    "note": "mais compatível"
+   },
+   {
+    "label": "Padrão",
+    "value": "Tipo 2",
+    "note": "uso geral"
+   }
+  ],
+  "recommended": "Use o tipo 2 (padrão) em geral. Escolha o tipo 1 só se a sua impressora tem cortador de filamento e o perfil manda.",
+  "tip": "Veja o perfil da impressora: ele já deve trazer o tipo certo.",
+  "caption": "Torre de limpeza ao lado da peça",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "purge_in_prime_tower": {
+  "category": "Multimaterial",
+  "what": "Faz o filamento que sobrou no bico após uma troca ser descarregado dentro da torre de limpeza e não sobre a peça ou ao lado dela.",
+  "how": "Depois de trocar de filamento, o bico ainda tem plástico da cor anterior. Com a opção ligada, o fatiador descarrega esse resto na torre, mantendo a peça limpa. Desligada, o resto vai para outro lugar (ou fica na peça).",
+  "more_title": "Ligado",
+  "more": "A peça sai mais limpa, porém a torre gasta mais plástico.",
+  "less_title": "Desligado",
+  "less": "Menos desperdício, mas pode haver manchas de cor na peça.",
+  "recommended": "Mantenha ligado (padrão) em impressões multicoloridas.",
+  "tip": "Imprimir em cores bem diferentes (preto depois de branco) mostra qualquer resíduo na peça.",
+  "caption": "O resto de filamento vai para a torre",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "enable_filament_ramming": {
+  "category": "Multimaterial",
+  "what": "Liga o 'ramming': antes de tirar o filamento, ele é empurrado e puxado com rapidez para formar uma ponta fina e reta, que facilita a saída e a próxima carga.",
+  "how": "Em sistemas de um bico para vários filamentos, o filamento é derretido e esticado numa ponta estreita antes de ser recolhido. Isso evita fios soltos e entupimento. Sem ramming, a ponta sai irregular.",
+  "more_title": "Ligado",
+  "more": "Ponta de filamento mais limpa na descarga, trocas mais confiáveis.",
+  "less_title": "Desligado",
+  "less": "Trocas mais rápidas, com mais risco de fios e falhas na carga seguinte.",
+  "recommended": "Mantenha ligado em sistemas multimaterial de um só bico. Desligue se a impressora (ou o firmware) já faz a sua própria rotina de descarga.",
+  "tip": "O perfil da impressora costuma já trazer os parâmetros do ramming prontos.",
+  "illus": {
+   "type": "card",
+   "title": "Ramming",
+   "items": [
+    "Empurra e puxa o filamento rápido",
+    "Forma uma ponta fina e reta",
+    "Facilita descarregar e carregar",
+    "Reduz fios e entupimentos"
+   ]
+  }
+ },
+ "tool_change_on_wipe_tower": {
+  "category": "Multimaterial",
+  "what": "Obriga o cabeçote a ir até a torre de limpeza antes do comando de troca de ferramenta (Tx), em impressoras com várias ferramentas independentes.",
+  "how": "Por padrão, em máquinas com várias ferramentas o fatiador não faz esse deslocamento e o comando T pode ser emitido acima da peça. Com a opção ligada, a troca sempre acontece sobre a torre, evitando pingos na peça.",
+  "more_title": "Ligado",
+  "more": "A troca ocorre sobre a torre: mais limpo, com um pequeno deslocamento extra.",
+  "less_title": "Desligado",
+  "less": "A troca acontece onde o bico estiver, às vezes sobre a peça.",
+  "recommended": "Deixe desligado em máquinas de um só bico. Ligue em máquinas de várias ferramentas se notar pingos ou marcas de troca na peça.",
+  "tip": "Só vale para impressoras com mais de um cabeçote que usam a torre do tipo 2.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "wait_for_temp_on_wipe_tower": {
+  "category": "Multimaterial",
+  "what": "Faz a ferramenta nova esperar a temperatura chegar no local certo: na torre de limpeza, e não sobre a peça, pouco antes da purga.",
+  "how": "A ferramenta é pega sem esperar aquecer, vai até a torre e aguarda a temperatura lá. Assim, o plástico que escorre durante o aquecimento cai na torre, e o deslocamento acontece enquanto o bico aquece, economizando tempo.",
+  "more_title": "Ligado",
+  "more": "Menos escorrimento na peça e troca mais rápida, mas o macro de troca não pode esperar a temperatura sozinho.",
+  "less_title": "Desligado",
+  "less": "A espera pela temperatura vem logo após o comando de troca, sobre o local da peça.",
+  "recommended": "Deixe desligado. Só ligue em impressoras de várias ferramentas (torre tipo 2) cujo macro de troca não aguarda a temperatura.",
+  "warn": "Se o macro de troca já espera a temperatura, as duas esperas se atrapalham.",
+  "caption": "A espera de temperatura acontece na torre",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "T1 ; pega a ferramenta nova (sem esperar)",
+    "G1 X{wipe_tower_x} Y{wipe_tower_y} ; vai à torre",
+    "M109 S215 ; espera a temperatura na torre"
+   ],
+   "hl": 2
+  }
+ },
+ "enable_belt_purge_tower": {
+  "category": "Multimaterial",
+  "what": "Liga uma torre de descarga própria para impressoras de esteira (belt): em vez da torre comum, cria um prisma ao lado das peças.",
+  "how": "Em impressoras de esteira, a torre de limpeza normal não funciona, porque o G-code dela ignora a transformação inclinada da esteira. Esta opção gera um prisma ao lado das peças e leva a descarga do filamento até ele. Só existe para esse tipo de impressora.",
+  "more_title": "Ligado",
+  "more": "Torre de descarga adaptada à esteira, usada nas trocas de filamento.",
+  "less_title": "Desligado",
+  "less": "Sem torre de descarga para esteira.",
+  "recommended": "Deixe desligado, a menos que você tenha uma impressora de esteira com várias cores ou materiais.",
+  "tip": "Em impressoras comuns (mesa fixa), esta opção não tem utilidade.",
+  "illus": {
+   "type": "card",
+   "title": "Torre para esteira",
+   "items": [
+    "Só para impressoras de esteira (belt)",
+    "Cria um prisma ao lado das peças",
+    "Substitui a torre de limpeza comum",
+    "Padrão: desligado"
+   ]
+  }
+ },
+ "cooling_tube_retraction": {
+  "category": "Multimaterial",
+  "what": "A distância entre a ponta do extrusor e o centro do 'tubo de resfriamento', em milímetros: o trecho onde o filamento esfria durante a troca.",
+  "how": "Em sistemas multimaterial de um bico, o filamento é recolhido até esse tubo para esfriar e endurecer antes de sair. O fatiador usa essa posição para saber quanto recolher na troca.",
+  "more_title": "Valor maior",
+  "more": "O filamento é recolhido mais longe do bico.",
+  "less_title": "Valor menor",
+  "less": "Recolhe menos; o filamento pode não esfriar direito.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "91,5 mm",
+    "note": "valor de referência"
+   },
+   {
+    "label": "Sistemas curtos",
+    "value": "30 a 60 mm",
+    "note": "varia"
+   },
+   {
+    "label": "Impressora sem esse tubo",
+    "value": "use o perfil",
+    "note": "não mexa"
+   }
+  ],
+  "recommended": "Use o valor do perfil da impressora. É um dado físico do conjunto do extrusor, definido pelo fabricante.",
+  "warn": "Valor errado pode causar entupimento ou falha na troca. Mude só com informação do fabricante.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "mm",
+   "grad": "none",
+   "left": "perto do bico",
+   "right": "longe do bico",
+   "markers": [
+    {
+     "v": 91.5,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "cooling_tube_length": {
+  "category": "Multimaterial",
+  "what": "O comprimento do tubo de resfriamento, em milímetros: o espaço disponível para o filamento ir e voltar enquanto esfria na troca.",
+  "how": "Durante a troca, o filamento faz pequenos vai e vem dentro do tubo para esfriar. O fatiador usa o comprimento do tubo para limitar esses movimentos e não passar do espaço livre.",
+  "more_title": "Valor maior",
+  "more": "Mais espaço de movimento no resfriamento.",
+  "less_title": "Valor menor",
+  "less": "Movimentos mais curtos de resfriamento.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "5 mm",
+    "note": "valor de referência"
+   },
+   {
+    "label": "Tubo curto",
+    "value": "2 a 4 mm",
+    "note": "varia"
+   },
+   {
+    "label": "Tubo longo",
+    "value": "10 mm ou mais",
+    "note": "meça no fabricante"
+   }
+  ],
+  "recommended": "Use o valor do perfil da sua impressora. Só se aplica a sistemas multimaterial com esse tipo de tubo.",
+  "warn": "Valor maior que o real faz o filamento passar do tubo e pode travar a troca.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "curto",
+   "right": "longo",
+   "markers": [
+    {
+     "v": 5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 10,
+     "t": "tubo longo"
+    }
+   ]
+  }
+ },
+ "parking_pos_retraction": {
+  "category": "Multimaterial",
+  "what": "A posição onde o filamento fica 'estacionado' depois de descarregado, medida como a distância desde a ponta do extrusor, em milímetros.",
+  "how": "Ao trocar de filamento, o fio velho é recolhido até um ponto de espera. O fatiador usa essa distância para saber quanto recolher e quanto avançar na próxima carga. Deve ser igual ao do firmware da impressora.",
+  "more_title": "Valor maior",
+  "more": "O filamento é recolhido mais para trás.",
+  "less_title": "Valor menor",
+  "less": "Fica mais perto do bico.",
+  "values": [
+   {
+    "label": "Padrão do fatiador",
+    "value": "92 mm",
+    "note": "valor de referência"
+   },
+   {
+    "label": "Sistemas curtos",
+    "value": "30 a 60 mm",
+    "note": "varia"
+   },
+   {
+    "label": "Conforme o firmware",
+    "value": "igual ao do firmware",
+    "note": "obrigatório"
+   }
+  ],
+  "recommended": "Use o valor do perfil e confira que é igual ao do firmware da impressora. Não invente um número.",
+  "warn": "Diferença entre este valor e o firmware causa carga errada e pode entupir o bico.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 150,
+   "unit": "mm",
+   "grad": "none",
+   "left": "perto do bico",
+   "right": "longe do bico",
+   "markers": [
+    {
+     "v": 92,
+     "t": "padrão",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "extra_loading_move": {
+  "category": "Multimaterial",
+  "what": "Um ajuste da distância de carga do filamento novo em relação à de descarga do antigo. Positivo carrega mais; negativo carrega menos.",
+  "how": "Com 0, o filamento é carregado exatamente a mesma distância que foi recolhido. Com valor positivo, avança um pouco mais; com negativo, avança menos. Serve para acertar o ponto onde o filamento novo chega ao bico.",
+  "more_title": "Positivo",
+  "more": "Carrega mais fundo; risco de excesso de plástico no bico.",
+  "less_title": "Negativo",
+  "less": "Carrega menos; o filamento pode ficar curto do bico.",
+  "values": [
+   {
+    "label": "Igual à descarga",
+    "value": "0 mm",
+    "note": "mesma distância"
+   },
+   {
+    "label": "Padrão do fatiador",
+    "value": "-2 mm",
+    "note": "um pouco menos"
+   },
+   {
+    "label": "Carga mais funda",
+    "value": "+2 mm",
+    "note": "se faltar plástico na troca"
+   }
+  ],
+  "recommended": "Mantenha o valor do perfil (padrão -2 mm). Ajuste de 1 em 1 mm se a primeira linha depois da troca sair fraca ou excessiva.",
+  "tip": "Se a cor nova demora a sair depois da troca, tente um valor um pouco maior.",
+  "illus": {
+   "type": "scale",
+   "min": -10,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "carga mais curta",
+   "right": "carga mais longa",
+   "markers": [
+    {
+     "v": -2,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0,
+     "t": "igual à descarga"
+    },
+    {
+     "v": 3,
+     "t": "mais funda"
+    }
+   ]
+  }
+ },
+ "high_current_on_filament_swap": {
+  "category": "Multimaterial",
+  "what": "Aumenta a corrente do motor do extrusor durante a troca de filamento, para ter mais força nesse momento.",
+  "how": "A troca pede avanços rápidos (ramming) e vence a resistência de um filamento de ponta mal formada. Mais corrente dá mais força ao motor, e o fatiador volta ao valor normal depois da troca.",
+  "more_title": "Ligado",
+  "more": "Mais força na troca, mas o motor e o driver aquecem mais.",
+  "less_title": "Desligado",
+  "less": "A corrente continua normal; trocas difíceis podem falhar.",
+  "recommended": "Deixe desligado. Ligue só se a carga de filamento costuma falhar ou o motor perde passos na troca.",
+  "warn": "Corrente alta demais pode superaquecer o motor do extrusor.",
+  "caption": "Comando que sobe a corrente do motor",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M907 E1000 ; sobe a corrente do extrusor (exemplo)",
+    "; ... troca de filamento ...",
+    "M907 E800 ; volta ao normal"
+   ],
+   "hl": 0
+  }
+ },
+ "machine_load_filament_time": {
+  "category": "Multimaterial",
+  "what": "O tempo, em segundos, que a impressora gasta carregando um filamento novo em cada troca. Serve só para estimar o tempo total.",
+  "how": "Em impressoras com um só bico e vários filamentos, cada troca tem uma parte de descarregar e outra de carregar. O fatiador soma esse tempo para estimar a duração da impressão. Em máquinas de várias ferramentas, costuma ser 0.",
+  "more_title": "Valor maior",
+  "more": "A estimativa de duração da impressão sobe.",
+  "less_title": "Valor menor",
+  "less": "A estimativa de duração desce.",
+  "values": [
+   {
+    "label": "Sem troca de filamento",
+    "value": "0 s",
+    "note": "padrão"
+   },
+   {
+    "label": "Sistemas automáticos",
+    "value": "10 a 30 s",
+    "note": "depende da máquina"
+   },
+   {
+    "label": "Carga lenta",
+    "value": "40 s ou mais",
+    "note": "meça com cronômetro"
+   }
+  ],
+  "recommended": "Use 0 em impressoras de um só filamento ou várias ferramentas. Em sistemas multimaterial, cronometre uma troca e anote.",
+  "tip": "Não muda o G-code: só ajusta a estimativa de tempo exibida.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 60,
+   "unit": "s",
+   "grad": "none",
+   "left": "rápido",
+   "right": "lento",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem troca",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "sistemas automáticos"
+    }
+   ]
+  }
+ },
+ "machine_unload_filament_time": {
+  "category": "Multimaterial",
+  "what": "O tempo, em segundos, que a impressora gasta descarregando o filamento anterior em cada troca. Serve só para estimar o tempo total.",
+  "how": "Em sistemas com um bico e vários filamentos, o fatiador soma o tempo de descarga a cada troca para dar uma estimativa realista da duração. Em máquinas de várias ferramentas, o valor costuma ser 0.",
+  "more_title": "Valor maior",
+  "more": "A estimativa de duração da impressão sobe.",
+  "less_title": "Valor menor",
+  "less": "A estimativa de duração desce.",
+  "values": [
+   {
+    "label": "Sem troca de filamento",
+    "value": "0 s",
+    "note": "padrão"
+   },
+   {
+    "label": "Sistemas automáticos",
+    "value": "10 a 30 s",
+    "note": "depende da máquina"
+   },
+   {
+    "label": "Descarga lenta",
+    "value": "40 s ou mais",
+    "note": "meça com cronômetro"
+   }
+  ],
+  "recommended": "Use 0 em impressoras de um só filamento ou várias ferramentas. Em sistemas multimaterial, cronometre a descarga.",
+  "tip": "Não muda o G-code: só ajusta a estimativa de tempo exibida.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 60,
+   "unit": "s",
+   "grad": "none",
+   "left": "rápido",
+   "right": "lento",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem troca",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "sistemas automáticos"
+    }
+   ]
+  }
+ },
+ "machine_tool_change_time": {
+  "category": "Multimaterial",
+  "what": "O tempo, em segundos, que a máquina gasta para trocar de ferramenta (cabeçote). Usado só na estimativa de tempo.",
+  "how": "Impressoras com vários cabeçotes independentes (tool changers) gastam alguns segundos a cada troca de ferramenta. O fatiador soma esse tempo a cada troca. Em máquinas de um só bico, o valor costuma ser 0.",
+  "more_title": "Valor maior",
+  "more": "A estimativa de duração da impressão sobe.",
+  "less_title": "Valor menor",
+  "less": "A estimativa de duração desce.",
+  "values": [
+   {
+    "label": "Sem tool changer",
+    "value": "0 s",
+    "note": "padrão"
+   },
+   {
+    "label": "Tool changer rápido",
+    "value": "5 a 10 s",
+    "note": "depende da máquina"
+   },
+   {
+    "label": "Troca lenta",
+    "value": "15 s ou mais",
+    "note": "meça com cronômetro"
+   }
+  ],
+  "recommended": "Use 0 em impressoras comuns. Em tool changers, cronometre uma troca completa e anote.",
+  "tip": "Não muda o G-code: só ajusta a estimativa de tempo exibida.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "s",
+   "grad": "none",
+   "left": "rápido",
+   "right": "lento",
+   "markers": [
+    {
+     "v": 0,
+     "t": "sem tool changer",
+     "rec": true
+    },
+    {
+     "v": 8,
+     "t": "tool changer típico"
+    }
+   ]
+  }
+ },
+ "is_imex": {
+  "category": "Impressora",
+  "what": "Informa que a impressora tem vários carros (cabeçotes) independentes que se movem sozinhos, como IDEX e IQEX, e libera a impressão em paralelo.",
+  "how": "Em máquinas IDEX, dois cabeçotes se movem de forma independente e podem imprimir duas cópias, ou duas peças, ao mesmo tempo. Com a opção ligada, o fatiador libera esses modos de impressão paralela.",
+  "more_title": "Ligado",
+  "more": "Libera a impressão em paralelo com mais de um carro.",
+  "less_title": "Desligado",
+  "less": "O fatiador trata a impressora como de um carro só.",
+  "recommended": "Ligue só se a impressora realmente tem carros independentes (IDEX ou IQEX). Em impressoras comuns, deixe desligado.",
+  "tip": "Imprimir duas cópias ao mesmo tempo (modo espelho ou cópia) pode dobrar a produção.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "bed",
+     "w": 220,
+     "h": 220,
+     "label": "um cabeçote por vez"
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "bed",
+     "w": 300,
+     "h": 220,
+     "label": "dois carros em paralelo"
+    }
+   }
+  }
+ }
+}

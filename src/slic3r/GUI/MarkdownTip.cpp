@@ -1,4 +1,5 @@
 #include "MarkdownTip.hpp"
+#include "PelagicExplain.hpp"
 #include "GUI_App.hpp"
 #include "GUI.hpp"
 #include "MainFrame.hpp"
@@ -247,6 +248,17 @@ wxWebView* MarkdownTip::CreateTipView(wxWindow* parent)
     Bind(wxEVT_WEBVIEW_LOADED, &MarkdownTip::OnLoaded, this);
     Bind(wxEVT_WEBVIEW_TITLE_CHANGED, &MarkdownTip::OnTitleChanged, this);
     Bind(wxEVT_WEBVIEW_ERROR, &MarkdownTip::OnError, this);
+    // Pelagic: a link "pelagic-explain://<option key>" in the summary opens the illustrated explanation
+    tipView->Bind(wxEVT_WEBVIEW_NAVIGATING, [this](wxWebViewEvent& event) {
+        std::string key;
+        if (!PelagicExplain::is_link(event.GetURL().ToStdString(wxConvUTF8), &key)) {
+            event.Skip();
+            return;
+        }
+        event.Veto();
+        this->Hide();
+        wxGetApp().CallAfter([key] { PelagicExplain::show(nullptr, key); });
+    });
     return tipView;
 }
 
@@ -309,6 +321,12 @@ MarkdownTip* MarkdownTip::markdownTip(bool create)
     if (markdownTip == nullptr && create)
         markdownTip = new MarkdownTip;
     return markdownTip;
+}
+
+void MarkdownTip::TestClickFirstLink()
+{
+    if (auto* t = markdownTip(false))
+        t->RunScript("var a = document.querySelector('a'); if (a) a.click();");
 }
 
 bool MarkdownTip::ShowTip(std::string const& tip, std::string const &tooltip, wxPoint pos, const std::string& availability)

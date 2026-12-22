@@ -1,0 +1,997 @@
+{
+"ironing_fan_speed": {
+ "category": "Resfriamento",
+ "what": "Velocidade do ventilador da peça apenas durante o alisamento (a passada final que deixa o topo liso como se fosse passado a ferro). Em -1 o recurso fica desligado e vale a velocidade normal.",
+ "how": "No alisamento o bico passa quase sem sair plástico, com fluxo muito baixo. Ventilar forte nessa hora esfria a ponta do bico e pode entupi-lo; reduzir o ventilador deixa o plástico mais macio e a superfície mais lisa.",
+ "more_title": "Mais ventilador", "more": "O topo esfria rápido, mas aumenta o risco de a ponta do bico esfriar e o acabamento ficar menos uniforme.",
+ "less_title": "Menos ventilador", "less": "Menos risco de entupimento e topo mais liso; em excesso, a peça pode ficar mole e marcar.",
+ "values": [
+  {"label": "Desligado", "value": "-1", "note": "usa a velocidade normal do filamento"},
+  {"label": "Ventilador baixo", "value": "20 %", "note": "PLA, para alisar sem esfriar o bico"},
+  {"label": "Ventilador zerado", "value": "0 %", "note": "PETG e ABS, que não gostam de ventilar"}
+ ],
+ "recommended": "Comece em -1; se o bico entupir ou o topo ficar áspero ao alisar, teste 0 a 30 %.",
+ "tip": "Só faz diferença se o alisamento estiver ligado nas configurações de qualidade.",
+ "caption": "Ventilador mais baixo durante o alisamento",
+ "illus": {"type": "scale", "min": 0, "max": 100, "unit": "%", "grad": "cool", "left": "sem ventilar", "right": "ventilador no máximo", "markers": [{"v": 0, "t": "PETG/ABS"}, {"v": 25, "t": "sugerido", "rec": true}, {"v": 100, "t": "máximo"}]}
+},
+"additional_cooling_fan_speed": {
+ "category": "Resfriamento",
+ "what": "Velocidade do ventilador auxiliar da peça, um segundo ventilador que sopra ar extra sobre o que está sendo impresso. Só existe em impressoras que têm esse ventilador extra.",
+ "how": "Funciona junto com o ventilador principal: durante a impressão ele roda nessa porcentagem, exceto nas primeiras camadas definidas em 'sem resfriamento nas primeiras camadas'. O fatiador usa o comando M106 P2 para controlá-lo.",
+ "more_title": "Aumentando", "more": "Resfria mais forte: pontes e balanços saem melhores, mas a peça pode ficar com menos aderência entre camadas.",
+ "less_title": "Diminuindo", "less": "Resfria menos: camadas se unem melhor, porém balanços e detalhes pequenos podem derreter ou deformar.",
+ "values": [
+  {"label": "Desligado", "value": "0 %", "note": "padrão; sem ventilador extra"},
+  {"label": "PLA", "value": "100 %", "note": "PLA aguenta e pede muito ar"},
+  {"label": "PETG", "value": "30 a 60 %", "note": "ventilar demais enfraquece a peça"},
+  {"label": "ABS/ASA", "value": "0 a 20 %", "note": "esfriar rápido causa empenamento"}
+ ],
+ "recommended": "Deixe no padrão do perfil do filamento; só mexa se sua impressora tiver o ventilador auxiliar habilitado.",
+ "tip": "Ative o ventilador auxiliar nas configurações da impressora, senão este valor não faz nada.",
+ "warn": "Em materiais como ABS e ASA, muito ar frio costuma rachar as camadas e empenar a peça.",
+ "caption": "Ventilador auxiliar rodando continuamente",
+ "illus": {"type": "fan", "value": 70, "note": "ventilador auxiliar"}
+},
+"activate_air_filtration": {
+ "category": "Resfriamento",
+ "what": "Liga o sistema de filtragem de ar da impressora (um filtro de carvão ativado dentro de câmaras fechadas) enquanto este filamento é usado.",
+ "how": "O fatiador insere no G-code o comando M106 P3 S(0-255), que aciona o ventilador do filtro. A filtragem reduz o cheiro e as partículas liberadas por materiais como ABS e ASA.",
+ "more_title": "Ligado", "more": "O ar da câmara passa pelo filtro, diminuindo odores e fumaça; o ventilador faz algum barulho.",
+ "less_title": "Desligado", "less": "O filtro não é acionado; o ar sai direto, e materiais como ABS ficam mais cheirosos.",
+ "recommended": "Ligue para ABS, ASA, PA e policarbonato em impressora fechada com filtro; deixe desligado para PLA e PETG.",
+ "tip": "Útil se a impressora fica num cômodo onde você mora ou trabalha.",
+ "warn": "Só tem efeito em impressoras que realmente possuem filtro de ar controlado por G-code.",
+ "caption": "Ar da câmara passando pelo filtro",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "fan", "value": 0, "note": "filtro parado"}}, "b": {"title": "Ligado", "illus": {"type": "fan", "value": 60, "note": "filtro ativo"}}}
+},
+"activate_air_filtration_during_print": {
+ "category": "Resfriamento",
+ "what": "Permite que a velocidade do exaustor definida aqui substitua a que estiver escrita no G-code personalizado do filamento enquanto a impressão acontece.",
+ "how": "Se algum G-code do filamento já liga o exaustor com um valor, este botão decide quem manda: ligado, vale a velocidade 'durante a impressão' abaixo; desligado, vale o G-code.",
+ "more_title": "Ligado", "more": "A velocidade escolhida na interface passa por cima do G-code do filamento, mais fácil de ajustar.",
+ "less_title": "Desligado", "less": "O fatiador respeita só o que estiver escrito no G-code do filamento.",
+ "recommended": "Deixe ligado (padrão) e ajuste a velocidade na opção ao lado, sem precisar editar G-code.",
+ "tip": "Só faz sentido para impressoras com exaustor ou filtragem de ar controlada por G-code.",
+ "caption": "Interface sobrepõe o G-code",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "gcode", "lines": ["; G-code do filamento", "M106 P3 S153", "G1 X10 Y10 E0.5"], "hl": 1}}, "b": {"title": "Ligado", "illus": {"type": "gcode", "lines": ["; valor da interface", "M106 P3 S153", "G1 X10 Y10 E0.5"], "hl": 1}}}
+},
+"during_print_exhaust_fan_speed": {
+ "category": "Resfriamento",
+ "what": "Velocidade do exaustor (ventilador que puxa o ar da câmara através do filtro) enquanto a peça está sendo impressa. Esse valor sobrepõe o do G-code personalizado do filamento.",
+ "how": "O fatiador converte a porcentagem em um comando M106 P3 S(0 a 255). Mais velocidade filtra mais ar, mas também esfria a câmara e pode atrapalhar materiais que querem calor.",
+ "more_title": "Aumentando", "more": "Mais ar passa pelo filtro, menos cheiro; a câmara esfria e ruído aumenta.",
+ "less_title": "Diminuindo", "less": "Câmara mais quente e silenciosa, bom para ABS e ASA, com menos filtragem.",
+ "values": [
+  {"label": "Desligado", "value": "0 %", "note": "PLA sem cheiro; ou se quer manter a câmara quente"},
+  {"label": "Padrão", "value": "60 %", "note": "equilíbrio entre filtragem e calor"},
+  {"label": "Máxima filtragem", "value": "100 %", "note": "ambientes fechados, materiais fortes"}
+ ],
+ "recommended": "60 % (padrão) para a maioria dos materiais; reduza para ABS/ASA se tiver empenamento.",
+ "warn": "Exaustor forte demais esfria a câmara e pode causar empenamento em ABS.",
+ "caption": "Velocidade do exaustor durante a impressão",
+ "illus": {"type": "scale", "min": 0, "max": 100, "unit": "%", "grad": "cool", "left": "exaustor parado", "right": "exaustor no máximo", "markers": [{"v": 0, "t": "desligado"}, {"v": 60, "t": "padrão", "rec": true}, {"v": 100, "t": "máximo"}]}
+},
+"activate_air_filtration_on_completion": {
+ "category": "Resfriamento",
+ "what": "Permite que a velocidade do exaustor escolhida aqui substitua a do G-code do filamento depois que a impressão termina.",
+ "how": "Terminada a peça, o ar da câmara ainda tem fumaça e odor. Ligado, o fatiador usa a velocidade 'ao concluir' abaixo para limpar a câmara; desligado, vale o G-code de fim do filamento.",
+ "more_title": "Ligado", "more": "A velocidade da interface assume o controle depois que a peça acaba.",
+ "less_title": "Desligado", "less": "O exaustor segue o que o G-code final do filamento mandar.",
+ "recommended": "Deixe ligado (padrão) para controlar a limpeza do ar sem editar G-code.",
+ "tip": "Útil para ABS e ASA: filtrar mais um pouco após o fim evita aquele cheiro ao abrir a porta.",
+ "caption": "Interface define o exaustor no fim",
+ "illus": {"type": "gcode", "lines": ["G1 X0 Y200 F6000 ; fim da peça", "M106 P3 S204 ; exaustor ao concluir", "M104 S0 ; apaga o bico"], "hl": 1}
+},
+"complete_print_exhaust_fan_speed": {
+ "category": "Resfriamento",
+ "what": "Velocidade do exaustor depois que a impressão termina, para limpar o ar da câmara e esfriar o ambiente.",
+ "how": "Ao final da peça o fatiador envia M106 P3 com a porcentagem escolhida. Valores altos retiram fumaça e cheiro residuais mais rápido; o exaustor costuma ser desligado manualmente ou pelo G-code final.",
+ "more_title": "Aumentando", "more": "Limpa a câmara mais depressa e esfria a peça mais rápido; faz mais barulho.",
+ "less_title": "Diminuindo", "less": "Menos barulho; o cheiro demora mais para sair da câmara.",
+ "values": [
+  {"label": "Desligado", "value": "0 %", "note": "PLA sem cheiro"},
+  {"label": "Padrão", "value": "80 %", "note": "limpa rápido sem exagerar"},
+  {"label": "Máximo", "value": "100 %", "note": "ABS/ASA em ambiente fechado"}
+ ],
+ "recommended": "80 % (padrão) é um bom ponto; baixe se o barulho incomodar ou se o material não solta cheiro.",
+ "caption": "Exaustor após o término",
+ "illus": {"type": "scale", "min": 0, "max": 100, "unit": "%", "grad": "cool", "left": "parado", "right": "máximo", "markers": [{"v": 0, "t": "desligado"}, {"v": 80, "t": "padrão", "rec": true}, {"v": 100, "t": "máximo"}]}
+},
+"filament_start_gcode": {
+ "category": "G-code",
+ "what": "Um trecho de G-code (comandos que a impressora entende) executado toda vez que a impressora começa a usar este filamento.",
+ "how": "O fatiador cola esse texto no arquivo logo antes de iniciar o filamento. Serve, por exemplo, para ajustar o avanço de pressão (pressure advance) ou ligar algo específico do material.",
+ "recommended": "Deixe vazio, a menos que o fabricante do filamento ou da impressora peça um comando específico.",
+ "tip": "Em Klipper, é comum colocar aqui SET_PRESSURE_ADVANCE ADVANCE=0.04 para cada material.",
+ "warn": "Comandos errados podem parar a impressão ou bater o bico; mude só se souber o motivo.",
+ "caption": "Comandos do início do filamento",
+ "illus": {"type": "gcode", "lines": ["; início do filamento", "SET_PRESSURE_ADVANCE ADVANCE=0.04", "M106 S0", "G1 E2 F300"], "hl": 1}
+},
+"filament_change_extrusion_role_gcode": {
+ "category": "G-code",
+ "what": "G-code inserido sempre que o tipo de linha sendo impressa muda (por exemplo de parede externa para preenchimento) para este filamento.",
+ "how": "O fatiador marca cada trecho como parede externa, parede interna, preenchimento, topo etc. Ao trocar de tipo, ele coloca esse texto no G-code, permitindo ajustar coisas como avanço de pressão por tipo de linha.",
+ "recommended": "Deixe vazio. Só use se você já sabe qual comando quer disparar a cada troca de tipo de linha.",
+ "tip": "Variáveis do fatiador como a nova função de extrusão podem ser usadas dentro do texto.",
+ "warn": "Esse G-code roda milhares de vezes por impressão; comandos lentos podem aumentar muito o tempo.",
+ "caption": "Executado a cada troca de tipo de linha",
+ "illus": {"type": "gcode", "lines": [";TYPE:Outer wall", "G1 X50 Y10 E1.2", "; troca de tipo: seu G-code entra aqui", ";TYPE:Sparse infill"], "hl": 2}
+},
+"filament_end_gcode": {
+ "category": "G-code",
+ "what": "G-code adicionado quando o fatiador termina de usar este filamento (ao trocar para outro ou ao fim da impressão).",
+ "how": "É o par do G-code de início do filamento: serve para desfazer o que foi ligado lá, como voltar um ajuste de pressão ou desligar um recurso específico do material.",
+ "recommended": "Deixe vazio, salvo se o G-code de início fizer algo que precise ser desfeito.",
+ "tip": "Se você usa SET_PRESSURE_ADVANCE no início, aqui pode voltar ao valor padrão.",
+ "warn": "Comandos errados aqui podem estragar o final da impressão ou a troca de filamento.",
+ "caption": "Comandos ao encerrar o filamento",
+ "illus": {"type": "gcode", "lines": ["G1 E-2 F1800 ; retrai", "; fim do filamento", "SET_PRESSURE_ADVANCE ADVANCE=0.05"], "hl": 1}
+},
+"filament_minimal_purge_on_wipe_tower": {
+ "category": "Torre de limpeza",
+ "what": "Quantidade mínima de plástico que o bico sempre despeja na torre de limpeza depois de uma troca de filamento, antes de voltar a imprimir a peça.",
+ "how": "Depois da troca, o novo filamento no bico ainda não está firme nem com pressão estável. Esse volume mínimo garante que a primeira cor ou material que sai na peça seja limpo e consistente.",
+ "more_title": "Aumentando", "more": "Cores mais puras na peça, mas mais desperdício e tempo na torre.",
+ "less_title": "Diminuindo", "less": "Economiza plástico e tempo, com risco de resíduo da cor anterior ou falha de extrusão.",
+ "values": [
+  {"label": "Pouco", "value": "5 mm³", "note": "mesmo material, troca de cor próxima"},
+  {"label": "Padrão", "value": "15 mm³", "note": "uso geral"},
+  {"label": "Trocas difíceis", "value": "30 mm³", "note": "cor escura para clara"}
+ ],
+ "recommended": "15 mm³ (padrão); aumente só se perceber cores misturadas logo após trocar.",
+ "caption": "Torre de limpeza recebe o purgado",
+ "illus": {"type": "tower"}
+},
+"filament_tower_interface_pre_extrusion_dist": {
+ "category": "Torre de limpeza",
+ "what": "Distância de pré-extrusão para a camada de interface da torre (onde dois materiais diferentes se encontram). É um avanço de filamento feito antes de começar essa camada.",
+ "how": "Ao empurrar um pouco de filamento antes, o bico recupera a pressão perdida e a primeira linha da interface sai completa, ajudando materiais diferentes a grudar na torre.",
+ "more_title": "Aumentando", "more": "Mais filamento empurrado antes; interface mais cheia, porém mais desperdício.",
+ "less_title": "Diminuindo", "less": "Menos desperdício, mas a interface pode ficar falhada.",
+ "values": [
+  {"label": "Desligado", "value": "0 mm", "note": "sem pré-extrusão"},
+  {"label": "Padrão", "value": "10 mm", "note": "uso geral"},
+  {"label": "Materiais difíceis", "value": "15 a 20 mm", "note": "se a interface sair falhada"}
+ ],
+ "recommended": "Deixe em 10 mm (padrão); só aumente se a interface entre materiais ficar falhada.",
+ "tip": "Afeta apenas impressoras com torre de limpeza e troca de materiais.",
+ "caption": "Pré-extrusão antes da camada de interface",
+ "illus": {"type": "scale", "min": 0, "max": 30, "unit": "mm", "grad": "none", "left": "sem pré-extrusão", "right": "mais filamento", "markers": [{"v": 0, "t": "desligado"}, {"v": 10, "t": "padrão", "rec": true}, {"v": 20, "t": "difícil"}]}
+},
+"filament_tower_interface_pre_extrusion_length": {
+ "category": "Torre de limpeza",
+ "what": "Comprimento da pré-extrusão para a camada de interface da torre, onde materiais diferentes se encontram. Define o trecho em que essa linha extra de plástico é depositada.",
+ "how": "Funciona junto com a distância de pré-extrusão: antes da camada de interface o bico faz um traço de preparo nesse comprimento, estabilizando o fluxo para materiais que não colam bem entre si.",
+ "more_title": "Aumentando", "more": "Traço de preparo mais longo e fluxo mais estável; gasta mais plástico e tempo.",
+ "less_title": "Diminuindo", "less": "Menos preparo e economia; em 0 o recurso fica desligado.",
+ "values": [
+  {"label": "Desligado", "value": "0 mm", "note": "padrão"},
+  {"label": "Leve", "value": "5 mm", "note": "ajuste fino de adesão"},
+  {"label": "Forte", "value": "10 mm", "note": "materiais que descolam na torre"}
+ ],
+ "recommended": "Mantenha 0 mm e só use se a interface entre materiais da torre descolar ou sair falhada.",
+ "caption": "Traço de preparo da interface",
+ "illus": {"type": "scale", "min": 0, "max": 20, "unit": "mm", "grad": "none", "left": "sem traço extra", "right": "traço mais longo", "markers": [{"v": 0, "t": "padrão", "rec": true}, {"v": 5, "t": "leve"}, {"v": 10, "t": "forte"}]}
+},
+"filament_tower_ironing_area": {
+ "category": "Torre de limpeza",
+ "what": "Área da camada de interface da torre onde ocorre alisamento (ironing), uma passada de bico quase sem plástico para deixar a superfície lisa.",
+ "how": "Entre dois materiais diferentes, a camada de interface da torre precisa ficar firme e lisa para a camada seguinte colar. Alisar essa área ajuda a uniformizar o topo antes de continuar.",
+ "more_title": "Aumentando", "more": "Mais região alisada e interface mais uniforme, porém mais tempo.",
+ "less_title": "Diminuindo", "less": "Menos tempo; a interface pode ficar mais irregular.",
+ "values": [
+  {"label": "Desligado", "value": "0", "note": "sem alisamento na torre"},
+  {"label": "Padrão", "value": "4", "note": "uso geral"},
+  {"label": "Área maior", "value": "8", "note": "se a interface ficar áspera"}
+ ],
+ "recommended": "Mantenha o padrão (4); mude só se a torre de interface sair áspera ou com falhas.",
+ "tip": "Só vale para impressões multimaterial com torre de limpeza.",
+ "caption": "Alisamento no topo da interface",
+ "illus": {"type": "ironing"}
+},
+"filament_tower_interface_purge_volume": {
+ "category": "Torre de limpeza",
+ "what": "Comprimento de filamento purgado (despejado) na camada de interface da torre, onde dois materiais diferentes se encontram.",
+ "how": "Ao trocar de material, restos do anterior ficam no bico. Purgar esse comprimento extra na interface limpa o bico e ajuda a camada a colar, evitando contaminar a peça.",
+ "more_title": "Aumentando", "more": "Bico mais limpo e menos mistura entre materiais; gasta mais filamento e tempo.",
+ "less_title": "Diminuindo", "less": "Economiza material, com risco de mistura de cores ou materiais na peça.",
+ "values": [
+  {"label": "Curto", "value": "10 mm", "note": "materiais parecidos"},
+  {"label": "Padrão", "value": "20 mm", "note": "uso geral"},
+  {"label": "Longo", "value": "30 mm", "note": "materiais muito diferentes"}
+ ],
+ "recommended": "20 mm (padrão); aumente se notar mistura de materiais logo após a troca.",
+ "caption": "Purga na torre entre materiais",
+ "illus": {"type": "tower"}
+},
+"filament_tower_interface_print_temp": {
+ "category": "Torre de limpeza",
+ "what": "Temperatura do bico ao imprimir a camada de interface da torre, onde dois materiais diferentes se encontram. Com -1, usa a temperatura máxima recomendada do filamento.",
+ "how": "Ao encontrar um material diferente, um bico mais quente derrete melhor as duas superfícies e aumenta a adesão entre elas. Por isso o padrão é usar a temperatura máxima do filamento.",
+ "more_title": "Mais quente", "more": "Melhor adesão entre materiais diferentes, mas risco de fiapos e material degradando.",
+ "less_title": "Mais frio", "less": "Menos fiapos, mas a interface pode descolar.",
+ "values": [
+  {"label": "Automático", "value": "-1", "note": "usa a máxima recomendada"},
+  {"label": "PLA", "value": "215 a 225 °C", "note": "se definir manualmente"},
+  {"label": "PETG", "value": "240 a 250 °C", "note": "se definir manualmente"}
+ ],
+ "recommended": "Deixe em -1 (automático); só defina um valor manual se a interface descolar ou fiapos forem demais.",
+ "caption": "Temperatura da interface na torre",
+ "illus": {"type": "scale", "min": 180, "max": 290, "unit": "°C", "grad": "temp", "left": "mais frio", "right": "mais quente", "markers": [{"v": 215, "t": "PLA"}, {"v": 245, "t": "PETG"}, {"v": 260, "t": "ABS/máx.", "rec": true}]}
+},
+"filament_prime_volume": {
+ "category": "Torre de limpeza",
+ "what": "Volume de plástico necessário para reabastecer o bico na torre de limpeza depois de uma troca de filamento, sem contar troca de hotend.",
+ "how": "Ao trocar o filamento, o bico fica vazio ou com plástico antigo. O fatiador despeja esse volume na torre para preencher o bico com o novo material, na pressão certa, antes de voltar à peça.",
+ "more_title": "Aumentando", "more": "Troca mais limpa e segura, com mais desperdício e tempo.",
+ "less_title": "Diminuindo", "less": "Menos desperdício, mas a peça pode começar com falha ou cor suja.",
+ "values": [
+  {"label": "Econômico", "value": "30 mm³", "note": "mesma família de material"},
+  {"label": "Padrão", "value": "45 mm³", "note": "uso geral"},
+  {"label": "Seguro", "value": "60 mm³", "note": "cores muito diferentes"}
+ ],
+ "recommended": "45 mm³ (padrão); ajuste só depois de ver cores sujas ou falhas logo após a troca.",
+ "caption": "Plástico despejado na torre",
+ "illus": {"type": "tower"}
+},
+"filament_prime_volume_nc": {
+ "category": "Torre de limpeza",
+ "what": "Volume de plástico necessário para reabastecer o bico na torre quando a troca envolve também trocar o hotend (a parte quente), em máquinas com várias cabeças.",
+ "how": "Trocar o hotend deixa o novo bico sem pressão e possivelmente vazio. O fatiador despeja esse volume na torre para preenchê-lo antes de voltar a imprimir a peça.",
+ "more_title": "Aumentando", "more": "Mais segurança de que o bico novo está cheio; mais desperdício na torre.",
+ "less_title": "Diminuindo", "less": "Economiza plástico, com risco de falha logo após a troca.",
+ "values": [
+  {"label": "Econômico", "value": "40 mm³", "note": "se o bico novo já vem cheio"},
+  {"label": "Padrão", "value": "60 mm³", "note": "uso geral"},
+  {"label": "Seguro", "value": "80 mm³", "note": "bicos de maior volume"}
+ ],
+ "recommended": "60 mm³ (padrão). Só se aplica a impressoras com troca de hotend; não altere sem necessidade.",
+ "caption": "Purga na torre após trocar de hotend",
+ "illus": {"type": "tower"}
+},
+"filament_flush_temp": {
+ "category": "Torre de limpeza",
+ "what": "Temperatura do bico enquanto o filamento está sendo purgado (descarregado) na troca. Com 0, usa o limite superior da temperatura recomendada do filamento.",
+ "how": "Plástico mais quente fica mais líquido e sai com mais facilidade; isso ajuda a empurrar para fora o material anterior, que é mais rígido, durante a troca.",
+ "more_title": "Mais quente", "more": "Purga mais fácil e rápida, mas gasta mais filamento molhando e pode degradar o material.",
+ "less_title": "Mais frio", "less": "Menos fiapos, mas a purga fica mais difícil e pode entupir.",
+ "values": [
+  {"label": "Automático", "value": "0", "note": "usa o limite superior recomendado"},
+  {"label": "PLA", "value": "220 a 230 °C", "note": "se definir manualmente"},
+  {"label": "PETG", "value": "245 a 255 °C", "note": "se definir manualmente"}
+ ],
+ "recommended": "Deixe em 0 (automático); só defina manualmente se a purga estiver difícil ou o filamento queimar.",
+ "caption": "Temperatura durante a purga",
+ "illus": {"type": "scale", "min": 180, "max": 290, "unit": "°C", "grad": "temp", "left": "mais frio", "right": "mais quente", "markers": [{"v": 225, "t": "PLA"}, {"v": 250, "t": "PETG"}, {"v": 265, "t": "limite alto", "rec": true}]}
+},
+"filament_flush_volumetric_speed": {
+ "category": "Torre de limpeza",
+ "what": "Velocidade volumétrica (quanto plástico sai por segundo) ao purgar o filamento. Com 0, usa a velocidade volumétrica máxima do filamento.",
+ "how": "Durante a purga, o plástico sai pelo bico mais rápido. Aumentar a vazão acelera a limpeza, mas o bico tem um limite: acima dele, o plástico derrete de menos e o extrusor pula passos.",
+ "more_title": "Aumentando", "more": "Purga mais rápida, com risco de o extrusor engasgar ou pular.",
+ "less_title": "Diminuindo", "less": "Purga mais lenta e segura, porém mais demorada.",
+ "values": [
+  {"label": "Automático", "value": "0", "note": "usa o máximo do filamento"},
+  {"label": "PLA", "value": "10 a 15 mm³/s", "note": "se definir manualmente"},
+  {"label": "PETG/ABS", "value": "8 a 12 mm³/s", "note": "se definir manualmente"}
+ ],
+ "recommended": "Deixe em 0 (automático); só limite se o extrusor estiver engasgando ao purgar.",
+ "caption": "Vazão durante a purga",
+ "illus": {"type": "scale", "min": 0, "max": 25, "unit": "mm³/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 8, "t": "PETG"}, {"v": 12, "t": "PLA", "rec": true}, {"v": 20, "t": "limite alto"}]}
+},
+"long_retractions_when_ec": {
+ "category": "Filamento",
+ "what": "Permite uma retração longa (puxar o filamento bem para trás) quando a impressora troca de extrusor.",
+ "how": "Em impressoras com mais de um extrusor, o filamento do extrusor que sai de uso pode ser recolhido bastante, evitando escorrimento enquanto o outro trabalha. A distância da retração é definida na opção seguinte.",
+ "more_title": "Ligado", "more": "Filamento recolhido mais fundo na troca; menos fiapos e escorrimento no extrusor parado.",
+ "less_title": "Desligado", "less": "Usa a retração normal, mais curta e rápida.",
+ "recommended": "Deixe desligado, a menos que a impressora tenha vários extrusores e você veja escorrimento nas trocas.",
+ "tip": "Só vale para impressoras com mais de um extrusor.",
+ "caption": "Retração longa na troca de extrusor",
+ "illus": {"type": "retraction", "dist": 10}
+},
+"retraction_distances_when_ec": {
+ "category": "Filamento",
+ "what": "Distância da retração longa feita quando a impressora troca de extrusor, em milímetros de filamento puxado para trás.",
+ "how": "Ao trocar de extrusor, o que sai de uso recolhe o filamento por essa distância para não escorrer. Só é usada se a opção de retração longa na troca de extrusor estiver ligada.",
+ "more_title": "Aumentando", "more": "Menos escorrimento, mas precisa de mais purga para reabastecer o bico ao voltar.",
+ "less_title": "Diminuindo", "less": "Retração mais curta e rápida, com risco de fiapos no extrusor parado.",
+ "values": [
+  {"label": "Curta", "value": "2 mm", "note": "extrusor direto"},
+  {"label": "Média", "value": "5 mm", "note": "uso geral"},
+  {"label": "Padrão", "value": "10 mm", "note": "troca com retração longa"}
+ ],
+ "recommended": "10 mm (padrão) quando a retração longa está ligada; ajuste só se vir fiapos ou falha de extrusão.",
+ "tip": "Extrusores diretos aguentam retrações curtas; tubos Bowden pedem mais.",
+ "caption": "Distância de retração na troca",
+ "illus": {"type": "retraction", "dist": 10}
+},
+"filament_loading_speed_start": {
+ "category": "Troca de filamento",
+ "what": "Velocidade usada bem no início da fase de carregamento do filamento, quando ele começa a entrar no extrusor.",
+ "how": "Começar devagar evita que o filamento escorregue ou raspe. Depois do início, a velocidade de carregamento normal assume.",
+ "more_title": "Aumentando", "more": "Carrega mais rápido, mas o filamento pode escorregar ou ser raspado pela engrenagem.",
+ "less_title": "Diminuindo", "less": "Entrada mais suave e confiável, levando um pouco mais de tempo.",
+ "values": [
+  {"label": "Lento", "value": "2 mm/s", "note": "filamentos flexíveis"},
+  {"label": "Padrão", "value": "3 mm/s", "note": "uso geral"},
+  {"label": "Rápido", "value": "6 mm/s", "note": "filamentos rígidos e bem guiados"}
+ ],
+ "recommended": "3 mm/s (padrão); reduza para TPU ou se o filamento raspar ao entrar.",
+ "tip": "Só vale para impressoras com troca automática de filamento (multimaterial).",
+ "caption": "Velocidade ao começar a carregar",
+ "illus": {"type": "scale", "min": 0, "max": 10, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 2, "t": "flexível"}, {"v": 3, "t": "padrão", "rec": true}, {"v": 6, "t": "rápido"}]}
+},
+"filament_loading_speed": {
+ "category": "Troca de filamento",
+ "what": "Velocidade usada para carregar o filamento na torre de limpeza durante a troca de material.",
+ "how": "Depois do início lento, o filamento é empurrado até o bico nessa velocidade. Mais rápido encurta a troca, mas pode fazer o filamento escorregar ou deixar o extrusor pular.",
+ "more_title": "Aumentando", "more": "Troca mais curta, com risco de escorregar ou de filamento mal posicionado.",
+ "less_title": "Diminuindo", "less": "Carregamento mais seguro, porém mais lento.",
+ "values": [
+  {"label": "Lento", "value": "15 mm/s", "note": "filamentos flexíveis"},
+  {"label": "Padrão", "value": "28 mm/s", "note": "uso geral"},
+  {"label": "Rápido", "value": "40 mm/s", "note": "filamentos rígidos e bem guiados"}
+ ],
+ "recommended": "28 mm/s (padrão); reduza para materiais macios como TPU.",
+ "caption": "Velocidade de carregamento na torre",
+ "illus": {"type": "scale", "min": 0, "max": 60, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 15, "t": "flexível"}, {"v": 28, "t": "padrão", "rec": true}, {"v": 45, "t": "rápido"}]}
+},
+"filament_unloading_speed_start": {
+ "category": "Troca de filamento",
+ "what": "Velocidade usada para descarregar a ponta do filamento logo depois da compressão (ramming), quando a ponta é puxada para fora do bico.",
+ "how": "Depois de comprimir a ponta em formato afinado (ramming), o fatiador a puxa para trás rápido para soltar a ponta limpa do bico, sem deixar fio pendurado.",
+ "more_title": "Aumentando", "more": "Ponta destacada mais limpa; muito rápido pode quebrar o fio.",
+ "less_title": "Diminuindo", "less": "Ponta mais lenta e mais propensa a fiapos e deformação.",
+ "values": [
+  {"label": "Cuidadoso", "value": "50 mm/s", "note": "filamento frágil"},
+  {"label": "Padrão", "value": "100 mm/s", "note": "uso geral"},
+  {"label": "Rápido", "value": "130 mm/s", "note": "ponta bem destacada"}
+ ],
+ "recommended": "100 mm/s (padrão); só mude se a ponta sair deformada ou o filamento quebrar.",
+ "tip": "Aplica-se a impressoras multimaterial com ramming; mude só se souber o motivo.",
+ "caption": "Descarregamento logo após o ramming",
+ "illus": {"type": "scale", "min": 0, "max": 150, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 50, "t": "cuidadoso"}, {"v": 100, "t": "padrão", "rec": true}, {"v": 130, "t": "rápido"}]}
+},
+"filament_unloading_speed": {
+ "category": "Troca de filamento",
+ "what": "Velocidade usada para descarregar o filamento na torre de limpeza, depois que a ponta já saiu do bico. Não afeta a parte inicial logo após o ramming.",
+ "how": "Depois de soltar a ponta, o restante do filamento é puxado até fora do caminho do extrusor nessa velocidade. Mais devagar é mais seguro para materiais macios que podem se dobrar.",
+ "more_title": "Aumentando", "more": "Descarrega mais rápido, mas materiais macios podem dobrar ou enroscar.",
+ "less_title": "Diminuindo", "less": "Mais lento e seguro, com troca mais demorada.",
+ "values": [
+  {"label": "Lento", "value": "50 mm/s", "note": "filamentos flexíveis"},
+  {"label": "Padrão", "value": "90 mm/s", "note": "uso geral"},
+  {"label": "Rápido", "value": "120 mm/s", "note": "filamentos rígidos"}
+ ],
+ "recommended": "90 mm/s (padrão); reduza se o filamento enroscar ou dobrar ao ser puxado.",
+ "caption": "Velocidade de descarregamento",
+ "illus": {"type": "scale", "min": 0, "max": 150, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 50, "t": "flexível"}, {"v": 90, "t": "padrão", "rec": true}, {"v": 120, "t": "rápido"}]}
+},
+"filament_toolchange_delay": {
+ "category": "Troca de filamento",
+ "what": "Tempo de espera, em segundos, depois que o filamento é descarregado e antes de continuar a troca.",
+ "how": "Materiais flexíveis podem precisar de alguns segundos para encolher de volta ao tamanho original depois de puxados; essa pausa ajuda a evitar trocas falhas ou fio inchado atrapalhando a próxima entrada.",
+ "more_title": "Aumentando", "more": "Troca mais confiável com materiais macios, porém mais demorada por troca.",
+ "less_title": "Diminuindo", "less": "Troca mais rápida, com risco de falha em materiais flexíveis.",
+ "values": [
+  {"label": "Sem espera", "value": "0 s", "note": "PLA, PETG, ABS"},
+  {"label": "Leve", "value": "2 s", "note": "filamentos semi-flexíveis"},
+  {"label": "Flexível", "value": "5 s", "note": "TPU e similares"}
+ ],
+ "recommended": "0 s (padrão); aumente só se a troca falhar com filamentos muito flexíveis.",
+ "caption": "Pausa depois de descarregar",
+ "illus": {"type": "icon", "kind": "time", "caption": "Espera após descarregar o filamento"}
+},
+"filament_cooling_moves": {
+ "category": "Troca de filamento",
+ "what": "Quantidade de idas e vindas que o filamento faz dentro dos tubos de resfriamento durante a troca, para esfriar a ponta antes de ser retirada.",
+ "how": "Em impressoras multimaterial de extrusor único, a ponta do filamento é movida para frente e para trás num tubo frio. Mais movimentos esfriam mais, e a ponta fica firme para sair sem deformar.",
+ "more_title": "Aumentando", "more": "Ponta mais fria e firme, porém a troca demora mais.",
+ "less_title": "Diminuindo", "less": "Troca mais curta, com risco de ponta mole que dobra ou entope.",
+ "values": [
+  {"label": "Poucos", "value": "2", "note": "filamentos que esfriam rápido"},
+  {"label": "Padrão", "value": "4", "note": "uso geral"},
+  {"label": "Muitos", "value": "8", "note": "materiais que ficam moles, como PETG"}
+ ],
+ "recommended": "4 (padrão); aumente se a ponta sair mole ou deformada ao descarregar.",
+ "tip": "Só vale para impressoras multimaterial com extrusor único e tubos de resfriamento.",
+ "caption": "Vai e vem do filamento no tubo frio",
+ "illus": {"type": "scale", "min": 0, "max": 20, "unit": "vezes", "grad": "cool", "left": "menos resfriamento", "right": "mais resfriamento", "markers": [{"v": 2, "t": "poucos"}, {"v": 4, "t": "padrão", "rec": true}, {"v": 8, "t": "muitos"}]}
+},
+"filament_cooling_initial_speed": {
+ "category": "Troca de filamento",
+ "what": "Velocidade do primeiro movimento de resfriamento do filamento, quando ele começa a ser movido para frente e para trás no tubo frio.",
+ "how": "Os movimentos de resfriamento aceleram gradualmente, começando nessa velocidade e chegando até a velocidade do último movimento. Começar devagar deixa o plástico esfriar com cuidado.",
+ "more_title": "Aumentando", "more": "Esfriamento inicial mais agressivo e troca mais curta.",
+ "less_title": "Diminuindo", "less": "Início suave, que pode ajudar materiais que se deformam.",
+ "values": [
+  {"label": "Suave", "value": "1,5 mm/s", "note": "materiais que dobram fácil"},
+  {"label": "Padrão", "value": "2,2 mm/s", "note": "uso geral"},
+  {"label": "Rápido", "value": "4 mm/s", "note": "materiais firmes"}
+ ],
+ "recommended": "2,2 mm/s (padrão); não mude sem o motivo, o perfil da impressora costuma estar calibrado.",
+ "caption": "Velocidade inicial do resfriamento",
+ "illus": {"type": "scale", "min": 0, "max": 8, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 1.5, "t": "suave"}, {"v": 2.2, "t": "padrão", "rec": true}, {"v": 4, "t": "rápido"}]}
+},
+"filament_cooling_final_speed": {
+ "category": "Troca de filamento",
+ "what": "Velocidade do último movimento de resfriamento do filamento nos tubos frios; os movimentos aceleram gradualmente até chegar nela.",
+ "how": "Os movimentos de resfriamento começam na velocidade inicial e aumentam passo a passo até essa velocidade final. Ela define o quão rápido o vai e vem fica no final do processo.",
+ "more_title": "Aumentando", "more": "Resfriamento final mais rápido e troca mais curta.",
+ "less_title": "Diminuindo", "less": "Final mais calmo, mas a troca fica um pouco mais longa.",
+ "values": [
+  {"label": "Suave", "value": "2,5 mm/s", "note": "materiais delicados"},
+  {"label": "Padrão", "value": "3,4 mm/s", "note": "uso geral"},
+  {"label": "Rápido", "value": "6 mm/s", "note": "materiais firmes"}
+ ],
+ "recommended": "3,4 mm/s (padrão); mantenha o valor do perfil, a menos que a ponta saia deformada.",
+ "caption": "Velocidade final do resfriamento",
+ "illus": {"type": "scale", "min": 0, "max": 8, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 2.5, "t": "suave"}, {"v": 3.4, "t": "padrão", "rec": true}, {"v": 6, "t": "rápido"}]}
+},
+"filament_stamping_loading_speed": {
+ "category": "Troca de filamento",
+ "what": "Velocidade usada no 'carimbo' (stamping): empurrar o filamento em direção ao bico entre os movimentos de resfriamento. Em 0, o recurso fica desativado.",
+ "how": "Entre os vai e vens do resfriamento, o filamento é movido até perto do bico e depois recuado. Essa velocidade define quão rápido o filamento avança no movimento de carimbar.",
+ "more_title": "Aumentando", "more": "Carimbo mais rápido e troca mais curta, mas menos controle.",
+ "less_title": "Diminuindo", "less": "Movimento mais suave; em 0 não ocorre carimbo.",
+ "values": [
+  {"label": "Desligado", "value": "0 mm/s", "note": "padrão"},
+  {"label": "Lento", "value": "5 mm/s", "note": "se precisar usar carimbo"},
+  {"label": "Médio", "value": "10 mm/s", "note": "ajuste avançado"}
+ ],
+ "recommended": "Mantenha 0 (padrão). Só use se o perfil do seu multimaterial pedir carimbo.",
+ "warn": "Opção para multimaterial avançado; valores errados podem causar entupimento.",
+ "caption": "Avanço do filamento no carimbo",
+ "illus": {"type": "scale", "min": 0, "max": 20, "unit": "mm/s", "grad": "speed", "left": "carimbo desligado", "right": "mais rápido", "markers": [{"v": 0, "t": "desligado", "rec": true}, {"v": 5, "t": "lento"}, {"v": 10, "t": "médio"}]}
+},
+"filament_stamping_distance": {
+ "category": "Troca de filamento",
+ "what": "Distância do 'carimbo' medida a partir do centro do tubo de resfriamento: quanto o filamento é empurrado em direção ao bico entre os movimentos de resfriamento. Em 0, não há carimbo.",
+ "how": "Se for diferente de zero, entre os vai e vens do resfriamento o filamento avança essa distância e depois recua. Isso ajuda a esfriar toda a ponta, não só um trecho.",
+ "more_title": "Aumentando", "more": "Esfria uma parte maior da ponta, mas empurra o filamento mais perto do bico.",
+ "less_title": "Diminuindo", "less": "Movimento menor; em 0 o carimbo é desligado.",
+ "values": [
+  {"label": "Desligado", "value": "0 mm", "note": "padrão"},
+  {"label": "Curto", "value": "5 mm", "note": "ajuste leve"},
+  {"label": "Longo", "value": "10 mm", "note": "ponta com resfriamento irregular"}
+ ],
+ "recommended": "Mantenha 0 mm; só use se o perfil da sua impressora multimaterial indicar.",
+ "warn": "Distância grande demais pode empurrar o filamento até o bico quente e entupir.",
+ "caption": "Distância do carimbo no tubo",
+ "illus": {"type": "scale", "min": 0, "max": 20, "unit": "mm", "grad": "none", "left": "sem carimbo", "right": "mais distância", "markers": [{"v": 0, "t": "desligado", "rec": true}, {"v": 5, "t": "curto"}, {"v": 10, "t": "longo"}]}
+},
+"filament_multitool_ramming": {
+ "category": "Troca de filamento",
+ "what": "Faz o ramming (compressão rápida de uma pequena quantidade de filamento) na torre de limpeza logo antes de uma troca de ferramenta, em impressoras com vários extrusores independentes.",
+ "how": "Antes de trocar de ferramenta, o bico empurra rapidamente um pouco de plástico na torre. Isso estabiliza a pressão e reduz fiapos. Só é usado se a torre de limpeza estiver ativada.",
+ "more_title": "Ligado", "more": "Pressão mais estável e menos fiapos antes da troca, com um pouco mais de desperdício.",
+ "less_title": "Desligado", "less": "Sem compressão extra; mais rápido, com risco de fiapos.",
+ "recommended": "Deixe desligado, a menos que sua impressora tenha várias ferramentas e você veja fiapos nas trocas.",
+ "tip": "Aplica-se quando 'Multimaterial de extrusor único' está desmarcado nas configurações da impressora.",
+ "caption": "Ramming antes de trocar de ferramenta",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "flow"}}, "b": {"title": "Ligado", "illus": {"type": "tower"}}}
+},
+"filament_multitool_ramming_volume": {
+ "category": "Troca de filamento",
+ "what": "Volume de plástico que é empurrado (rammed) na torre de limpeza antes de uma troca de ferramenta em impressoras com vários extrusores.",
+ "how": "Esse volume é extrudado rápido para estabilizar a pressão do bico antes de a ferramenta ser trocada. Só funciona quando o ramming para multiferramenta está ligado.",
+ "more_title": "Aumentando", "more": "Mais pressão equalizada, com mais desperdício na torre.",
+ "less_title": "Diminuindo", "less": "Menos desperdício, com risco de fiapos.",
+ "values": [
+  {"label": "Pouco", "value": "5 mm³", "note": "materiais firmes"},
+  {"label": "Padrão", "value": "10 mm³", "note": "uso geral"},
+  {"label": "Muito", "value": "20 mm³", "note": "se houver fiapos"}
+ ],
+ "recommended": "10 mm³ (padrão); só importa se o ramming de multiferramenta estiver ligado.",
+ "caption": "Volume de ramming antes da troca",
+ "illus": {"type": "scale", "min": 0, "max": 40, "unit": "mm³", "grad": "none", "left": "menos plástico", "right": "mais plástico", "markers": [{"v": 5, "t": "pouco"}, {"v": 10, "t": "padrão", "rec": true}, {"v": 20, "t": "muito"}]}
+},
+"filament_multitool_ramming_flow": {
+ "category": "Troca de filamento",
+ "what": "Vazão (quanto plástico sai por segundo) usada no ramming antes de uma troca de ferramenta em impressoras com vários extrusores.",
+ "how": "O ramming empurra um volume rápido de plástico antes da troca. Esta vazão define a rapidez dessa extrusão. Vazão alta demais ultrapassa o que o bico consegue derreter.",
+ "more_title": "Aumentando", "more": "Ramming mais rápido, mas o extrusor pode pular se passar do limite do bico.",
+ "less_title": "Diminuindo", "less": "Ramming mais calmo e seguro, com mais tempo na troca.",
+ "values": [
+  {"label": "Suave", "value": "5 mm³/s", "note": "materiais flexíveis"},
+  {"label": "Padrão", "value": "10 mm³/s", "note": "uso geral"},
+  {"label": "Rápida", "value": "15 mm³/s", "note": "bico de alto fluxo"}
+ ],
+ "recommended": "10 mm³/s (padrão); aumente só em bicos de alto fluxo e mantenha dentro do limite do filamento.",
+ "caption": "Vazão do ramming",
+ "illus": {"type": "scale", "min": 0, "max": 25, "unit": "mm³/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 5, "t": "suave"}, {"v": 10, "t": "padrão", "rec": true}, {"v": 15, "t": "rápida"}]}
+},
+"compatible_prints_condition": {
+ "category": "Filamento",
+ "what": "Uma expressão lógica (verdadeiro ou falso) escrita com valores do perfil de impressão ativo. Se der verdadeiro, este perfil de filamento é considerado compatível com aquele perfil de impressão.",
+ "how": "O fatiador avalia a expressão ao escolher perfis. Só os perfis de filamento compatíveis aparecem na lista. Por exemplo, pode limitar um filamento a perfis com bico de 0,4 mm.",
+ "recommended": "Deixe vazio para o filamento ser compatível com tudo; use só se quiser restringir a perfis específicos.",
+ "tip": "Exemplo: nozzle_diameter[0]==0.4 deixa o filamento visível só em perfis de bico 0,4 mm.",
+ "warn": "Uma condição errada pode esconder o filamento da lista; se sumir, apague a condição.",
+ "caption": "Condição de compatibilidade",
+ "illus": {"type": "gcode", "lines": ["layer_height < 0.3", "nozzle_diameter[0] == 0.4", "print_settings_id =~ /.*Qualidade.*/"], "hl": 1}
+},
+"filament_notes": {
+ "category": "Filamento",
+ "what": "Um espaço livre para você anotar o que quiser sobre este filamento, como marca, lote, temperatura que funcionou ou cuidados.",
+ "how": "O texto fica salvo junto com o perfil do filamento e não altera nada na impressão. Serve só como lembrete para você mesmo e para quem receber o perfil.",
+ "recommended": "Use para registrar ajustes que deram certo, ex.: 'seca 4 h a 50 °C antes de usar'.",
+ "tip": "Anote a marca, a cor e o resultado dos testes de temperatura para repetir depois.",
+ "caption": "Notas pessoais do filamento",
+ "illus": {"type": "card", "title": "Exemplo de nota", "items": ["Marca/cor: PLA branco", "Secar 4 h a 45 °C", "Melhor temperatura: 215 °C", "Ventilador em 100 %"]}
+},
+"parallel_printheads_count": {
+ "category": "Impressora",
+ "what": "Número de cabeças de impressão que trabalham ao mesmo tempo em máquinas de grande porte com várias cabeças em paralelo, que imprimem várias peças ou partes juntas.",
+ "how": "Com mais de uma cabeça, o fatiador divide a mesa em regiões, uma por cabeça, para imprimir em paralelo e ganhar tempo. Em impressoras comuns de uma cabeça o valor é 1.",
+ "more_title": "Aumentando", "more": "Mais peças ao mesmo tempo e mais produtividade, mas só se a máquina realmente tiver essas cabeças.",
+ "less_title": "Diminuindo", "less": "Volta a uma única cabeça; é o comportamento normal de qualquer impressora comum.",
+ "values": [
+  {"label": "Impressora comum", "value": "1", "note": "uma cabeça, a maioria das máquinas"},
+  {"label": "Duas cabeças", "value": "2", "note": "máquinas grandes com cabeças em paralelo"},
+  {"label": "Quatro cabeças", "value": "4", "note": "máximo permitido"}
+ ],
+ "recommended": "Deixe em 1, a menos que sua máquina tenha de fato várias cabeças em paralelo.",
+ "warn": "Colocar um número maior que o real gera G-code que a máquina não consegue executar.",
+ "caption": "Quantidade de cabeças em paralelo",
+ "illus": {"type": "scale", "min": 1, "max": 4, "unit": "cabeças", "grad": "none", "left": "uma cabeça", "right": "quatro cabeças", "markers": [{"v": 1, "t": "comum", "rec": true}, {"v": 2, "t": "duas"}, {"v": 4, "t": "máximo"}]}
+},
+"bed_exclude_area": {
+ "category": "Impressora",
+ "what": "Uma região da mesa onde não se pode imprimir, definida como um polígono de pontos no plano XY. É usada, por exemplo, para o canto onde a impressora corta ou limpa o filamento.",
+ "how": "O fatiador não coloca peças nem material gerado (como torre de limpeza) nessa região, mas ainda permite que a cabeça passe por ela nas viagens. É escrita como 'XxY, XxY, ...' em milímetros.",
+ "recommended": "Deixe como está no perfil da sua impressora. Edite só se existir um obstáculo na mesa, como clipes ou cortador de filamento.",
+ "tip": "Exemplo para um canto de 20 x 20 mm: 0x0, 20x0, 20x20, 0x20.",
+ "warn": "Uma zona maior que o necessário reduz sua área útil de impressão.",
+ "caption": "Zona proibida na mesa",
+ "illus": {"type": "bed", "w": 220, "h": 220, "kind": "exclude", "label": "Zona proibida"}
+},
+"bed_exclude_volumes": {
+ "category": "Impressora",
+ "what": "Volumes de colisão do cabeçote (a região em 3D que a cabeça ocupa), usados para evitar que peças e material gerado fiquem onde a cabeça bateria, verificar o G-code e planejar viagens sem colisão.",
+ "how": "Você escreve polígonos 'XxY, XxY, ...' de altura total, ou 'ZMIN..ZMAX;XxY, ...' para limitar por altura. Vários volumes são separados por '|'. Eles se somam à área excluída da mesa.",
+ "recommended": "Deixe vazio na maioria das impressoras; use só se conhecer as dimensões exatas do cabeçote e quiser evitar colisões.",
+ "tip": "Exemplo com altura limitada: 0..30;0x0, 40x0, 40x40, 0x40.",
+ "warn": "Valores errados podem bloquear impressões válidas ou deixar de evitar uma colisão real.",
+ "caption": "Volume do cabeçote em XY",
+ "illus": {"type": "bed", "w": 250, "h": 220, "kind": "exclude", "label": "Volume do cabeçote"}
+},
+"bed_exclude_volume_mode": {
+ "category": "Impressora",
+ "what": "Escolhe como os volumes de colisão do cabeçote são aplicados: iguais para todos os bicos, calculados a partir do deslocamento XY de cada bico ou independentes para cada extrusor.",
+ "how": "No modo compartilhado, todos os bicos usam o mesmo volume. No modo derivado, o fatiador desloca o volume conforme a posição de cada bico. No individual, você define um volume para cada extrusor na página do Extrusor.",
+ "more_title": "Individual", "more": "Cada extrusor com seu volume, o mais preciso, mas dá mais trabalho configurar.",
+ "less_title": "Compartilhado", "less": "Um único volume para todos; simples e suficiente para impressoras de um bico.",
+ "recommended": "Deixe em 'Compartilhado' (padrão). Use os outros modos só em máquinas multiextrusor com cabeças de formatos diferentes.",
+ "caption": "Como o volume é aplicado a cada bico",
+ "illus": {"type": "card", "title": "Modos de volume", "items": ["Compartilhado: mesmo volume para todos", "Derivado: segue o deslocamento XY do bico", "Individual: um volume por extrusor"]}
+},
+"printable_height": {
+ "category": "Impressora",
+ "what": "Altura máxima que a impressora consegue imprimir, limitada pelo tamanho do volume de impressão. É o teto do eixo Z.",
+ "how": "O fatiador usa esse limite para avisar quando uma peça é alta demais e para impedir que o G-code mande o bico acima do que a máquina alcança.",
+ "more_title": "Aumentando", "more": "Aceita peças mais altas, mas se passar da altura real da máquina o bico pode bater no topo.",
+ "less_title": "Diminuindo", "less": "Reduz a altura útil; peças mais altas deixam de caber.",
+ "values": [
+  {"label": "Impressora pequena", "value": "180 mm", "note": "modelos compactos"},
+  {"label": "Impressora comum", "value": "250 mm", "note": "muitas de mesa 220 x 220"},
+  {"label": "Impressora grande", "value": "300 a 400 mm", "note": "volume ampliado"}
+ ],
+ "recommended": "Use a altura real informada pelo fabricante; o perfil da sua impressora já traz o valor certo.",
+ "warn": "Valor acima da altura física pode fazer o eixo Z bater no limite.",
+ "caption": "Altura máxima da peça",
+ "illus": {"type": "scale", "min": 0, "max": 450, "unit": "mm", "grad": "none", "left": "mais baixo", "right": "mais alto", "markers": [{"v": 180, "t": "pequena"}, {"v": 250, "t": "comum", "rec": true}, {"v": 350, "t": "grande"}]}
+},
+"support_multi_bed_types": {
+ "category": "Impressora",
+ "what": "Permite escolher entre vários tipos de placa de impressão (lisa, texturizada, PEI etc.) em vez de um só.",
+ "how": "Cada tipo de placa pede temperatura de mesa um pouco diferente. Ligado, o fatiador mostra a escolha do tipo de placa e usa a temperatura correspondente em cada perfil de filamento.",
+ "more_title": "Ligado", "more": "Você escolhe a placa em uso e o fatiador ajusta a temperatura da mesa para ela.",
+ "less_title": "Desligado", "less": "Usa um só tipo de placa para tudo.",
+ "recommended": "Ligue se você alterna entre mais de uma placa (ex.: lisa e texturizada); caso contrário, deixe desligado.",
+ "tip": "Útil quando você troca de placa conforme o material, como PEI texturizado para PETG.",
+ "caption": "Várias placas de impressão",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "bedheat", "temp": 60}}, "b": {"title": "Ligado", "illus": {"type": "card", "title": "Placa em uso", "items": ["Lisa: 60 °C", "Texturizada: 70 °C", "Adesiva: 55 °C"]}}}
+},
+"best_object_pos": {
+ "category": "Impressora",
+ "what": "Posição preferida para o arranjo automático colocar as peças, dada como proporção da mesa entre 0 e 1 em X e Y. O padrão (0,5; 0,5) é o centro.",
+ "how": "Ao arrumar automaticamente, o fatiador tenta aproximar as peças desse ponto. O valor 0 é a borda esquerda/frontal e 1 a borda direita/traseira da mesa.",
+ "more_title": "Mais perto de 1", "more": "As peças ficam mais para a direita (X) ou para trás (Y) da mesa.",
+ "less_title": "Mais perto de 0", "less": "As peças ficam mais para a esquerda (X) ou para a frente (Y).",
+ "values": [
+  {"label": "Centro", "value": "0,5 x 0,5", "note": "padrão, melhor para a maioria"},
+  {"label": "Frente esquerda", "value": "0 x 0", "note": "perto da origem da mesa"},
+  {"label": "Canto de trás", "value": "1 x 1", "note": "longe do operador"}
+ ],
+ "recommended": "Mantenha o centro (0,5 x 0,5); mude só se a região central da mesa for ruim, por exemplo com uma zona irregular.",
+ "caption": "Posição preferida na mesa",
+ "illus": {"type": "bed", "w": 220, "h": 220, "label": "Centro (0,5 x 0,5)"}
+},
+"z_offset": {
+ "category": "Impressora",
+ "what": "Um valor somado ou subtraído de todas as coordenadas Z do G-code. Serve para compensar um ponto zero do eixo Z mal ajustado, ou seja, a distância entre o bico e a mesa.",
+ "how": "Se o fim de curso Z deixa o bico 0,3 mm acima da mesa, você coloca -0,3 para o fatiador abaixar tudo 0,3 mm. Valor negativo aproxima o bico da mesa; positivo afasta.",
+ "more_title": "Positivo (+)", "more": "Eleva o bico: primeira camada mais solta, pode não grudar.",
+ "less_title": "Negativo (-)", "less": "Abaixa o bico: primeira camada mais esmagada; demais raspa na mesa.",
+ "values": [
+  {"label": "Sem ajuste", "value": "0 mm", "note": "padrão, se Z já está calibrado"},
+  {"label": "Aproximar", "value": "-0,05 mm", "note": "primeira camada solta"},
+  {"label": "Afastar", "value": "+0,05 mm", "note": "primeira camada esmagada"}
+ ],
+ "recommended": "Mantenha 0 e calibre o Z pela impressora; use só para correção fina.",
+ "tip": "Mude em passos de 0,02 a 0,05 mm e imprima uma primeira camada de teste.",
+ "warn": "Valores negativos grandes podem arranhar ou danificar a mesa.",
+ "caption": "Ajuste da distância bico-mesa",
+ "illus": {"type": "scale", "min": -0.3, "max": 0.3, "unit": "mm", "grad": "none", "left": "bico mais perto", "right": "bico mais longe", "markers": [{"v": -0.1, "t": "aproxima"}, {"v": 0, "t": "padrão", "rec": true}, {"v": 0.1, "t": "afasta"}]}
+},
+"preferred_orientation": {
+ "category": "Impressora",
+ "what": "Ângulo (em graus) usado para orientar automaticamente os arquivos STL no eixo Z quando você os importa pela primeira vez.",
+ "how": "Ao importar uma peça, o fatiador pode girá-la nesse ângulo para deixar numa posição melhor para imprimir, por exemplo apoiada na face certa. Em 0 não gira nada.",
+ "more_title": "Positivo", "more": "Gira a peça no sentido anti-horário ao importar.",
+ "less_title": "Negativo", "less": "Gira a peça no sentido horário ao importar.",
+ "values": [
+  {"label": "Sem rotação", "value": "0°", "note": "padrão"},
+  {"label": "Quarto de volta", "value": "90°", "note": "peça importada de lado"},
+  {"label": "Meia volta", "value": "180°", "note": "peça importada invertida"}
+ ],
+ "recommended": "Deixe 0° e gire a peça manualmente depois, se precisar.",
+ "caption": "Rotação aplicada ao importar",
+ "illus": {"type": "scale", "min": -180, "max": 180, "unit": "°", "grad": "none", "left": "horário", "right": "anti-horário", "markers": [{"v": -90, "t": "-90°"}, {"v": 0, "t": "padrão", "rec": true}, {"v": 90, "t": "90°"}]}
+},
+"printer_structure": {
+ "category": "Impressora",
+ "what": "O tipo de estrutura mecânica da impressora: como a cabeça e a mesa se movem. As opções são CoreXY, I3, Hbot, Delta ou indefinida.",
+ "how": "O fatiador usa essa informação para ajustar alguns comportamentos, como limites de movimentos. Em CoreXY a cabeça anda em X e Y com a mesa subindo e descendo; em I3 a mesa vai e vem em Y; em Delta há três braços verticais.",
+ "values": [
+  {"label": "CoreXY", "value": "CoreXY", "note": "mesa só sobe e desce; cabeça rápida"},
+  {"label": "I3", "value": "I3", "note": "mesa se move para frente e para trás (cama móvel)"},
+  {"label": "Delta", "value": "Delta", "note": "mesa redonda, três braços"}
+ ],
+ "recommended": "Deixe o que o perfil da sua impressora já traz; a escolha só descreve a máquina.",
+ "warn": "Escolher uma estrutura diferente da real não muda a máquina, mas pode confundir limites e avisos.",
+ "caption": "Estruturas de impressoras 3D",
+ "illus": {"type": "card", "title": "Estruturas comuns", "items": ["CoreXY: cabeça em XY, mesa em Z", "I3: mesa em Y, cabeça em X", "Hbot: correia única em H", "Delta: três braços e mesa redonda"]}
+},
+"gcode_flavor": {
+ "category": "G-code",
+ "what": "O 'dialeto' de G-code que o firmware da sua impressora entende. Cada firmware (Marlin, Klipper etc.) aceita comandos um pouco diferentes.",
+ "how": "O fatiador escreve o G-code de acordo com o dialeto escolhido, por exemplo comandos de temperatura, retração e aceleração. Escolher errado pode gerar comandos que a máquina ignora ou rejeita.",
+ "values": [
+  {"label": "Marlin", "value": "Marlin (legacy)", "note": "a maioria das impressoras comuns"},
+  {"label": "Klipper", "value": "Klipper", "note": "firmware com macros e configuração por arquivo"},
+  {"label": "Sem extrusão", "value": "No extrusion", "note": "testes de movimento sem plástico"}
+ ],
+ "recommended": "Use o que o perfil da sua impressora indica. Se não souber, o firmware aparece no menu da impressora ou no manual.",
+ "tip": "Se a impressora usa Klipper, escolher Klipper libera comandos como SET_PRESSURE_ADVANCE.",
+ "warn": "Escolher o firmware errado pode fazer a impressora ignorar comandos ou parar no meio da impressão.",
+ "caption": "Mesmos movimentos em dialetos diferentes",
+ "illus": {"type": "gcode", "lines": ["G1 X10 Y10 E0.5 F1800", "M104 S215 ; Marlin: temperatura", "SET_PRESSURE_ADVANCE ADVANCE=0.04 ; Klipper"], "hl": 2}
+},
+"gcode_skip_config_block": {
+ "category": "G-code",
+ "what": "Impede o fatiador de escrever, no final do G-code, o bloco com todas as configurações usadas (o CONFIG_BLOCK, uma lista de chave e valor em comentários).",
+ "how": "Normalmente esse bloco fica no arquivo para permitir recuperar os ajustes depois. Algumas impressoras travam ao ler esses comentários longos; ligar esta opção evita o problema, ao custo de perder os ajustes salvos no arquivo.",
+ "more_title": "Ligado", "more": "Arquivo mais limpo e sem comentários de configuração; resolve travamentos em certos firmwares, mas o G-code não restaura os ajustes ao ser reaberto.",
+ "less_title": "Desligado", "less": "O arquivo guarda todas as configurações, útil para reabrir ou reproduzir a impressão.",
+ "recommended": "Deixe desligado e ligue apenas se a impressora travar ou der erro ao ler o G-code.",
+ "tip": "Se o firmware travar logo ao iniciar o arquivo, este ajuste costuma ser a solução.",
+ "caption": "Com e sem o bloco de configuração",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "gcode", "lines": ["G1 X10 Y10 E0.5", "M104 S0", "; CONFIG_BLOCK_START", "; layer_height = 0.2"], "hl": 2}}, "b": {"title": "Ligado", "illus": {"type": "gcode", "lines": ["G1 X10 Y10 E0.5", "M104 S0", "M84 ; fim do arquivo"], "hl": 2}}}
+},
+"pellet_modded_printer": {
+ "category": "Impressora",
+ "what": "Marque se a sua impressora foi modificada para usar pellets (pequenos grânulos de plástico) em vez de filamento em carretel.",
+ "how": "Impressoras de pellet têm extrusores diferentes, em que o plástico é fundido a partir de grânulos. O fatiador ajusta alguns cálculos de extrusão para esse tipo de máquina.",
+ "more_title": "Ligado", "more": "Os cálculos tratam a máquina como de pellets, sem depender do diâmetro de filamento.",
+ "less_title": "Desligado", "less": "Funciona com filamento convencional, que é o caso de quase todas as impressoras.",
+ "recommended": "Deixe desligado, a menos que sua impressora seja realmente de pellets.",
+ "warn": "Ligar sem ter uma máquina de pellets pode gerar cálculos de extrusão errados.",
+ "caption": "Pellet em vez de filamento",
+ "illus": {"type": "compare", "a": {"title": "Filamento", "illus": {"type": "nozzle", "d": 0.4, "note": "filamento em carretel"}}, "b": {"title": "Pellets", "illus": {"type": "nozzle", "d": 1.0, "note": "grânulos fundidos"}}}
+},
+"bbl_use_printhost": {
+ "category": "Impressora",
+ "what": "Permite controlar uma impressora de fabricante fechado (que normalmente só aceita o aplicativo e a nuvem da própria marca) por meio de hosts de impressão de terceiros, como um servidor local.",
+ "how": "Ligado, o fatiador usa o recurso de 'host de impressão' (envio de arquivos por rede) para falar com a impressora, em vez de depender só do serviço oficial do fabricante.",
+ "more_title": "Ligado", "more": "Aparecem as opções de envio por rede para hosts de terceiros.",
+ "less_title": "Desligado", "less": "A impressora é usada só pelo método oficial do fabricante.",
+ "recommended": "Deixe desligado, a menos que você use um host de impressão de terceiros e saiba configurá-lo.",
+ "warn": "Pode exigir configurações de rede e modo de desenvolvedor na impressora.",
+ "caption": "Impressora controlada por host de terceiros",
+ "illus": {"type": "card", "title": "Envio por rede", "items": ["Fatiador gera o arquivo", "Host de terceiros recebe o job", "A impressora inicia a impressão"]}
+},
+"printer_agent": {
+ "category": "Impressora",
+ "what": "Escolhe o 'agente de rede', a parte do programa que cuida de falar com a impressora pela rede, como enviar arquivos e ver o status.",
+ "how": "Diferentes impressoras e serviços usam protocolos diferentes. O agente selecionado é o que conversa com o equipamento; se estiver vazio, o fatiador usa o comportamento padrão do perfil.",
+ "recommended": "Deixe como o perfil da impressora definir; só mude se for instruído pela documentação do seu equipamento.",
+ "warn": "Escolher um agente incompatível pode impedir o envio de arquivos para a impressora.",
+ "caption": "Quem conversa com a impressora na rede",
+ "illus": {"type": "card", "title": "Comunicação em rede", "items": ["Fatiador", "Agente de rede escolhido", "Impressora"]}
+},
+"use_3mf": {
+ "category": "Impressora",
+ "what": "Faz o fatiador enviar o trabalho no formato .gcode.3mf (um pacote com o G-code e informações extras) em vez de um arquivo .gcode simples, para impressoras que aceitam esse formato.",
+ "how": "Algumas impressoras recebem um pacote 3MF que contém o G-code, miniaturas e dados do projeto. Ligado, o arquivo enviado é esse pacote; desligado, é só o texto de G-code.",
+ "more_title": "Ligado", "more": "Envia um pacote 3MF completo, que impressoras compatíveis entendem melhor.",
+ "less_title": "Desligado", "less": "Envia o G-code comum, aceito pela grande maioria das impressoras.",
+ "recommended": "Deixe desligado, a menos que sua impressora peça arquivos .gcode.3mf.",
+ "warn": "Impressoras que só entendem G-code puro não abrem um arquivo 3MF.",
+ "caption": "Pacote 3MF ou G-code simples",
+ "illus": {"type": "compare", "a": {"title": ".gcode", "illus": {"type": "gcode", "lines": ["G28", "G1 X10 Y10 E0.5", "M104 S0"], "hl": 1}}, "b": {"title": ".gcode.3mf", "illus": {"type": "card", "title": "Pacote 3MF", "items": ["G-code", "Miniaturas", "Dados do projeto"]}}}
+},
+"scan_first_layer": {
+ "category": "Impressora",
+ "what": "Permite que a câmera da impressora confira a qualidade da primeira camada, procurando falhas como falta de aderência ou linhas soltas.",
+ "how": "Depois da primeira camada, a câmera tira uma foto e a impressora avalia se a camada saiu boa. Se algo estiver errado, pode parar a impressão antes de perder muito material.",
+ "more_title": "Ligado", "more": "Detecta cedo problemas de aderência e economiza tempo e filamento.",
+ "less_title": "Desligado", "less": "A primeira camada não é verificada por câmera.",
+ "recommended": "Ligue se sua impressora tem câmera com esse recurso e deseja a checagem automática; senão deixe desligado.",
+ "tip": "A primeira camada é a mais importante; uma mesa limpa e nivelada ajuda a câmera a dar o aval.",
+ "warn": "Só funciona em impressoras que possuem câmera compatível.",
+ "caption": "Câmera confere a primeira camada",
+ "illus": {"type": "layers_side", "h": 0.2, "first": true}
+},
+"enable_power_loss_recovery": {
+ "category": "G-code",
+ "what": "Define como a recuperação de queda de energia é controlada: a impressora retoma a peça de onde parou se a luz acabar no meio da impressão.",
+ "how": "'Configuração da impressora' deixa o fatiador sem mexer nesse recurso. 'Ativar' e 'Desativar' fazem o fatiador inserir G-code que liga ou desliga a recuperação. Vale para impressoras compatíveis, como algumas com firmware Marlin 2.",
+ "more_title": "Ativar", "more": "Se a energia cair, a impressão pode ser retomada de onde parou.",
+ "less_title": "Desativar", "less": "Sem recuperação; se a energia cair, a impressão é perdida.",
+ "recommended": "Deixe em 'Configuração da impressora' (padrão); use 'Ativar' se quiser garantir a retomada em falta de luz.",
+ "warn": "Funciona apenas em impressoras compatíveis; nas demais não há efeito.",
+ "caption": "Retomar após queda de energia",
+ "illus": {"type": "compare", "a": {"title": "Desativar", "illus": {"type": "icon", "kind": "time", "caption": "Perde a peça se faltar luz"}}, "b": {"title": "Ativar", "illus": {"type": "icon", "kind": "ok", "caption": "Retoma de onde parou"}}}
+},
+"wrapping_exclude_area": {
+ "category": "Impressora",
+ "what": "Área da mesa que a impressora deve evitar ao sondar (medir com um sensor) o acúmulo de plástico no bico, um problema chamado de 'clumping'.",
+ "how": "Na detecção de acúmulo, a impressora faz uma sondagem em certos pontos. Esta área marca onde não sondar, por exemplo onde a mesa tem obstáculos ou onde a leitura é pouco confiável.",
+ "recommended": "Deixe vazio, a menos que o fabricante da impressora indique uma área a evitar.",
+ "tip": "Usa o mesmo formato de pontos 'XxY, XxY, ...' das outras áreas excluídas.",
+ "warn": "Recurso específico de certas impressoras; ignorá-lo é seguro na maioria dos casos.",
+ "caption": "Região evitada na sondagem",
+ "illus": {"type": "bed", "w": 220, "h": 220, "kind": "exclude", "label": "Área sem sondagem"}
+},
+"disable_m73": {
+ "category": "G-code",
+ "what": "Desliga a escrita do comando M73 no G-code final, o comando que informa à impressora quanto tempo falta para terminar a impressão.",
+ "how": "O M73 alimenta a barra de progresso e o tempo restante na tela da impressora. Algumas impressoras não entendem o comando ou ficam confusas com ele; desligar evita o problema.",
+ "more_title": "Ligado (desativa M73)", "more": "O G-code não traz o tempo restante; a tela da impressora pode mostrar só estimativas próprias.",
+ "less_title": "Desligado (usa M73)", "less": "A impressora recebe o tempo restante e mostra o progresso.",
+ "recommended": "Deixe desligado; ligue só se a impressora acusar erro com o comando M73.",
+ "caption": "Linha M73 de tempo restante",
+ "illus": {"type": "gcode", "lines": ["G1 X10 Y10 E0.5", "M73 P25 R45 ; 25 % feito, 45 min restantes", "G1 X20 Y10 E0.5"], "hl": 1}
+},
+"belt_printer": {
+ "category": "Impressora",
+ "what": "Liga o modo de impressora de esteira, em que a mesa é uma correia transportadora inclinada (geralmente a 45°) em vez de uma mesa plana.",
+ "how": "Nesse tipo de máquina o plano de corte fica inclinado. O fatiador gira o plano de fatiamento e converte as coordenadas do G-code para a superfície inclinada da esteira.",
+ "more_title": "Ligado", "more": "O fatiador gira o fatiamento e ajusta o G-code para a esteira.",
+ "less_title": "Desligado", "less": "Funciona como impressora de mesa plana, a grande maioria.",
+ "recommended": "Deixe desligado, a menos que a sua máquina seja de esteira, como as de correia transportadora.",
+ "warn": "Ligar em impressora comum gera G-code inclinado e inutilizável.",
+ "caption": "Mesa inclinada de esteira",
+ "illus": {"type": "compare", "a": {"title": "Mesa plana", "illus": {"type": "layers_side", "h": 0.2}}, "b": {"title": "Esteira inclinada", "illus": {"type": "overhang", "angle": 45}}}
+},
+"belt_printer_infinite_y": {
+ "category": "Impressora",
+ "what": "Em impressoras de esteira, remove o limite do eixo Y, permitindo imprimir peças de qualquer comprimento ao longo da correia.",
+ "how": "Como a esteira anda continuamente, o comprimento da peça não depende do tamanho da mesa. Ligado, o fatiador deixa de limitar o comprimento no eixo Y.",
+ "more_title": "Ligado", "more": "Peças podem ser tão longas quanto a esteira permitir.",
+ "less_title": "Desligado", "less": "A peça fica limitada ao comprimento Y configurado.",
+ "recommended": "Deixe ligado (padrão) em esteiras de comprimento contínuo; desligue só se a sua tiver limite físico.",
+ "tip": "Só tem efeito quando o modo esteira está ativado.",
+ "caption": "Comprimento sem limite na esteira",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "bed", "w": 220, "h": 220, "label": "Y limitado"}}, "b": {"title": "Ligado", "illus": {"type": "bed", "w": 220, "h": 600, "label": "Y sem limite"}}}
+},
+"belt_slice_rotation_angle": {
+ "category": "Impressora",
+ "what": "Ângulo de inclinação da superfície da esteira, em graus. A maioria das impressoras de esteira usa 45°.",
+ "how": "O fatiador gira a peça nesse ângulo antes de fatiar para combinar com a esteira inclinada. O mesmo ângulo é usado para desenhar a mesa e para calcular a direção da gravidade nos suportes.",
+ "more_title": "Ângulo maior", "more": "Esteira mais inclinada (mais íngreme); alguns balanços mudam de lado.",
+ "less_title": "Ângulo menor", "less": "Esteira mais plana, mais parecida com uma mesa comum.",
+ "values": [
+  {"label": "Esteira rasa", "value": "30°", "note": "menos inclinada"},
+  {"label": "Padrão", "value": "45°", "note": "a maioria das esteiras"},
+  {"label": "Esteira íngreme", "value": "60°", "note": "máquinas mais inclinadas"}
+ ],
+ "recommended": "45° (padrão); use o ângulo real da sua máquina.",
+ "warn": "Um ângulo diferente do físico distorce as peças e o G-code.",
+ "caption": "Inclinação da esteira",
+ "illus": {"type": "overhang", "angle": 45}
+},
+"belt_slice_rotation": {
+ "category": "Impressora",
+ "what": "Eixo em torno do qual a peça é girada antes de ser fatiada, que representa o eixo de inclinação da esteira. X é o mais comum (esteira correndo ao longo de Y).",
+ "how": "O fatiador gira o modelo em torno desse eixo, sem distorcer, para casar com a inclinação da esteira. Depois, ao gerar o G-code, ele desfaz essa rotação para o movimento real da máquina.",
+ "recommended": "Deixe em X, que é a inclinação típica; mude só se o eixo de inclinação da sua esteira for outro.",
+ "warn": "Eixo errado gera G-code girado em relação à máquina real.",
+ "caption": "Eixo de inclinação da esteira",
+ "illus": {"type": "card", "title": "Eixo de inclinação", "items": ["X: padrão, esteira ao longo de Y", "Y: inclinação em outro sentido", "Z: casos especiais"]}
+},
+"belt_support_floor_offset": {
+ "category": "Suporte",
+ "what": "Desloca para cima ou para baixo o 'chão' calculado para a esteira, em milímetros. Valores negativos abaixam o chão e deixam mais suportes sobreviverem.",
+ "how": "Em esteiras, o suporte só pode existir acima do chão inclinado. Se o cálculo do chão estiver ligeiramente errado, este ajuste corrige. É uma ferramenta de diagnóstico para quem entende a máquina.",
+ "more_title": "Positivo", "more": "Chão mais alto; menos suportes sobrevivem perto da esteira.",
+ "less_title": "Negativo", "less": "Chão mais baixo; mais suportes são mantidos.",
+ "values": [
+  {"label": "Sem ajuste", "value": "0 mm", "note": "padrão"},
+  {"label": "Mais suportes", "value": "-1 mm", "note": "suportes sumindo perto do chão"},
+  {"label": "Menos suportes", "value": "+1 mm", "note": "suporte invadindo a esteira"}
+ ],
+ "recommended": "Mantenha 0 mm; só use para diagnóstico se o suporte for cortado perto da esteira.",
+ "warn": "Valores negativos grandes podem gerar suporte abaixo da esteira.",
+ "caption": "Chão da esteira ajustado",
+ "illus": {"type": "scale", "min": -5, "max": 5, "unit": "mm", "grad": "none", "left": "chão mais baixo", "right": "chão mais alto", "markers": [{"v": -1, "t": "mais suporte"}, {"v": 0, "t": "padrão", "rec": true}, {"v": 1, "t": "menos"}]}
+},
+"belt_frame_tilt_decouple": {
+ "category": "Impressora",
+ "what": "Opção avançada: permite definir o ângulo de inclinação da estrutura da máquina separado do ângulo de rotação usado no fatiamento.",
+ "how": "Normalmente um só ângulo, o da esteira, comanda os dois estágios. Se a inclinação física da estrutura for diferente da rotação do fatiamento, ligar isso libera o outro ângulo para compensar.",
+ "more_title": "Ligado", "more": "Você define um segundo ângulo, o da estrutura da máquina.",
+ "less_title": "Desligado", "less": "Um único ângulo (o da esteira) serve para tudo.",
+ "recommended": "Deixe desligado; só ligue se souber que a estrutura da sua máquina está inclinada diferente da esteira.",
+ "warn": "Uso de especialista; mexer sem necessidade distorce as peças.",
+ "caption": "Um ângulo ou dois",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "overhang", "angle": 45}}, "b": {"title": "Ligado", "illus": {"type": "overhang", "angle": 35}}}
+},
+"belt_frame_tilt_angle": {
+ "category": "Impressora",
+ "what": "Ângulo da estrutura da máquina usado para calcular a deformação (cisalhamento e escala) aplicada ao G-code. Só vale se 'Desacoplar inclinação da estrutura' estiver ligado.",
+ "how": "O fatiador usa esse ângulo para converter as coordenadas do plano inclinado em movimentos reais da máquina. Desligado, usa-se o ângulo da esteira.",
+ "more_title": "Ângulo maior", "more": "Estrutura mais inclinada: mais deformação nas coordenadas do G-code.",
+ "less_title": "Ângulo menor", "less": "Menos deformação; mais próximo de uma máquina sem inclinação.",
+ "values": [
+  {"label": "Esteira rasa", "value": "30°", "note": "menos inclinada"},
+  {"label": "Padrão", "value": "45°", "note": "a maioria das esteiras"},
+  {"label": "Íngreme", "value": "60°", "note": "máquinas mais inclinadas"}
+ ],
+ "recommended": "45° (padrão), igual ao da esteira, salvo se a estrutura física for diferente.",
+ "warn": "Valor errado distorce as medidas da peça impressa.",
+ "caption": "Ângulo da estrutura da máquina",
+ "illus": {"type": "overhang", "angle": 45}
+},
+"thumbnails": {
+ "category": "G-code",
+ "what": "Tamanhos das imagens em miniatura (a prévia da peça) que são guardadas dentro do arquivo .gcode e dos arquivos .sl1 / .sl1s, no formato 'LarguraxAltura/FORMATO'.",
+ "how": "Essas imagens aparecem na tela da impressora ou no gerenciador de arquivos para você identificar a peça. Você escreve vários tamanhos separados por vírgula.",
+ "values": [
+  {"label": "Pequena", "value": "48x48/PNG", "note": "telas pequenas de impressora"},
+  {"label": "Grande", "value": "300x300/PNG", "note": "telas maiores e gerenciadores web"},
+  {"label": "Padrão", "value": "48x48/PNG,300x300/PNG", "note": "dois tamanhos"}
+ ],
+ "recommended": "Deixe o padrão. Troque pelos tamanhos que a documentação do firmware da sua impressora pedir.",
+ "tip": "Miniaturas muito grandes deixam o arquivo G-code mais pesado.",
+ "warn": "Tamanhos que a impressora não suporta podem impedir o arquivo de abrir.",
+ "caption": "Miniaturas gravadas no G-code",
+ "illus": {"type": "gcode", "lines": ["; thumbnail begin 48x48 1234", "; iVBORw0KGgoAAAANSUhEUg...", "; thumbnail end"], "hl": 0}
+},
+"thumbnails_format": {
+ "category": "G-code",
+ "what": "Formato do arquivo de imagem das miniaturas guardadas no G-code: PNG, JPG, QOI, BTT_TFT ou COLPIC.",
+ "how": "O PNG tem a melhor qualidade; o JPG dá o arquivo menor; o QOI é leve e serve para firmwares com pouca memória. BTT_TFT e COLPIC são formatos específicos de certas telas.",
+ "values": [
+  {"label": "Melhor qualidade", "value": "PNG", "note": "padrão, quase sempre aceito"},
+  {"label": "Menor arquivo", "value": "JPG", "note": "G-code mais leve"},
+  {"label": "Pouca memória", "value": "QOI", "note": "firmwares simples"}
+ ],
+ "recommended": "PNG (padrão); troque só se o firmware ou a tela da impressora exigir outro formato.",
+ "caption": "Formato da miniatura",
+ "illus": {"type": "card", "title": "Formatos de miniatura", "items": ["PNG: melhor qualidade", "JPG: menor arquivo", "QOI: pouca memória", "BTT_TFT/COLPIC: telas específicas"]}
+},
+"use_relative_e_distances": {
+ "category": "G-code",
+ "what": "Faz o G-code usar distâncias relativas para o extrusor: cada comando diz quanto filamento empurrar naquele movimento, e não a posição total acumulada.",
+ "how": "No modo absoluto, o extrusor soma um contador que só cresce. No relativo, cada linha informa só a quantidade daquele trecho, evitando erros de arredondamento em peças longas. A torre de limpeza só funciona no modo relativo.",
+ "more_title": "Ligado", "more": "Valores de E por movimento; é o recomendado e necessário para torre de limpeza e 'label_objects'.",
+ "less_title": "Desligado", "less": "Modo absoluto: só use se o firmware ou o extrusor exigir.",
+ "recommended": "Deixe ligado (padrão), que funciona na grande maioria das impressoras.",
+ "tip": "Se o firmware pedir modo absoluto, desligue e o fatiador ajusta o G-code (sem torre de limpeza).",
+ "caption": "E relativo ou absoluto",
+ "illus": {"type": "compare", "a": {"title": "Absoluto", "illus": {"type": "gcode", "lines": ["M82 ; E absoluto", "G1 X10 E1.0", "G1 X20 E2.0"], "hl": 0}}, "b": {"title": "Relativo", "illus": {"type": "gcode", "lines": ["M83 ; E relativo", "G1 X10 E1.0", "G1 X20 E1.0"], "hl": 0}}}
+},
+"use_firmware_retraction": {
+ "category": "G-code",
+ "what": "Em vez de o fatiador calcular a retração (puxar o filamento para trás para evitar fios), ele pede ao próprio firmware da impressora que faça isso, usando os comandos G10 e G11.",
+ "how": "Ligado, o G-code contém apenas G10 (retrair) e G11 (recuperar), e a distância e a velocidade vêm da configuração do firmware. É experimental e só funciona em versões recentes do Marlin e em firmwares compatíveis.",
+ "more_title": "Ligado", "more": "A retração é controlada pelo firmware; a distância se altera na impressora, não no fatiador.",
+ "less_title": "Desligado", "less": "O fatiador escreve cada retração com a distância e velocidade configuradas.",
+ "recommended": "Deixe desligado, a menos que sua impressora ou firmware peça o uso de G10/G11.",
+ "warn": "Opção experimental; se o firmware não suportar, pode não haver retração e a peça ficar com fios.",
+ "caption": "Retração feita pelo firmware",
+ "illus": {"type": "gcode", "lines": ["G1 X50 Y20 E0.8", "G10 ; retrai (firmware)", "G0 X120 Y90", "G11 ; recupera"], "hl": 1}
+},
+"spaghetti_detector": {
+ "category": "Impressora",
+ "what": "Liga a câmera da impressora para detectar 'espaguete', o plástico emaranhado que se forma quando a peça solta da mesa e a impressão dá errado.",
+ "how": "Durante a impressão, a câmera tira fotos e o software tenta reconhecer o emaranhado de fios. Se detectar, a impressão pode ser pausada para você agir antes de gastar mais filamento.",
+ "more_title": "Ligado", "more": "A impressora pausa ou avisa ao ver sinais de falha, poupando tempo e filamento.",
+ "less_title": "Desligado", "less": "Nenhuma checagem automática; você precisa acompanhar a impressão.",
+ "recommended": "Ligue se sua impressora tem câmera compatível; deixe desligado nas demais.",
+ "tip": "Boa iluminação e câmera limpa melhoram a detecção.",
+ "warn": "Só funciona em impressoras com câmera compatível; pode haver falsos alarmes.",
+ "caption": "Câmera detecta falha de impressão",
+ "illus": {"type": "icon", "kind": "ok", "caption": "Câmera vigiando a impressão"}
+},
+"time_cost": {
+ "category": "Impressora",
+ "what": "O custo da impressora por hora, na sua moeda. Serve para estimar o custo total de uma impressão considerando o tempo de máquina.",
+ "how": "O fatiador multiplica as horas de impressão por esse valor e soma ao custo do filamento, mostrando o custo estimado da peça. Em 0 ele ignora o custo do tempo.",
+ "more_title": "Aumentando", "more": "O custo estimado da peça sobe, reflexo de energia, desgaste e outros custos da máquina.",
+ "less_title": "Diminuindo", "less": "O custo de tempo diminui; em 0, só o filamento entra na conta.",
+ "values": [
+  {"label": "Ignorar", "value": "R$ 0,00/h", "note": "padrão, só filamento"},
+  {"label": "Uso doméstico", "value": "R$ 1,00/h", "note": "energia e desgaste leves"},
+  {"label": "Uso comercial", "value": "R$ 3,00/h", "note": "inclui depreciação e manutenção"}
+ ],
+ "recommended": "Deixe 0 se só quer custo de filamento; coloque um valor se vende peças e quer cobrir energia e desgaste.",
+ "tip": "Some energia, desgaste do bico e depreciação da máquina para chegar ao valor por hora.",
+ "caption": "Custo da máquina por hora",
+ "illus": {"type": "icon", "kind": "time", "caption": "Horas de impressão x custo por hora"}
+},
+"build_plate_tilt_x": {
+ "category": "Suporte",
+ "what": "Inclinação da mesa de impressão ao longo do eixo X, em graus. Positivo levanta o lado +X; negativo, o lado -X. Em 0 a mesa fica plana.",
+ "how": "A inclinação muda para onde a gravidade 'aponta' em relação à peça, e o fatiador recalcula quais partes são balanços e precisam de suporte. Em modo esteira, o valor é sincronizado com o ângulo da esteira.",
+ "more_title": "Inclinação maior", "more": "Mais balanço no lado levantado; suportes mudam bastante.",
+ "less_title": "Inclinação menor", "less": "Mais perto de uma mesa plana comum.",
+ "values": [
+  {"label": "Mesa plana", "value": "0°", "note": "impressoras comuns"},
+  {"label": "Leve", "value": "10°", "note": "inclinação pequena"},
+  {"label": "Esteira", "value": "45°", "note": "sincronizado com o modo esteira"}
+ ],
+ "recommended": "Deixe 0°. Só mude se a sua mesa for realmente inclinada ou em máquinas especiais.",
+ "warn": "Uso de especialista; valores errados geram suportes errados.",
+ "caption": "Mesa inclinada no eixo X",
+ "illus": {"type": "overhang", "angle": 30}
+},
+"build_plate_tilt_y": {
+ "category": "Suporte",
+ "what": "Inclinação da mesa de impressão ao longo do eixo Y, em graus. Positivo levanta o lado +Y; negativo, o lado -Y. Em 0 a mesa fica plana.",
+ "how": "A inclinação muda a direção da gravidade em relação à peça, e o fatiador recalcula quais partes são balanços que precisam de suporte. É útil em máquinas com a mesa inclinada de fábrica.",
+ "more_title": "Inclinação maior", "more": "Mais balanço no lado levantado; suportes mudam bastante.",
+ "less_title": "Inclinação menor", "less": "Mais perto de uma mesa plana comum.",
+ "values": [
+  {"label": "Mesa plana", "value": "0°", "note": "impressoras comuns"},
+  {"label": "Leve", "value": "10°", "note": "inclinação pequena"},
+  {"label": "Forte", "value": "30°", "note": "máquinas especiais"}
+ ],
+ "recommended": "Deixe 0°. Só mude em máquinas cuja mesa seja realmente inclinada no eixo Y.",
+ "warn": "Uso de especialista; valores errados geram suportes errados.",
+ "caption": "Mesa inclinada no eixo Y",
+ "illus": {"type": "overhang", "angle": 30}
+},
+"fan_speedup_time": {
+ "category": "Resfriamento",
+ "what": "Quantos segundos antes o ventilador liga em relação ao momento em que deveria começar. Aceita frações de segundo. Em 0, esse adiantamento fica desligado.",
+ "how": "O ventilador demora a pegar velocidade. O fatiador estima o tempo e escreve o comando de ligar o ventilador um pouco antes, para que ele já esteja forte quando a camada começar. Só considera movimentos G0 e G1.",
+ "more_title": "Aumentando", "more": "O ventilador liga mais cedo; ajuda quando ele é lento para acelerar, mas pode esfriar demais o final da camada anterior.",
+ "less_title": "Diminuindo", "less": "Liga mais perto do momento exato; em 0 não há adiantamento.",
+ "values": [
+  {"label": "Desligado", "value": "0 s", "note": "padrão"},
+  {"label": "Leve", "value": "0,5 s", "note": "ventiladores rápidos"},
+  {"label": "Lento", "value": "1 a 2 s", "note": "ventiladores que demoram a acelerar"}
+ ],
+ "recommended": "Mantenha 0 s e só use se notar que o ventilador demora a chegar à potência em balanços e pontes.",
+ "warn": "Comandos de ventilador dentro do G-code personalizado funcionam como barreira e não são adiantados.",
+ "caption": "Ventilador ligado antes da camada",
+ "illus": {"type": "cooling", "limit": 8}
+},
+"fan_speedup_overhangs": {
+ "category": "Resfriamento",
+ "what": "Faz o adiantamento do ventilador valer apenas para o resfriamento de balanços (partes que ficam sobrando no ar), e não para todos os trechos.",
+ "how": "Com o adiantamento de ventilador ligado, o fatiador liga o ventilador antes do momento exato. Com esta opção, isso só acontece antes de balanços, onde o ar frio é mais necessário.",
+ "more_title": "Ligado", "more": "O ventilador é adiantado só nos balanços; o resto da peça não muda.",
+ "less_title": "Desligado", "less": "O adiantamento vale também para outros momentos em que o ventilador muda de velocidade.",
+ "recommended": "Deixe ligado (padrão), pois balanços são onde o resfriamento atrasado mais atrapalha.",
+ "tip": "Só tem efeito se o tempo de adiantamento do ventilador for maior que 0.",
+ "caption": "Adiantar o ventilador só em balanços",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "fan", "value": 50, "note": "adianta em tudo"}}, "b": {"title": "Ligado", "illus": {"type": "overhang", "angle": 45}}}
+}
+}

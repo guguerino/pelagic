@@ -22,6 +22,8 @@ public:
     static bool ShowTip(std::string const &tip, std::string const &tooltip, wxPoint pos, const std::string& availability = {});
 
     static void ExitTip();
+    // visual checks only (PELAGIC_TIP_TEST): clicks the first link of the summary, as a user would
+    static void TestClickFirstLink();
 
     static void Reload();
 

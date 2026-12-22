@@ -1,0 +1,724 @@
+{
+"wipe_tower_fillet_wall": {
+ "category": "Multicor / Multimaterial",
+ "what": "Arredonda os cantos da torre de limpeza (a torre auxiliar usada para limpar o bico a cada troca de filamento), em vez de deixá-la com cantos vivos em 90°.",
+ "how": "Cantos arredondados fazem o bico percorrer uma curva suave, sem frear bruscamente. Isso deixa a parede da torre mais firme e menos propensa a tremer ou tombar durante a impressão.",
+ "more_title": "Ligado", "more": "Torre mais estável, com cantos suaves; costuma ficar melhor em torres altas e finas.",
+ "less_title": "Desligado", "less": "Torre retangular de cantos vivos; um pouco mais simples, mas mais sujeita a balançar.",
+ "recommended": "Deixe ligado (o padrão do perfil). Desligue apenas se notar algum problema de encaixe da torre na mesa.",
+ "tip": "Se a torre costuma tombar no meio da impressão, este ajuste e uma torre mais larga ajudam.",
+ "caption": "A torre de limpeza recebe o descarte de cor a cada troca de filamento.",
+ "illus": {"type": "tower"}
+},
+"wipe_tower_no_sparse_layers": {
+ "category": "Multicor / Multimaterial",
+ "what": "Faz a torre de limpeza ser impressa somente nas camadas em que realmente há troca de filamento. Nas demais camadas ela é pulada. Está marcada como beta (em teste).",
+ "how": "Em camadas sem troca, não há nada para limpar, então a torre some e economiza tempo e plástico. Nas camadas com troca, o cabeçote desce até a torre, que fica mais baixa que a peça, e isso exige que ele alcance esse ponto sem bater em nada já impresso.",
+ "more_title": "Ligado", "more": "Menos plástico e tempo gastos na torre, mas há risco de colisão do cabeçote com a peça se a geometria for desfavorável.",
+ "less_title": "Desligado", "less": "A torre sobe em todas as camadas, mais segura e previsível, porém consome mais material.",
+ "recommended": "Mantenha desligado, a menos que queira economizar material em peças multicoloridas com poucas trocas.",
+ "warn": "Não funciona junto com timelapse suave ou detecção de aglomeração, que exigem torre em todas as camadas.",
+ "illus": {"type": "tower"}
+},
+"wipe_tower_sparse_layers_combination": {
+ "category": "Multicor / Multimaterial",
+ "what": "Junta várias camadas seguidas da torre de limpeza que não têm troca de filamento em uma única camada mais grossa, como se fizesse uma 'camada dupla ou tripla'.",
+ "how": "Em vez de imprimir uma camada fina de torre por vez, o fatiador imprime uma só, com a altura de todas somadas, no topo do grupo. Só junta camadas inteiras e nunca passa da altura máxima de camada do bico.",
+ "more_title": "Ligado", "more": "Torre com menos camadas, impressão mais rápida, e a torre continua acompanhando a peça sem o cabeçote descer até ela.",
+ "less_title": "Desligado", "less": "Uma camada de torre para cada camada da peça, o comportamento padrão.",
+ "values": [{"label": "Camada 0,2 mm", "value": "0,2 mm", "note": "com limite de 0,3 mm nada é combinado"}, {"label": "Camada 0,1 mm", "value": "0,1 mm", "note": "3 camadas viram 1 de 0,3 mm"}],
+ "recommended": "Vale a pena com camadas finas (0,1 mm ou menos). Com 0,2 mm normalmente não muda nada.",
+ "warn": "Não tem efeito junto com 'Sem camadas esparsas', timelapse suave ou detecção de aglomeração.",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "layers_side", "h": 0.1}}, "b": {"title": "Ligado", "illus": {"type": "layers_side", "h": 0.3}}}
+},
+"single_extruder_multi_material_priming": {
+ "category": "Multicor / Multimaterial",
+ "what": "Em impressoras com um único bico e vários filamentos, esta opção 'prepara' (purga) todos os filamentos usados na borda da frente da mesa antes de começar a imprimir.",
+ "how": "Ao preparar cada filamento, o plástico já está fluindo direito no começo da peça, sem falhas de extrusão logo após a primeira troca. O custo é um pouco de material e tempo extra no início.",
+ "more_title": "Ligado", "more": "Todos os filamentos começam 'carregados' e fluindo; ganho de confiabilidade nas primeiras trocas.",
+ "less_title": "Desligado", "less": "Começa direto a peça; economiza um pouco de plástico, mas o primeiro uso de cada filamento pode falhar.",
+ "recommended": "Deixe desligado se sua impressora já faz uma linha de purga no G-code inicial; ligue se notar falha de extrusão após as primeiras trocas.",
+ "warn": "As linhas de purga ocupam a borda frontal da mesa, então deixe esse espaço livre.",
+ "illus": {"type": "bed", "w": 220, "h": 220, "label": "Purga na borda da frente"}
+},
+"outer_wall_filament_id": {
+ "category": "Filamentos por parte",
+ "what": "Escolhe qual filamento (cor ou material) imprime as paredes externas da peça, a casca que você vê. 'Padrão' (0) usa o filamento do objeto ou da parte.",
+ "how": "Quando a impressora tem vários filamentos, você pode usar um diferente só na casca externa, por exemplo um filamento bonito por fora e um mais barato por dentro.",
+ "values": [{"label": "Padrão", "value": "0", "note": "segue o filamento do objeto"}, {"label": "Filamento 2", "value": "2", "note": "casca em outra cor ou material"}],
+ "recommended": "Mantenha em 'Padrão' (0) a menos que queira um filamento exclusivo para a casca externa.",
+ "tip": "Ótimo para usar um filamento de acabamento caro só por fora e um comum por dentro.",
+ "warn": "Cada filamento diferente gera trocas extras e mais descarte na torre de limpeza.",
+ "caption": "Paredes externas em destaque",
+ "illus": {"type": "walls", "count": 3}
+},
+"inner_wall_filament_id": {
+ "category": "Filamentos por parte",
+ "what": "Escolhe qual filamento imprime as paredes internas, as que ficam escondidas por trás da parede externa. 'Padrão' (0) usa o filamento do objeto ou da parte.",
+ "how": "Permite que as paredes de dentro usem outro material, por exemplo um mais resistente ou mais barato, enquanto a casca visível usa o filamento de acabamento.",
+ "values": [{"label": "Padrão", "value": "0", "note": "segue o filamento do objeto"}, {"label": "Outro filamento", "value": "2", "note": "estrutura em material diferente"}],
+ "recommended": "Mantenha em 'Padrão' (0). Só mude se quiser separar estrutura e acabamento em filamentos distintos.",
+ "warn": "Misturar materiais diferentes pode grudar mal entre si; teste antes com uma peça pequena.",
+ "caption": "Paredes internas, escondidas pela externa",
+ "illus": {"type": "walls", "count": 3}
+},
+"sparse_infill_filament_id": {
+ "category": "Filamentos por parte",
+ "what": "Escolhe qual filamento imprime o preenchimento esparso, aquela estrutura em padrão (grade, colmeia...) que fica dentro da peça. 'Padrão' (0) usa o filamento do objeto.",
+ "how": "Como o preenchimento não aparece por fora, você pode usá-lo com um filamento mais barato ou sobra de outra cor, economizando o material bonito para a casca.",
+ "values": [{"label": "Padrão", "value": "0", "note": "mesmo filamento do objeto"}, {"label": "Filamento barato", "value": "2", "note": "economiza o material de acabamento"}],
+ "recommended": "Mantenha 'Padrão' (0). Use outro filamento só para economizar ou aproveitar sobras.",
+ "warn": "Se a casca for translúcida ou fina, a cor do preenchimento pode aparecer por dentro.",
+ "illus": {"type": "infill", "pattern": "grid", "density": 20}
+},
+"internal_solid_filament_id": {
+ "category": "Filamentos por parte",
+ "what": "Escolhe qual filamento imprime o preenchimento sólido interno, as camadas totalmente preenchidas que ficam escondidas dentro da peça, por exemplo sob o topo.",
+ "how": "Essas camadas sólidas servem de apoio às superfícies de cima. Você pode escolher outro filamento para elas, geralmente por economia ou para melhorar a aderência entre materiais.",
+ "values": [{"label": "Padrão", "value": "0", "note": "segue o filamento do objeto"}, {"label": "Outro filamento", "value": "2", "note": "camadas sólidas internas em outro material"}],
+ "recommended": "Mantenha 'Padrão' (0). Só mude se souber por que quer separar o material dessas camadas.",
+ "illus": {"type": "shell", "top": 4, "bottom": 3}
+},
+"top_surface_filament_id": {
+ "category": "Filamentos por parte",
+ "what": "Escolhe qual filamento imprime a superfície de cima da peça, a última camada visível. 'Padrão' (0) usa o filamento do objeto ou da parte.",
+ "how": "Permite dar à tampa da peça um acabamento diferente, como uma cor de destaque ou um material mais liso, sem trocar o resto.",
+ "values": [{"label": "Padrão", "value": "0", "note": "mesmo filamento do objeto"}, {"label": "Cor de destaque", "value": "2", "note": "topo em outra cor"}],
+ "recommended": "Mantenha 'Padrão' (0). Use outro filamento quando quiser o topo em outra cor ou acabamento.",
+ "tip": "Um topo de outra cor é um jeito simples de fazer peças bicolores com poucas trocas.",
+ "illus": {"type": "shell", "top": 5, "bottom": 3}
+},
+"bottom_surface_filament_id": {
+ "category": "Filamentos por parte",
+ "what": "Escolhe qual filamento imprime a superfície de baixo da peça, a que toca a mesa. 'Padrão' (0) usa o filamento do objeto ou da parte.",
+ "how": "Útil para usar na base um material que gruda melhor na mesa ou uma cor diferente, mantendo o resto da peça em outro filamento.",
+ "values": [{"label": "Padrão", "value": "0", "note": "mesmo filamento do objeto"}, {"label": "Filamento de base", "value": "2", "note": "bom para aderir à mesa"}],
+ "recommended": "Mantenha 'Padrão' (0). Mude só se a base precisar de um material específico.",
+ "warn": "O filamento da primeira camada precisa grudar bem na sua mesa; teste antes de uma impressão longa.",
+ "illus": {"type": "shell", "top": 3, "bottom": 5}
+},
+"wipe_tower_filament": {
+ "category": "Filamentos por parte",
+ "what": "Define qual filamento forma a parede externa da torre de limpeza. Com 0, o fatiador escolhe sozinho um disponível, preferindo um que não seja solúvel.",
+ "how": "A torre é impressa em camadas; seu perímetro (contorno) usa o filamento escolhido aqui para ficar firme, enquanto o miolo recebe o descarte de várias cores.",
+ "values": [{"label": "Automático", "value": "0", "note": "o fatiador escolhe"}, {"label": "Filamento específico", "value": "1", "note": "ex.: o mais rígido"}],
+ "recommended": "Deixe em 0 (automático). Escolha um filamento só se quiser que a torre seja sempre de um material firme.",
+ "tip": "Evite filamento flexível ou solúvel na parede da torre; ele deixa a torre mole.",
+ "illus": {"type": "tower"}
+},
+"ooze_prevention": {
+ "category": "Multicor / Multimaterial",
+ "what": "Esfria um pouco os bicos que não estão em uso, em impressoras com mais de um extrusor, para que o plástico não escorra pela ponta enquanto esperam.",
+ "how": "Plástico quente parado no bico vaza e suja a peça. Baixando a temperatura do bico inativo, o filamento fica mais firme e vaza menos; antes de usá-lo de novo ele volta a esquentar.",
+ "more_title": "Ligado", "more": "Menos fiapos e manchas de bicos parados, porém com pausas para reaquecer a cada troca.",
+ "less_title": "Desligado", "less": "Troca mais rápida, mas o bico inativo pode pingar na peça.",
+ "recommended": "Ligue em impressoras com vários extrusores independentes quando notar fiapos ou gotas. Em um bico único não faz diferença.",
+ "warn": "O reaquecimento adiciona tempo; combine com 'Tempo de pré-aquecimento' para reduzir a espera.",
+ "illus": {"type": "scale", "min": 150, "max": 260, "unit": "°C", "grad": "temp", "left": "bico frio", "right": "bico quente", "markers": [{"v": 210, "t": "ativo (ex.: PLA)", "rec": true}, {"v": 205, "t": "em espera"}]}
+},
+"standby_temperature_delta": {
+ "category": "Multicor / Multimaterial",
+ "what": "Quantos graus a temperatura de um extrusor inativo cai em relação à de impressão. O valor é negativo: -5 significa 5 °C a menos.",
+ "how": "Com a prevenção de escorrimento ligada, o bico em espera trabalha com a temperatura normal somada a este valor. Se o filamento já tem uma 'temperatura ociosa' própria diferente de zero, este número é ignorado.",
+ "more_title": "Mais negativo", "more": "Bico mais frio na espera: menos escorrimento, mas reaquecimento mais demorado.",
+ "less_title": "Perto de zero", "less": "Reaquece rápido, porém pode continuar pingando.",
+ "values": [{"label": "Leve", "value": "-5 °C", "note": "padrão, quase sem espera"}, {"label": "Moderado", "value": "-15 °C", "note": "reduz bem o vazamento"}, {"label": "Forte", "value": "-30 °C", "note": "pede pré-aquecimento"}],
+ "recommended": "Comece com -5 °C (padrão). Aumente para -15 °C se ainda houver fios de plástico entre trocas.",
+ "illus": {"type": "scale", "min": -40, "max": 0, "unit": "°C", "grad": "temp", "left": "muito mais frio", "right": "mesma temperatura", "markers": [{"v": -5, "t": "padrão", "rec": true}, {"v": -15, "t": "moderado"}, {"v": -30, "t": "forte"}]}
+},
+"preheat_time": {
+ "category": "Multicor / Multimaterial",
+ "what": "Quanto tempo antes da troca de ferramenta o fatiador começa a esquentar o próximo bico, enquanto o atual ainda imprime. Vai de 0 a 120 segundos.",
+ "how": "O fatiador insere um comando de temperatura (M104) com essa antecedência, para o próximo bico chegar quente na hora da troca, sem a impressora ficar parada esperando.",
+ "more_title": "Mais tempo", "more": "O bico chega quente com folga, mas pode gastar energia e escorrer se esquentar cedo demais.",
+ "less_title": "Menos tempo", "less": "Menos espera à toa, porém o bico pode não estar quente na troca e causar pausa.",
+ "values": [{"label": "Desativado", "value": "0 s", "note": "esquenta só na hora"}, {"label": "Padrão", "value": "30 s", "note": "equilíbrio típico"}, {"label": "Bico lento p/ esquentar", "value": "60 s", "note": "extrusores de maior massa"}],
+ "recommended": "Mantenha 30 s. Aumente se a impressora fica esperando o bico esquentar a cada troca.",
+ "illus": {"type": "scale", "min": 0, "max": 120, "unit": "s", "grad": "none", "left": "sem antecipação", "right": "muita antecipação", "markers": [{"v": 0, "t": "desligado"}, {"v": 30, "t": "padrão", "rec": true}, {"v": 60, "t": "lento"}]}
+},
+"preheat_steps": {
+ "category": "Multicor / Multimaterial",
+ "what": "Número de comandos de pré-aquecimento (como M104.1) inseridos antes de uma troca de ferramenta. É útil apenas para a Prusa XL; nas outras impressoras use 1.",
+ "how": "Em vez de um único comando de aquecimento, o fatiador distribui vários, em etapas, durante o tempo de pré-aquecimento. A Prusa XL usa esse formato para aquecer cada cabeçote de forma gradual.",
+ "values": [{"label": "Maioria das impressoras", "value": "1", "note": "um único comando"}, {"label": "Prusa XL", "value": "2 a 5", "note": "conforme o firmware"}],
+ "recommended": "Deixe em 1. Só aumente em uma Prusa XL, seguindo a recomendação do perfil do fabricante.",
+ "warn": "Em outras impressoras, comandos como M104.1 podem não ser reconhecidos pelo firmware.",
+ "illus": {"type": "gcode", "lines": ["M104.1 T1 S190", "M104.1 T1 S200", "M104.1 T1 S210", "T1"], "hl": 0}
+},
+"flush_into_infill": {
+ "category": "Opções de descarte",
+ "what": "Faz o descarte de plástico feito após cada troca de filamento acontecer dentro do preenchimento da própria peça, em vez de ir só para a torre de limpeza.",
+ "how": "Ao trocar de cor, sobra plástico misturado no bico. Em vez de jogar tudo fora na torre, esse resto é usado para preencher o interior da peça, reduzindo desperdício e tempo.",
+ "more_title": "Ligado", "more": "Menos desperdício e impressão mais rápida, mas o preenchimento pode ficar com cor misturada.",
+ "less_title": "Desligado", "less": "Todo descarte vai para a torre; mais plástico gasto, interior sempre da cor certa.",
+ "recommended": "Ligue para economizar material, se as paredes forem opacas.",
+ "warn": "Se as paredes forem de filamento transparente, a mistura de cores do interior ficará visível. Só funciona com a torre de limpeza ativada.",
+ "caption": "O descarte entra no preenchimento escondido",
+ "illus": {"type": "infill", "pattern": "grid", "density": 20}
+},
+"flush_into_objects": {
+ "category": "Opções de descarte",
+ "what": "Marca este objeto específico como 'lixeira' para o descarte de plástico das trocas de filamento. As cores dele ficam misturadas como resultado.",
+ "how": "Em vez de ir para a torre de limpeza, o plástico de purga é gasto dentro deste objeto. Isso poupa filamento e tempo, e é bom para peças 'de sacrifício' ou que não precisam de cor exata.",
+ "more_title": "Ligado", "more": "O objeto serve de depósito de descarte; menos resíduos, mas com cores misturadas nele.",
+ "less_title": "Desligado", "less": "O objeto não recebe descarte e fica com as cores corretas.",
+ "recommended": "Deixe desligado nas peças principais. Ligue só em objetos onde a cor interna não importa.",
+ "warn": "Só tem efeito se a torre de limpeza estiver ativada.",
+ "illus": {"type": "card", "title": "Descarte dentro do objeto", "items": ["Troca de cor deixa resto de plástico no bico", "O resto é gasto dentro deste objeto", "Economiza filamento e tempo", "A cor do objeto fica misturada"]}
+},
+"flush_into_support": {
+ "category": "Opções de descarte",
+ "what": "Faz o descarte de plástico das trocas de filamento acontecer dentro das estruturas de suporte da peça, que serão removidas e jogadas fora de qualquer jeito.",
+ "how": "Como o suporte é descartável, é um ótimo lugar para gastar o plástico misturado. Isso reduz o descarte na torre de limpeza e encurta o tempo total.",
+ "more_title": "Ligado", "more": "Menos desperdício e menos tempo; o suporte fica manchado, o que não importa.",
+ "less_title": "Desligado", "less": "O descarte vai todo para a torre de limpeza.",
+ "recommended": "Deixe ligado (padrão). É um ganho sem prejuízo para a peça.",
+ "tip": "Funciona quando há suporte nas camadas onde a troca acontece.",
+ "warn": "Só tem efeito com a torre de limpeza ativada.",
+ "caption": "O suporte, que será descartado, recebe o descarte",
+ "illus": {"type": "support", "style": "normal", "gap": 0.2}
+},
+"interlocking_beam": {
+ "category": "Multicor / Multimaterial",
+ "what": "Cria uma estrutura de 'vigas' que se encaixam nos pontos onde dois filamentos diferentes se tocam, como dentes de uma engrenagem prendendo uma parte na outra.",
+ "how": "Materiais diferentes colam mal entre si. Com as vigas, as duas partes ficam entrelaçadas mecanicamente, e a peça fica bem mais resistente a se separar na emenda.",
+ "more_title": "Ligado", "more": "Emenda entre materiais muito mais firme, porém com uma textura de trama na junção e mais tempo de fatiamento.",
+ "less_title": "Desligado", "less": "Junção lisa, mas depende só da adesão do plástico entre os dois materiais.",
+ "recommended": "Ligue em peças multimaterial que sofrem esforço, principalmente com materiais que colam mal, como PLA com TPU.",
+ "tip": "Ajuste largura, profundidade e camadas das vigas nas opções abaixo desta.",
+ "illus": {"type": "card", "title": "Vigas de encaixe", "items": ["Aparecem onde dois filamentos se encontram", "Entrelaçam as duas partes como dentes", "Aumentam a resistência da emenda", "Úteis com materiais que não aderem bem"]}
+},
+"toolchange_ordering": {
+ "category": "Multicor / Multimaterial",
+ "what": "Define em que ordem os filamentos são usados dentro de cada camada. 'Padrão' começa pelo último usado, para reduzir o número de trocas. 'Cíclico' usa uma sequência fixa em toda camada.",
+ "how": "No modo padrão, o fatiador faz o menor número possível de trocas. No cíclico, aceita mais trocas para dar tempo de cada camada esfriar entre passadas, o que melhora o acabamento da superfície.",
+ "values": [{"label": "Padrão", "value": "Padrão", "note": "menos trocas, mais rápido"}, {"label": "Cíclico", "value": "Cíclico", "note": "melhor acabamento, mais lento"}],
+ "recommended": "Use 'Padrão'. Escolha 'Cíclico' só se a qualidade de superfície for mais importante que a velocidade.",
+ "warn": "O modo cíclico gera mais trocas de ferramenta e mais descarte na torre.",
+ "illus": {"type": "card", "title": "Ordem das trocas por camada", "items": ["Padrão: começa pelo último filamento usado", "Padrão: o menor número de trocas", "Cíclico: mesma sequência em toda camada", "Cíclico: mais trocas, mais tempo para esfriar"]}
+},
+"toolchange_cyclic_order": {
+ "category": "Multicor / Multimaterial",
+ "what": "Campo de texto onde você escreve a sequência de filamentos do modo cíclico, com os números separados por vírgula, por exemplo 3,2,1,4. Vazio significa ordem crescente.",
+ "how": "Cada camada imprime seus filamentos seguindo essa sequência. Filamentos que não estão na lista são impressos por último, em ordem crescente.",
+ "values": [{"label": "Vazio", "value": "(em branco)", "note": "1, 2, 3, 4..."}, {"label": "Personalizada", "value": "3,2,1,4", "note": "começa pelo filamento 3"}],
+ "recommended": "Deixe vazio. Preencha só se quiser uma ordem específica, e apenas com o modo cíclico ativado.",
+ "tip": "Coloque por último o filamento que imprime detalhes pequenos, para não serem derrubados.",
+ "illus": {"type": "gcode", "lines": ["; ordem cíclica", "T3 ; primeiro", "T2", "T1", "T4 ; último"], "hl": 0}
+},
+"toolchange_cyclic_first_layer": {
+ "category": "Multicor / Multimaterial",
+ "what": "Aplica a ordem cíclica também à primeira camada. Por padrão ela fica desligada, porque a primeira camada tem uma ordem própria, pensada para aderir bem à mesa.",
+ "how": "Na primeira camada, os filamentos de detalhes pequenos e frágeis são impressos por último, para que as trocas e deslocamentos não soltem partes mal coladas. Ligar esta opção abre mão disso.",
+ "more_title": "Ligado", "more": "Mesma sequência em todas as camadas, inclusive a primeira, com risco de soltar partes frágeis.",
+ "less_title": "Desligado", "less": "A primeira camada usa a ordem otimizada para aderência (o recomendado).",
+ "recommended": "Deixe desligado. A vantagem do modo cíclico (esfriar entre passadas) não vale para a primeira camada.",
+ "illus": {"type": "layers_side", "h": 0.2, "first": true}
+},
+"interface_shells": {
+ "category": "Qualidade",
+ "what": "Força a criação de paredes sólidas entre materiais ou volumes vizinhos, em vez de deixar um tocar o outro diretamente por dentro.",
+ "how": "Cada região ganha casca própria na fronteira. Isso é útil com materiais translúcidos, em que o interior apareceria, ou com suporte solúvel colocado manualmente, que precisa de uma casca separando-o da peça.",
+ "more_title": "Ligado", "more": "Separação nítida entre materiais, porém mais paredes e um pouco mais de plástico.",
+ "less_title": "Desligado", "less": "Materiais vizinhos se encontram sem casca na fronteira.",
+ "recommended": "Deixe desligado. Ligue em impressões com vários materiais transparentes ou com suporte solúvel manual.",
+ "illus": {"type": "shell", "top": 3, "bottom": 3}
+},
+"mmu_segmented_region_max_width": {
+ "category": "Multicor / Multimaterial",
+ "what": "Largura máxima de uma região pintada com uma cor (região segmentada) em peças multicoloridas. O valor 0 desativa o recurso.",
+ "how": "Regiões de cor muito largas são limitadas a essa largura, o que ajuda a manter a cor apenas perto da superfície em vez de tomar a peça inteira. É um ajuste avançado de multicor.",
+ "more_title": "Maior", "more": "Permite regiões coloridas mais largas.",
+ "less_title": "Menor", "less": "Limita a cor a faixas estreitas.",
+ "values": [{"label": "Desativado", "value": "0 mm", "note": "sem limite (padrão)"}, {"label": "Limite pequeno", "value": "2 mm", "note": "cor só perto da superfície"}],
+ "recommended": "Deixe em 0 mm. Só mexa se souber que precisa limitar a largura de áreas coloridas.",
+ "illus": {"type": "scale", "min": 0, "max": 10, "unit": "mm", "grad": "none", "left": "desativado", "right": "mais largo", "markers": [{"v": 0, "t": "desativado", "rec": true}, {"v": 2, "t": "estreito"}, {"v": 5, "t": "médio"}]}
+},
+"mmu_segmented_region_interlocking_depth": {
+ "category": "Multicor / Multimaterial",
+ "what": "Profundidade do entrelaçamento entre regiões de cores diferentes. Em camadas alternadas, a região colorida é limitada a essa profundidade. Zero desativa.",
+ "how": "Ao limitar a cor a camadas alternadas, as cores se alternam e formam dentes que se travam entre si, melhorando a união entre elas. É ignorado se 'Usar entrelaçamento por vigas' estiver ligado.",
+ "more_title": "Maior", "more": "Dentes mais fundos e emenda mais firme, mas a cor 'invade' mais.",
+ "less_title": "Menor", "less": "Emenda mais rasa e mais limpa.",
+ "values": [{"label": "Desativado", "value": "0 mm", "note": "padrão"}, {"label": "Leve", "value": "0,5 mm", "note": "entrelaça pouco"}, {"label": "Forte", "value": "1,5 mm", "note": "emenda bem travada"}],
+ "recommended": "Deixe em 0 mm; para peças bicolores frágeis, teste 0,5 a 1 mm.",
+ "illus": {"type": "scale", "min": 0, "max": 3, "unit": "mm", "grad": "none", "left": "sem entrelaçar", "right": "bem fundo", "markers": [{"v": 0, "t": "desativado", "rec": true}, {"v": 0.5, "t": "leve"}, {"v": 1.5, "t": "forte"}]}
+},
+"interlocking_beam_width": {
+ "category": "Multicor / Multimaterial",
+ "what": "A largura de cada viga da estrutura de entrelaçamento que une dois filamentos diferentes. O padrão é 0,8 mm.",
+ "how": "Vigas mais largas são mais fortes e mais fáceis de imprimir; as mais estreitas deixam o encaixe mais fino e com mais pontos de contato.",
+ "more_title": "Mais larga", "more": "Viga mais robusta, com menos dentes de encaixe.",
+ "less_title": "Mais estreita", "less": "Mais dentes, porém cada um mais frágil.",
+ "values": [{"label": "Fina", "value": "0,6 mm", "note": "bico de 0,4 mm, detalhe"}, {"label": "Padrão", "value": "0,8 mm", "note": "duas linhas de 0,4 mm"}, {"label": "Larga", "value": "1,2 mm", "note": "mais firme"}],
+ "recommended": "Mantenha 0,8 mm (cerca de duas linhas de um bico de 0,4 mm).",
+ "illus": {"type": "lines_top", "kind": "inner", "compare": [0.4, 0.8], "labels": ["estreita (0,4 mm)", "padrão (0,8 mm)"]}
+},
+"interlocking_orientation": {
+ "category": "Multicor / Multimaterial",
+ "what": "O ângulo de orientação das vigas de entrelaçamento, em graus, de 0 a 360. O padrão é 22,5°.",
+ "how": "Define para qual direção as vigas apontam no plano da mesa. Um ângulo diagonal costuma evitar que as vigas fiquem alinhadas com as paredes ou com o preenchimento, o que reduz marcas.",
+ "more_title": "Mudar o ângulo", "more": "Gira o padrão de vigas; muda só como a trama aparece e se alinha com outras linhas.",
+ "less_title": "Padrão 22,5°", "less": "Ângulo diagonal já escolhido para um bom resultado geral.",
+ "values": [{"label": "Padrão", "value": "22,5°", "note": "diagonal suave"}, {"label": "Reto", "value": "0°", "note": "alinha com o eixo X"}, {"label": "Diagonal", "value": "45°", "note": "outra alternativa"}],
+ "recommended": "Mantenha 22,5°. Ângulos diferentes raramente fazem diferença visível.",
+ "illus": {"type": "scale", "min": 0, "max": 360, "unit": "°", "grad": "none", "left": "0°", "right": "360°", "markers": [{"v": 0, "t": "reto"}, {"v": 22.5, "t": "padrão", "rec": true}, {"v": 45, "t": "diagonal"}]}
+},
+"interlocking_beam_layer_count": {
+ "category": "Multicor / Multimaterial",
+ "what": "A altura das vigas de entrelaçamento, medida em número de camadas. O padrão é 2 camadas.",
+ "how": "Cada viga ocupa essa quantidade de camadas na vertical antes de a estrutura se repetir. Menos camadas dão mais resistência, mas a impressão fica mais sujeita a defeitos.",
+ "more_title": "Mais camadas", "more": "Vigas mais altas, mais fáceis de imprimir, porém com menos encaixes e emenda menos firme.",
+ "less_title": "Menos camadas", "less": "Emenda mais forte, mas mais propensa a falhas de impressão.",
+ "values": [{"label": "Mínimo", "value": "1 camada", "note": "mais forte, mais arriscado"}, {"label": "Padrão", "value": "2 camadas", "note": "equilíbrio"}, {"label": "Alto", "value": "4 camadas", "note": "mais fácil de imprimir"}],
+ "recommended": "Mantenha 2 camadas. Reduza para 1 só se a imprimir bem e quiser máxima resistência.",
+ "illus": {"type": "layers_side", "compare": [0.2, 0.4], "labels": ["1 camada", "2 camadas"]}
+},
+"interlocking_depth": {
+ "category": "Multicor / Multimaterial",
+ "what": "Até que distância, a partir da fronteira entre dois filamentos, a estrutura de entrelaçamento é gerada. A distância é medida em células (os 'quadradinhos' da trama).",
+ "how": "Quanto mais células, mais fundo as vigas entram em cada material e mais área de contato existe entre eles. Poucas células resultam em aderência fraca.",
+ "more_title": "Mais células", "more": "Entrelaçamento mais profundo e emenda mais forte.",
+ "less_title": "Menos células", "less": "Aderência fraca, mas menos alteração visual.",
+ "values": [{"label": "Mínimo", "value": "1 célula", "note": "aderência fraca"}, {"label": "Padrão", "value": "2 células", "note": "bom equilíbrio"}, {"label": "Reforçado", "value": "4 células", "note": "peças sob esforço"}],
+ "recommended": "Mantenha 2 células; use 3 a 4 para peças que serão forçadas.",
+ "illus": {"type": "scale", "min": 0, "max": 6, "unit": "células", "grad": "none", "left": "raso", "right": "fundo", "markers": [{"v": 1, "t": "fraco"}, {"v": 2, "t": "padrão", "rec": true}, {"v": 4, "t": "reforçado"}]}
+},
+"interlocking_boundary_avoidance": {
+ "category": "Multicor / Multimaterial",
+ "what": "Distância do lado de fora da peça em que o entrelaçamento NÃO é criado, medida em células. Serve para manter as vigas longe da superfície externa.",
+ "how": "Se as vigas chegassem até a parede externa, a trama poderia aparecer ou deixar marcas visíveis. Com esta margem, o entrelaçamento fica escondido dentro da peça.",
+ "more_title": "Mais células", "more": "Superfície externa mais limpa, mas a trama começa mais para dentro.",
+ "less_title": "Menos células", "less": "As vigas chegam perto da superfície e podem aparecer.",
+ "values": [{"label": "Sem margem", "value": "0 células", "note": "vigas até a borda"}, {"label": "Padrão", "value": "2 células", "note": "trama escondida"}, {"label": "Margem grande", "value": "4 células", "note": "peças finas"}],
+ "recommended": "Mantenha 2 células. Aumente se as vigas aparecerem na superfície.",
+ "illus": {"type": "scale", "min": 0, "max": 6, "unit": "células", "grad": "none", "left": "até a borda", "right": "bem afastado", "markers": [{"v": 0, "t": "sem margem"}, {"v": 2, "t": "padrão", "rec": true}, {"v": 4, "t": "grande"}]}
+},
+"skirt_loops": {
+ "category": "Saia (skirt)",
+ "what": "Quantas voltas tem a saia, o contorno que a impressora desenha em volta da peça, sem encostar nela, antes de começar a imprimir. Zero desliga a saia.",
+ "how": "A saia faz o bico começar a extrudar com fluxo estável antes da peça de verdade. Também mostra, ao vivo, se a primeira camada e o nivelamento estão corretos.",
+ "more_title": "Mais voltas", "more": "Mais plástico preparado e mais fácil de ver como a primeira camada está, com um pouco de material e tempo a mais.",
+ "less_title": "Menos voltas", "less": "Economia de plástico, mas o bico pode começar a peça ainda sem fluxo estável.",
+ "values": [{"label": "Desligada", "value": "0", "note": "sem saia"}, {"label": "Padrão", "value": "1", "note": "suficiente para a maioria"}, {"label": "Com preparação", "value": "2 a 3", "note": "se o bico demora a fluir"}],
+ "recommended": "Use 1 volta. Aumente para 2 ou 3 se o início da peça costuma ter falhas de extrusão.",
+ "illus": {"type": "brim", "kind": "skirt", "width": 5}
+},
+"skirt_type": {
+ "category": "Saia (skirt)",
+ "what": "Define se a saia é uma só para todos os objetos da mesa ('Combinada') ou uma saia própria para cada objeto ('Por objeto').",
+ "how": "A combinada contorna o conjunto todo, gasta menos plástico e é mais simples. A por objeto cerca cada peça separadamente, o que é útil quando as peças ficam longe umas das outras ou são impressas uma de cada vez.",
+ "values": [{"label": "Combinada", "value": "Combinada", "note": "uma saia em volta de tudo"}, {"label": "Por objeto", "value": "Por objeto", "note": "uma saia para cada peça"}],
+ "recommended": "Use 'Combinada' para a maioria dos casos. Escolha 'Por objeto' ao imprimir objeto por objeto.",
+ "illus": {"type": "compare", "a": {"title": "Combinada", "illus": {"type": "brim", "kind": "skirt", "width": 6}}, "b": {"title": "Por objeto", "illus": {"type": "brim", "kind": "skirt", "width": 3}}}
+},
+"min_skirt_length": {
+ "category": "Saia (skirt)",
+ "what": "Quantidade mínima de filamento, em mm de fio puxado, que a saia deve gastar. Zero desativa. O fatiador adiciona voltas até atingir esse comprimento.",
+ "how": "Serve para garantir que o bico fique bem preparado quando a impressora não faz uma linha de purga no início. A saia passa a ter quantas voltas forem precisas para gastar essa quantidade.",
+ "more_title": "Maior", "more": "Mais voltas e bico mais bem preparado, com mais gasto de plástico.",
+ "less_title": "Menor", "less": "Menos preparação; com 0, vale só o número de voltas da saia.",
+ "values": [{"label": "Desligado", "value": "0 mm", "note": "padrão"}, {"label": "Sem linha de purga", "value": "100 mm", "note": "prepara o bico"}, {"label": "Bico lento", "value": "250 mm", "note": "filamento difícil"}],
+ "recommended": "Deixe em 0. Use ~100 mm se sua impressora não tem linha de purga no G-code inicial.",
+ "warn": "O número final de voltas não conta na organização dos objetos; se a saia ficar grande, aumente a distância entre peças.",
+ "illus": {"type": "scale", "min": 0, "max": 400, "unit": "mm", "grad": "none", "left": "nada", "right": "muito plástico", "markers": [{"v": 0, "t": "desligado", "rec": true}, {"v": 100, "t": "sem purga"}, {"v": 250, "t": "forte"}]}
+},
+"skirt_distance": {
+ "category": "Saia (skirt)",
+ "what": "A distância entre a saia e a peça (ou a aba, se houver). Funciona como o 'vão' que separa o contorno da saia do objeto.",
+ "how": "Com um vão maior, a saia fica mais longe e ocupa mais espaço da mesa. Com vão menor, fica colada à peça, o que pode ajudar como proteção contra vento, mas gasta menos área.",
+ "more_title": "Maior", "more": "Saia mais afastada e fácil de separar, porém ocupa mais mesa.",
+ "less_title": "Menor", "less": "Saia perto da peça, mais compacta; cuidado para não encostar na aba.",
+ "values": [{"label": "Próxima", "value": "1 mm", "note": "compacta"}, {"label": "Padrão", "value": "2 mm", "note": "bom para a maioria"}, {"label": "Afastada", "value": "5 mm", "note": "evita encostar na aba"}],
+ "recommended": "Mantenha 2 mm. Aumente se usa aba larga ou quer folga clara.",
+ "illus": {"type": "scale", "min": 0, "max": 15, "unit": "mm", "grad": "none", "left": "colada", "right": "afastada", "markers": [{"v": 1, "t": "próxima"}, {"v": 2, "t": "padrão", "rec": true}, {"v": 5, "t": "afastada"}]}
+},
+"skirt_start_angle": {
+ "category": "Saia (skirt)",
+ "what": "O ângulo, a partir do centro do objeto, em que a saia começa a ser desenhada. Zero é o ponto mais à direita e ângulos positivos giram no sentido anti-horário.",
+ "how": "Define de onde o bico parte para desenhar a saia. Assim você escolhe um canto da mesa onde o início da saia (às vezes irregular) fique, e longe de lugares críticos.",
+ "values": [{"label": "Direita", "value": "0°", "note": "ponto mais à direita"}, {"label": "Padrão", "value": "-135°", "note": "canto frontal esquerdo"}, {"label": "Esquerda", "value": "180°", "note": "lado oposto à direita"}],
+ "recommended": "Mantenha -135°. Mude só se o ponto de início da saia atrapalhar algo na mesa.",
+ "illus": {"type": "scale", "min": -180, "max": 180, "unit": "°", "grad": "none", "left": "-180°", "right": "180°", "markers": [{"v": -135, "t": "padrão", "rec": true}, {"v": 0, "t": "direita"}, {"v": 90, "t": "fundo"}]}
+},
+"skirt_speed": {
+ "category": "Saia (skirt)",
+ "what": "A velocidade com que a saia é impressa, em mm/s. Zero significa usar a velocidade normal da camada.",
+ "how": "A saia é só um aquecimento do bico, então não precisa de pressa nem de acabamento. Velocidade moderada ajuda o fluxo a estabilizar antes da peça.",
+ "more_title": "Mais rápido", "more": "Saia termina rápido, porém o fluxo tem menos tempo de se estabilizar.",
+ "less_title": "Mais devagar", "less": "Mais tempo preparando o bico e linha mais uniforme.",
+ "values": [{"label": "Cuidadosa", "value": "30 mm/s", "note": "ajuda a avaliar a 1ª camada"}, {"label": "Padrão", "value": "50 mm/s", "note": "bom equilíbrio"}, {"label": "Rápida", "value": "100 mm/s", "note": "se a prioridade é tempo"}],
+ "recommended": "Mantenha 50 mm/s. Use 0 se preferir a velocidade da primeira camada.",
+ "illus": {"type": "scale", "min": 0, "max": 150, "unit": "mm/s", "grad": "speed", "left": "mais lento", "right": "mais rápido", "markers": [{"v": 30, "t": "cuidadosa"}, {"v": 50, "t": "padrão", "rec": true}, {"v": 100, "t": "rápida"}]}
+},
+"skirt_height": {
+ "category": "Saia (skirt)",
+ "what": "Quantas camadas de altura a saia tem. Normalmente é apenas uma, só uma linha plana no chão em volta da peça.",
+ "how": "Com mais camadas, a saia vira uma parede baixa em volta da peça. Se o 'Escudo contra correntes de ar' estiver ligado, ele sobe até a altura da peça e esta opção deixa de valer.",
+ "more_title": "Mais camadas", "more": "Parede mais alta, que serve de proteção contra vento, com mais plástico e tempo.",
+ "less_title": "1 camada", "less": "Só uma linha rasa, suficiente para preparar o bico.",
+ "values": [{"label": "Padrão", "value": "1 camada", "note": "só preparo do bico"}, {"label": "Proteção leve", "value": "5 camadas", "note": "corta um pouco de vento"}, {"label": "Parede", "value": "10 camadas", "note": "mais barreira"}],
+ "recommended": "Mantenha 1 camada. Para proteger ABS/ASA contra corrente de ar, use o escudo.",
+ "illus": {"type": "scale", "min": 0, "max": 10, "unit": "camadas", "grad": "none", "left": "rasa", "right": "alta", "markers": [{"v": 1, "t": "padrão", "rec": true}, {"v": 5, "t": "leve"}, {"v": 10, "t": "parede"}]}
+},
+"draft_shield": {
+ "category": "Saia (skirt)",
+ "what": "Faz a saia subir até a altura da maior peça, formando uma parede em volta que protege a impressão contra correntes de ar. É um 'escudo' contra vento.",
+ "how": "Materiais como ABS e ASA empenam (entortam e descolam) quando o ar frio bate neles. O escudo segura o calor ao redor da peça. Normalmente só é necessário em impressoras abertas, sem cabine.",
+ "more_title": "Ativado", "more": "Peça protegida do vento e do frio, mas gasta mais plástico e tempo.",
+ "less_title": "Desativado", "less": "Usa apenas a altura da saia configurada, em geral uma camada.",
+ "recommended": "Deixe desativado. Ative em impressoras abertas ao imprimir ABS ou ASA, ou em locais com correntes de ar.",
+ "tip": "Em impressoras fechadas, o escudo costuma ser desnecessário.",
+ "illus": {"type": "card", "title": "Escudo contra correntes de ar", "items": ["Parede em volta da peça, da altura dela", "Protege ABS e ASA do empenamento", "Mais útil em impressoras sem cabine", "Gasta mais plástico e tempo"]}
+},
+"single_loop_draft_shield": {
+ "category": "Saia (skirt)",
+ "what": "Depois da primeira camada, limita a saia ou o escudo a uma única volta, mesmo que você tenha configurado várias voltas.",
+ "how": "A primeira camada usa todas as voltas para preparar o bico; nas camadas de cima só uma volta é mantida. Isso economiza filamento, mas uma parede de uma linha só é fina e pode empenar ou rachar.",
+ "more_title": "Ligado", "more": "Economiza plástico, porém a parede do escudo fica mais frágil.",
+ "less_title": "Desligado", "less": "Todas as voltas continuam nas camadas de cima, mais firmes.",
+ "recommended": "Deixe desligado. Ligue só quando quiser economizar com um escudo alto.",
+ "warn": "Uma parede de uma só linha pode entortar ou rachar em escudos muito altos.",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "brim", "kind": "skirt", "width": 6}}, "b": {"title": "Ligado", "illus": {"type": "brim", "kind": "skirt", "width": 2}}}
+},
+"brim_type": {
+ "category": "Aba (brim)",
+ "what": "Controla onde o fatiador cria a aba (brim), uma faixa plana de plástico ao redor da base da peça que aumenta a área de contato com a mesa. Pode ser por fora, por dentro, ambos ou nenhuma.",
+ "how": "A aba funciona como uma 'aba de chapéu': segura os cantos da peça na mesa e evita que descolem. No modo automático, o fatiador calcula a largura da aba conforme a peça.",
+ "values": [{"label": "Automática", "value": "Auto", "note": "calcula a largura sozinha"}, {"label": "Só por fora", "value": "Externa", "note": "o mais comum"}, {"label": "Por fora e dentro", "value": "Ambas", "note": "peças com furos grandes"}, {"label": "Sem aba", "value": "Nenhuma", "note": "bases largas e aderentes"}],
+ "recommended": "Use 'Auto' ou 'Externa' em peças finas, altas, ou de material que empena (ABS, ASA, nylon). Sem aba para PLA em base larga.",
+ "tip": "A aba é removida depois da impressão; quanto mais larga, mais demorada de tirar.",
+ "illus": {"type": "brim", "kind": "brim", "width": 5}
+},
+"brim_width": {
+ "category": "Aba (brim)",
+ "what": "A distância da peça até a borda da aba, ou seja, quanto a aba se estende para fora. Zero significa sem aba.",
+ "how": "Quanto mais larga, maior a área colada na mesa e mais difícil de a peça descolar nos cantos. Em contrapartida, gasta mais plástico, ocupa espaço e leva mais tempo para remover.",
+ "more_title": "Mais larga", "more": "Mais aderência, ótima contra empenamento, mas mais difícil de remover e mais material.",
+ "less_title": "Mais estreita", "less": "Fácil de remover e econômica, mas com menos segurança de aderência.",
+ "values": [{"label": "Sem aba", "value": "0 mm", "note": "base larga em PLA"}, {"label": "Leve", "value": "3 mm", "note": "peças pequenas"}, {"label": "Forte", "value": "5 a 8 mm", "note": "ABS, ASA, peças altas e finas"}, {"label": "Muito forte", "value": "10 mm", "note": "materiais difíceis"}],
+ "recommended": "Comece com 3 a 5 mm quando precisar de ajuda para grudar. Use 0 mm se a peça tem base grande.",
+ "tip": "Em ABS ou nylon grandes, 8 a 10 mm ajuda muito contra o empenamento.",
+ "illus": {"type": "brim", "kind": "brim", "width": 5}
+},
+"leading_brim_length": {
+ "category": "Aba (brim)",
+ "what": "Para impressoras de esteira (belt printers): estende a aba à frente da peça, no sentido da esteira, em toda borda voltada para baixo. É uma extensão a mais, além da largura da aba.",
+ "how": "A aba é colocada sobre a esteira antes de a peça chegar, e o canto da frente tem algo já colado para se apoiar. Mede-se sobre a esteira e soma-se à largura da aba. Deixe o vão aba-objeto em 0 para ela tocar a peça.",
+ "values": [{"label": "Desligado", "value": "0 mm", "note": "padrão"}, {"label": "Moderado", "value": "5 mm", "note": "apoio extra na frente"}, {"label": "Forte", "value": "10 mm", "note": "peças com ponta instável"}],
+ "recommended": "Deixe em 0 mm, a menos que tenha impressora de esteira e a ponta da frente da peça descole.",
+ "warn": "Só serve para impressoras de esteira inclinada. Em impressoras comuns não tem efeito prático.",
+ "illus": {"type": "scale", "min": 0, "max": 20, "unit": "mm", "grad": "none", "left": "sem extensão", "right": "bem longa", "markers": [{"v": 0, "t": "desligado", "rec": true}, {"v": 5, "t": "moderado"}, {"v": 10, "t": "forte"}]}
+},
+"extra_brim_width": {
+ "category": "Aba (brim)",
+ "what": "Para impressoras de esteira: alarga a aba para os lados, atravessando a esteira, sem estendê-la mais à frente ou atrás. É somada à largura normal da aba.",
+ "how": "Use quando a peça precisa de mais aderência ao longo do seu comprimento do que a largura da aba sozinha dá. Para estender para a frente, use o comprimento da aba frontal.",
+ "values": [{"label": "Desligado", "value": "0 mm", "note": "padrão"}, {"label": "Leve", "value": "3 mm", "note": "um pouco mais de grip"}, {"label": "Forte", "value": "8 mm", "note": "peças longas e finas"}],
+ "recommended": "Deixe em 0 mm. Aumente só em impressoras de esteira, se a peça descolar pelas laterais.",
+ "warn": "Específico de impressoras de esteira; em impressoras comuns, use a largura da aba.",
+ "illus": {"type": "scale", "min": 0, "max": 20, "unit": "mm", "grad": "none", "left": "sem extra", "right": "bem largo", "markers": [{"v": 0, "t": "desligado", "rec": true}, {"v": 3, "t": "leve"}, {"v": 8, "t": "forte"}]}
+},
+"brim_object_gap": {
+ "category": "Aba (brim)",
+ "what": "Um vão entre a linha de aba mais próxima e a peça. Deixa um espacinho vazio entre as duas para facilitar a remoção da aba depois.",
+ "how": "Sem vão, a aba gruda direto na peça e pode deixar marcas ao ser arrancada. Com um pequeno vão, ela se solta com mais facilidade, mas segura um pouco menos.",
+ "more_title": "Mais vão", "more": "Aba sai fácil e deixa menos marcas, mas segura menos a peça.",
+ "less_title": "Sem vão", "less": "Aba totalmente colada, com máxima aderência, mas mais difícil de remover.",
+ "values": [{"label": "Sem vão", "value": "0 mm", "note": "aderência máxima (padrão)"}, {"label": "Fácil de remover", "value": "0,1 mm", "note": "bom compromisso"}, {"label": "Bem solta", "value": "0,2 mm", "note": "remoção muito fácil"}],
+ "recommended": "Use 0 mm se aderência é o problema. Use 0,1 a 0,2 mm se a aba é difícil de tirar ou marca a peça.",
+ "illus": {"type": "scale", "min": 0, "max": 0.5, "unit": "mm", "grad": "none", "left": "colada", "right": "com vão", "markers": [{"v": 0, "t": "sem vão", "rec": true}, {"v": 0.1, "t": "fácil"}, {"v": 0.2, "t": "solta"}]}
+},
+"brim_flow_ratio": {
+ "category": "Aba (brim)",
+ "what": "Um fator que ajusta a quantidade de plástico usada na aba. 1 é 100% do fluxo normal; abaixo de 1 usa menos, acima de 1 usa mais.",
+ "how": "O fluxo final da aba é este valor multiplicado pelo fluxo do filamento (e pelo do objeto, se houver). Não é afetado pelo fluxo da primeira camada.",
+ "more_title": "Maior que 1", "more": "Aba mais gordinha e firme, que gruda mais, porém mais difícil de remover.",
+ "less_title": "Menor que 1", "less": "Aba mais fina e fácil de arrancar, mas mais frágil.",
+ "values": [{"label": "Mais fina", "value": "0,9", "note": "remoção fácil"}, {"label": "Padrão", "value": "1,0", "note": "fluxo normal"}, {"label": "Mais grossa", "value": "1,1", "note": "mais aderência"}],
+ "recommended": "Mantenha 1,0. Varie entre 0,9 e 1,1 só se a aba estiver falhando ou muito difícil de remover.",
+ "illus": {"type": "flow"}
+},
+"brim_use_efc_outline": {
+ "category": "Aba (brim)",
+ "what": "Faz a aba acompanhar o contorno da primeira camada já corrigido pela compensação do 'pé de elefante' (o alargamento da base da peça causado pelo peso do plástico quente).",
+ "how": "Quando essa compensação muda muito o formato da primeira camada, a aba pode ficar desalinhada. Com esta opção, a aba segue o novo contorno, que é o que de fato será impresso.",
+ "more_title": "Ligado", "more": "Aba alinhada ao contorno corrigido, bom quando a compensação altera muito a base.",
+ "less_title": "Desligado", "less": "Aba segue o contorno original do modelo (padrão).",
+ "recommended": "Deixe desligado se já funciona bem. Ligue só se a compensação do pé de elefante for grande.",
+ "warn": "Ligá-la sem necessidade pode fazer a aba se fundir com as camadas de cima.",
+ "illus": {"type": "brim", "kind": "brim", "width": 3}
+},
+"combine_brims": {
+ "category": "Aba (brim)",
+ "what": "Quando duas ou mais abas ficam próximas umas das outras, junta todas em uma só, em vez de manter abas separadas por peça.",
+ "how": "Abas coladas formam uma única folha de plástico maior, o que segura melhor as peças e evita linhas duplas nos pontos onde elas se sobrepõem.",
+ "more_title": "Ligado", "more": "Abas viram uma só, com melhor aderência entre peças próximas.",
+ "less_title": "Desligado", "less": "Cada peça mantém a própria aba.",
+ "recommended": "Ligue ao imprimir várias peças pequenas e próximas com aba. Para uma peça só, não faz diferença.",
+ "illus": {"type": "compare", "a": {"title": "Desligado", "illus": {"type": "brim", "kind": "brim", "width": 3}}, "b": {"title": "Ligado", "illus": {"type": "brim", "kind": "brim", "width": 6}}}
+},
+"brim_ears_max_angle": {
+ "category": "Aba (brim)",
+ "what": "Ângulo máximo de canto para aparecer uma 'orelha de rato' (brim ear), um disquinho de aba só nos cantos agudos. Com 0 não cria nenhuma; perto de 180 cria em tudo que não for reto.",
+ "how": "Os cantos pontudos são os que mais descolam. Em vez de uma aba contínua, o fatiador coloca discos só onde o canto fecha em ângulo agudo, gastando muito menos plástico.",
+ "more_title": "Ângulo maior", "more": "Orelhas aparecem em mais cantos, até os suaves.",
+ "less_title": "Ângulo menor", "less": "Só cantos bem agudos recebem orelha; 0 desliga.",
+ "values": [{"label": "Desligado", "value": "0°", "note": "sem orelhas"}, {"label": "Padrão", "value": "125°", "note": "cantos agudos e quase retos"}, {"label": "Quase tudo", "value": "170°", "note": "em quase qualquer curva"}],
+ "recommended": "Mantenha 125°. Use apenas com o tipo de aba de orelhas ('mouse ears').",
+ "illus": {"type": "scale", "min": 0, "max": 180, "unit": "°", "grad": "none", "left": "nenhuma orelha", "right": "orelhas em tudo", "markers": [{"v": 0, "t": "desligado"}, {"v": 125, "t": "padrão", "rec": true}, {"v": 170, "t": "quase tudo"}]}
+},
+"brim_ears_detection_length": {
+ "category": "Aba (brim)",
+ "what": "Raio de detecção das orelhas de rato. Antes de procurar cantos agudos, o contorno é simplificado; este valor é o comprimento mínimo de desvio nessa simplificação. Zero desativa.",
+ "how": "Contornos de peças curvas têm milhares de pontos minúsculos. A simplificação evita que pequenas irregularidades sejam tratadas como cantos e recebam orelha à toa.",
+ "more_title": "Maior", "more": "Ignora detalhes pequenos; menos orelhas, só em cantos bem definidos.",
+ "less_title": "Menor", "less": "Detecta mais cantos, inclusive pequenos.",
+ "values": [{"label": "Desligado", "value": "0 mm", "note": "sem detecção"}, {"label": "Padrão", "value": "1 mm", "note": "bom para a maioria"}, {"label": "Menos sensível", "value": "3 mm", "note": "só cantos grandes"}],
+ "recommended": "Mantenha 1 mm. Aumente se aparecerem orelhas demais em curvas.",
+ "illus": {"type": "scale", "min": 0, "max": 5, "unit": "mm", "grad": "none", "left": "mais sensível", "right": "menos sensível", "markers": [{"v": 0, "t": "desligado"}, {"v": 1, "t": "padrão", "rec": true}, {"v": 3, "t": "grosseiro"}]}
+},
+"brim_ears_outer_only": {
+ "category": "Aba (brim)",
+ "what": "Cria as orelhas de rato apenas no contorno externo da peça, ignorando furos e áreas internas fechadas.",
+ "how": "Cantos de furos muitas vezes não descolam e as orelhas ali só atrapalham. Limitando ao contorno de fora, você economiza plástico e evita orelhas difíceis de remover dentro dos furos.",
+ "more_title": "Ligado", "more": "Orelhas só por fora; menos plástico e limpeza mais fácil.",
+ "less_title": "Desligado", "less": "Orelhas também em furos e cantos internos.",
+ "recommended": "Ligue na maioria dos casos. Desligue se o furo tem cantos agudos que descolam.",
+ "illus": {"type": "brim", "kind": "brim", "width": 3}
+},
+"slicing_mode": {
+ "category": "Outros",
+ "what": "Modo como o fatiador interpreta a malha do modelo para decidir o que é sólido e o que é vazio. Normal, 'Par-ímpar' ou 'Fechar buracos'.",
+ "how": "Modelos mal construídos têm buracos ou partes sobrepostas. O modo 'Par-ímpar' resolve partes sobrepostas (usado em aviões 3DLabPrint); 'Fechar buracos' tapa os furos da malha. O normal serve para modelos bem feitos.",
+ "values": [{"label": "Normal", "value": "Regular", "note": "modelos bem construídos"}, {"label": "Par-ímpar", "value": "Even-odd", "note": "modelos com partes sobrepostas"}, {"label": "Fechar buracos", "value": "Close holes", "note": "malhas com furos"}],
+ "recommended": "Use 'Normal'. Mude só se a peça fatiar com partes faltando ou buracos inesperados.",
+ "warn": "'Fechar buracos' também pode tapar furos que deveriam existir.",
+ "illus": {"type": "card", "title": "Como a malha é interpretada", "items": ["Normal: padrão para modelos corretos", "Par-ímpar: resolve partes sobrepostas", "Fechar buracos: tapa furos da malha", "Troque se a fatia sair com falhas"]}
+},
+"print_sequence": {
+ "category": "Sequência",
+ "what": "Define se a impressora faz todas as peças camada por camada, juntas, ou termina uma peça inteira antes de começar a próxima.",
+ "how": "Por camada: faz uma camada de todas as peças e sobe. Por objeto: imprime um objeto até o topo e só depois o próximo. Isso reduz fiapos entre peças, mas o cabeçote precisa passar por cima das peças já prontas, então as mais altas limitam a área.",
+ "values": [{"label": "Por camada", "value": "Por camada", "note": "padrão, mais rápido e flexível"}, {"label": "Por objeto", "value": "Por objeto", "note": "uma peça por vez"}],
+ "recommended": "Use 'Por camada'. 'Por objeto' só se quiser terminar cada peça separadamente e elas forem baixas.",
+ "warn": "Em 'Por objeto', peças mais altas que o espaço livre do cabeçote podem colidir com as já impressas.",
+ "illus": {"type": "card", "title": "Ordem de impressão", "items": ["Por camada: sobe todas as peças juntas", "Por objeto: termina uma e começa a outra", "Por objeto: altura limitada pelo cabeçote", "Por objeto: menos fiapos entre peças"]}
+},
+"print_order": {
+ "category": "Sequência",
+ "what": "Ordem em que as peças de uma mesma camada são visitadas, o que controla quanto o cabeçote viaja de uma peça a outra. Veja as opções: Padrão, Como na lista, Melhor de todas e Serpentina.",
+ "how": "O padrão encadeia sempre a peça mais próxima. 'Como na lista' segue a ordem dos objetos manualmente. 'Melhor de todas' testa várias estratégias e pega a de menor trajeto. 'Serpentina' vai e volta em fileiras, ótima para grades de peças pequenas.",
+ "values": [{"label": "Padrão", "value": "Padrão", "note": "vizinho mais próximo"}, {"label": "Como na lista", "value": "Lista", "note": "ordem manual previsível"}, {"label": "Melhor de todas", "value": "Melhor", "note": "menor trajeto, fatia mais devagar"}, {"label": "Serpentina", "value": "Serpentina", "note": "grades de peças pequenas"}],
+ "recommended": "Mantenha 'Padrão'. Use 'Serpentina' para muitas peças pequenas em grade.",
+ "warn": "Com vários filamentos, o fatiador agrupa por filamento primeiro; a ordem final pode não parecer a mais curta.",
+ "illus": {"type": "card", "title": "Ordem dentro da camada", "items": ["Padrão: peça mais próxima primeiro", "Como na lista: ordem manual", "Melhor de todas: testa e escolhe a mais curta", "Serpentina: fileiras de ida e volta"]}
+},
+"spiral_mode": {
+ "category": "Modo vaso",
+ "what": "Modo vaso (spiral vase): imprime a peça como uma única parede contínua subindo em espiral, sem parar, com fundo sólido. O resultado é uma peça oca de parede simples.",
+ "how": "Em vez de fechar cada camada e subir, o bico sobe um pouquinho o tempo todo enquanto dá voltas. Não há começo nem fim de camada, portanto não há costura (a emenda vertical visível).",
+ "more_title": "Ligado", "more": "Vaso sem costura, impressão contínua e rápida, com parede de uma linha só.",
+ "less_title": "Desligado", "less": "Impressão normal em camadas, com paredes, topo e preenchimento.",
+ "recommended": "Ligue para vasos, copos e peças decorativas finas e ocas. Use bico de 0,4 mm ou maior, com uma linha de 0,4 a 0,6 mm de largura.",
+ "tip": "A espessura da parede é a largura da linha, então um bico maior dá um vaso mais firme.",
+ "warn": "Só funciona com modelos que podem ser impressos como casca única; peças com partes separadas ou topo fechado não servem.",
+ "illus": {"type": "walls", "count": 1}
+},
+"spiral_mode_smooth": {
+ "category": "Modo vaso",
+ "what": "Suaviza também os movimentos X e Y do modo vaso, para que não apareça nenhuma emenda visível, mesmo em paredes que não são retas na vertical (curvas e inclinadas).",
+ "how": "No modo vaso comum, a espiral ainda pode deixar um pequeno degrau onde a volta se fecha em formas inclinadas. Aqui o fatiador desloca os pontos um pouco para acertar essa transição e esconder a emenda.",
+ "more_title": "Ligado", "more": "Emenda invisível em formas curvas; um pouco mais de processamento.",
+ "less_title": "Desligado", "less": "Espiral padrão, com possível emenda discreta em paredes inclinadas.",
+ "recommended": "Ligue em vasos de formato curvo ou inclinado. Só faz efeito com o modo vaso ligado.",
+ "illus": {"type": "seam", "compare": ["aligned", "random"], "labels": ["com emenda", "espiral suave"]}
+},
+"spiral_mode_max_xy_smoothing": {
+ "category": "Modo vaso",
+ "what": "Distância máxima, no plano XY, que um ponto pode se mover para tentar deixar a espiral lisa. Em %, é calculada sobre o diâmetro do bico.",
+ "how": "O suavizador desloca pontos do contorno para esconder a emenda. Este limite impede que o contorno seja deformado demais e a peça perca fidelidade ao modelo.",
+ "more_title": "Maior", "more": "Suaviza mais, mas pode alterar mais a forma da peça.",
+ "less_title": "Menor", "less": "Respeita mais o modelo, mas deixa a emenda mais visível.",
+ "values": [{"label": "Conservador", "value": "100%", "note": "1 diâmetro do bico"}, {"label": "Padrão", "value": "200%", "note": "0,8 mm em bico de 0,4 mm"}, {"label": "Forte", "value": "400%", "note": "peças muito suaves"}],
+ "recommended": "Mantenha 200%. Só tem efeito com 'Espiral suave' ligada.",
+ "illus": {"type": "scale", "min": 0, "max": 500, "unit": "%", "grad": "none", "left": "preserva a forma", "right": "suaviza mais", "markers": [{"v": 100, "t": "conservador"}, {"v": 200, "t": "padrão", "rec": true}, {"v": 400, "t": "forte"}]}
+},
+"spiral_starting_flow_ratio": {
+ "category": "Modo vaso",
+ "what": "Fluxo de plástico usado no início da espiral, na transição da última camada de base para a parede em espiral. Vai de 0 a 1 (0 a 100%).",
+ "how": "Normalmente a espiral começa do 0 e sobe até 100% de fluxo durante a primeira volta, o que às vezes deixa uma falha por falta de plástico. Definir um valor inicial maior evita isso.",
+ "more_title": "Maior", "more": "Começo da espiral com mais plástico, evitando falhas, mas com risco de excesso.",
+ "less_title": "Menor", "less": "Subida gradual de fluxo; pode faltar plástico no início.",
+ "values": [{"label": "Gradual", "value": "0", "note": "sobe de 0 a 100% (padrão)"}, {"label": "Moderado", "value": "0,5", "note": "começa com 50%"}, {"label": "Cheio", "value": "1", "note": "já começa com 100%"}],
+ "recommended": "Mantenha 0. Aumente (ex.: 0,3 a 0,5) se notar um furo ou falha no começo da espiral.",
+ "illus": {"type": "scale", "min": 0, "max": 1, "unit": "", "grad": "none", "left": "0 (gradual)", "right": "1 (fluxo cheio)", "markers": [{"v": 0, "t": "padrão", "rec": true}, {"v": 0.5, "t": "moderado"}, {"v": 1, "t": "cheio"}]}
+},
+"spiral_finishing_flow_ratio": {
+ "category": "Modo vaso",
+ "what": "Fluxo de plástico usado no fim da espiral, na última volta. Vai de 0 a 1 (0 a 100%). O padrão 0 faz a espiral afinar até zerar.",
+ "how": "Normalmente o fluxo cai de 100% a 0% durante a última volta, e isso pode deixar o topo com falta de plástico. Um valor final maior deixa o término da borda mais cheio.",
+ "more_title": "Maior", "more": "Final da espiral mais firme e cheio, sem falha no topo.",
+ "less_title": "Menor", "less": "O fim afina até zero, como no padrão.",
+ "values": [{"label": "Afinando", "value": "0", "note": "cai até zero (padrão)"}, {"label": "Moderado", "value": "0,5", "note": "termina com 50%"}, {"label": "Cheio", "value": "1", "note": "termina com 100%"}],
+ "recommended": "Mantenha 0. Aumente (0,3 a 0,5) se a borda do topo do vaso ficar falhada.",
+ "illus": {"type": "scale", "min": 0, "max": 1, "unit": "", "grad": "none", "left": "0 (afina)", "right": "1 (fluxo cheio)", "markers": [{"v": 0, "t": "padrão", "rec": true}, {"v": 0.5, "t": "moderado"}, {"v": 1, "t": "cheio"}]}
+},
+"timelapse_type": {
+ "category": "Timelapse",
+ "what": "Faz um vídeo em time-lapse (lapso de tempo) da impressão: a câmera da câmara tira uma foto após cada camada e, no fim, junta tudo em vídeo. Modos: desligado, tradicional ou suave.",
+ "how": "No tradicional, a foto é tirada com a peça e o bico no lugar. No suave, o cabeçote vai até a calha de descarte após cada camada e tira a foto; como o plástico pode vazar nesse momento, exige a torre de limpeza para limpar o bico.",
+ "values": [{"label": "Tradicional", "value": "Tradicional", "note": "mais rápido, cabeçote aparece"}, {"label": "Suave", "value": "Suave", "note": "vídeo mais limpo, exige torre"}, {"label": "Desligado", "value": "Nenhum", "note": "sem fotos"}],
+ "recommended": "Use 'Tradicional' para vídeo simples. Use 'Suave' se quiser a peça sem o cabeçote aparecendo.",
+ "warn": "O modo suave aumenta o tempo e os deslocamentos, e precisa de impressora com câmera e calha de descarte.",
+ "illus": {"type": "card", "title": "Timelapse", "items": ["Uma foto tirada após cada camada", "Tradicional: foto com o bico na peça", "Suave: cabeçote vai à calha antes da foto", "Suave exige a torre de limpeza"]}
+},
+"enable_wrapping_detection": {
+ "category": "Timelapse",
+ "what": "Liga a detecção de aglomeração (clumping): a impressora verifica se o plástico está enrolando e acumulando em volta do bico, formando uma bola que pode estragar a peça.",
+ "how": "Quando o bico junta plástico, essa 'bolota' pode raspar a peça ou soltá-la da mesa. A detecção tenta perceber o problema cedo, para a impressora poder parar. Exige que a torre de limpeza seja impressa em todas as camadas.",
+ "more_title": "Ligado", "more": "Proteção contra acúmulo de plástico, ao custo de uma torre em todas as camadas.",
+ "less_title": "Desligado", "less": "Sem verificação; a torre pode ser reduzida ou omitida em camadas sem troca.",
+ "recommended": "Deixe desligado, a menos que sua impressora tenha esse recurso e você queira o monitoramento.",
+ "warn": "Depende do suporte da impressora; em modelos sem esse sensor/recurso pode não fazer nada.",
+ "illus": {"type": "icon", "kind": "ok", "caption": "Detecta plástico acumulado no bico"}
+},
+"fuzzy_skin": {
+ "category": "Pele áspera",
+ "what": "Faz o bico tremer aleatoriamente ao imprimir as paredes, deixando a superfície com uma textura áspera (fuzzy skin), parecida com lixa grossa ou couro. Esta opção escolhe onde aplicar.",
+ "how": "O fatiador desloca levemente o bico para os lados a cada pequeno trecho. A parede ganha um relevo irregular que esconde marcas de camada, melhora a pegada e disfarça pequenas falhas.",
+ "values": [{"label": "Desativado", "value": "Desativado", "note": "superfície lisa"}, {"label": "Contorno", "value": "Contorno", "note": "só a parede externa"}, {"label": "Furos", "value": "Furos", "note": "só os furos"}, {"label": "Todas as paredes", "value": "Todas", "note": "externas e internas"}],
+ "recommended": "Use 'Contorno' para textura na parte externa. Deixe 'Desativado' se quer peça lisa. 'Só pintada' aplica só nas áreas marcadas no modelo.",
+ "tip": "Ótimo para cabos de ferramentas, onde dá aderência e esconde as linhas de camada.",
+ "warn": "Piora o encaixe de peças de precisão e aumenta o tempo de fatiamento.",
+ "illus": {"type": "fuzzy", "thickness": 0.3}
+},
+"fuzzy_skin_mode": {
+ "category": "Pele áspera",
+ "what": "Escolhe como a textura áspera é criada: deslocando o bico para os lados ('Deslocamento'), variando a quantidade de plástico ('Extrusão') ou ambos ('Combinado'). Só funciona com o gerador de paredes Arachne.",
+ "how": "Deslocamento é o método clássico, com o bico balançando. Extrusão varia só o plástico, é rápida e sem tremor, mas deixa a parede mais porosa. Combinado se parece com o clássico e não deixa poros entre as paredes.",
+ "values": [{"label": "Deslocamento", "value": "Deslocamento", "note": "clássico, o mais usado"}, {"label": "Extrusão", "value": "Extrusão", "note": "rápido, sem tremor"}, {"label": "Combinado", "value": "Combinado", "note": "sem poros entre paredes"}],
+ "recommended": "Mantenha 'Deslocamento'. Experimente 'Combinado' se aparecerem poros.",
+ "warn": "Em 'Extrusão' e 'Combinado', uma espessura de pele maior que a largura da linha gera erro e a peça não fatia; reduza a espessura se isso ocorrer.",
+ "illus": {"type": "fuzzy", "thickness": 0.25}
+},
+"fuzzy_skin_noise_type": {
+ "category": "Pele áspera",
+ "what": "O tipo de 'ruído' (padrão aleatório) usado para criar a pele áspera. Cada tipo dá um visual diferente à textura.",
+ "how": "Clássico é aleatório uniforme. Perlin dá textura mais contínua; Billow é parecido, mas mais encaroçado; Ridged Multifractal tem cristas afiadas, tipo mármore; Voronoi faz um mosaico de placas; Ondulação repete um padrão regular, como tecido trançado.",
+ "values": [{"label": "Clássico", "value": "Clássico", "note": "aleatório uniforme"}, {"label": "Perlin", "value": "Perlin", "note": "textura natural e suave"}, {"label": "Voronoi", "value": "Voronoi", "note": "aspecto de mosaico"}, {"label": "Ondulação", "value": "Ondulação", "note": "padrão trançado regular"}],
+ "recommended": "Comece com 'Clássico'. Experimente 'Perlin' para visual mais natural.",
+ "illus": {"type": "fuzzy", "thickness": 0.2}
+},
+"fuzzy_skin_point_distance": {
+ "category": "Pele áspera",
+ "what": "A distância média entre os pontos aleatórios criados em cada trecho de parede. Define quão 'fina' é a granulação da textura.",
+ "how": "Cada ponto vira um pequeno deslocamento do bico. Pontos próximos dão textura fina e detalhada; pontos distantes dão ondulações largas e suaves.",
+ "more_title": "Maior", "more": "Textura mais grosseira e ondulada, com impressão mais rápida.",
+ "less_title": "Menor", "less": "Granulação fina, porém mais pontos e fatiamento mais pesado.",
+ "values": [{"label": "Fina", "value": "0,2 mm", "note": "textura delicada"}, {"label": "Padrão", "value": "0,3 mm", "note": "bom equilíbrio"}, {"label": "Grossa", "value": "0,8 mm", "note": "ondulação visível"}],
+ "recommended": "Mantenha 0,3 mm. Aumente se quiser relevo mais largo.",
+ "illus": {"type": "scale", "min": 0, "max": 2, "unit": "mm", "grad": "none", "left": "granulação fina", "right": "grossa", "markers": [{"v": 0.2, "t": "fina"}, {"v": 0.3, "t": "padrão", "rec": true}, {"v": 0.8, "t": "grossa"}]}
+},
+"fuzzy_skin_thickness": {
+ "category": "Pele áspera",
+ "what": "A amplitude do tremor, isto é, o quanto o bico se desvia para os lados ao fazer a textura. Quanto maior, mais profundo e áspero o relevo.",
+ "how": "A parede oscila para dentro e para fora desse valor. É recomendado mantê-lo menor que a largura da linha da parede externa, para não deformar demais a peça.",
+ "more_title": "Maior", "more": "Textura mais áspera e profunda, mas a peça perde precisão nas medidas.",
+ "less_title": "Menor", "less": "Textura suave e discreta.",
+ "values": [{"label": "Discreta", "value": "0,1 mm", "note": "toque sutil"}, {"label": "Padrão", "value": "0,2 mm", "note": "textura clara"}, {"label": "Marcante", "value": "0,4 mm", "note": "bem áspera"}],
+ "recommended": "Use 0,2 mm. Mantenha abaixo da largura da linha da parede externa (cerca de 0,4 mm).",
+ "illus": {"type": "fuzzy", "thickness": 0.4}
+},
+"fuzzy_skin_scale": {
+ "category": "Pele áspera",
+ "what": "O tamanho base dos 'relevos' do ruído coerente (Perlin, Billow etc.), em mm. Valores maiores criam manchas de textura maiores.",
+ "how": "Define o comprimento de onda da textura: um valor pequeno cria granulado fino e muito frequente; um valor grande cria ondulações largas e lentas ao longo da parede.",
+ "more_title": "Maior", "more": "Relevos largos e suaves, mais 'ondulados'.",
+ "less_title": "Menor", "less": "Relevos pequenos e densos, textura de lixa.",
+ "values": [{"label": "Fino", "value": "0,5 mm", "note": "textura densa"}, {"label": "Padrão", "value": "1,0 mm", "note": "equilíbrio"}, {"label": "Largo", "value": "3 mm", "note": "ondas largas"}],
+ "recommended": "Mantenha 1 mm. Só faz efeito com tipos de ruído coerente (não no Clássico).",
+ "illus": {"type": "scale", "min": 0, "max": 10, "unit": "mm", "grad": "none", "left": "relevos pequenos", "right": "relevos grandes", "markers": [{"v": 0.5, "t": "fino"}, {"v": 1, "t": "padrão", "rec": true}, {"v": 3, "t": "largo"}]}
+},
+"fuzzy_skin_octaves": {
+ "category": "Pele áspera",
+ "what": "Quantas 'camadas de detalhe' (oitavas) o ruído usa. Mais oitavas somam detalhes finos sobre os relevos grandes, deixando a textura mais rica.",
+ "how": "Cada oitava adiciona um ruído menor por cima do anterior. Com poucas, a textura é simples e suave; com muitas, fica cheia de detalhes, mas o fatiamento fica mais lento.",
+ "more_title": "Mais oitavas", "more": "Textura mais detalhada e complexa, com mais tempo de cálculo.",
+ "less_title": "Menos oitavas", "less": "Textura mais simples, suave e rápida de calcular.",
+ "values": [{"label": "Simples", "value": "1", "note": "textura lisa e básica"}, {"label": "Padrão", "value": "4", "note": "bom detalhe"}, {"label": "Detalhada", "value": "7", "note": "muito detalhe, mais lento"}],
+ "recommended": "Mantenha 4. Poucas diferenças visíveis acima de 6 ou 7.",
+ "illus": {"type": "scale", "min": 1, "max": 10, "unit": "oitavas", "grad": "none", "left": "simples", "right": "detalhada", "markers": [{"v": 1, "t": "simples"}, {"v": 4, "t": "padrão", "rec": true}, {"v": 8, "t": "detalhada"}]}
+},
+"fuzzy_skin_persistence": {
+ "category": "Pele áspera",
+ "what": "A taxa em que os detalhes de oitavas mais altas perdem força, de 0,01 a 1. Valores baixos deixam o ruído mais suave; altos deixam mais áspero.",
+ "how": "Cada oitava seguinte é multiplicada por este fator. Com valor baixo, os detalhes finos quase somem e domina o relevo grande. Com valor alto, os detalhes finos pesam mais e a textura fica irregular.",
+ "more_title": "Maior", "more": "Textura mais ruidosa e áspera, cheia de detalhes finos.",
+ "less_title": "Menor", "less": "Textura mais lisa e suave.",
+ "values": [{"label": "Suave", "value": "0,3", "note": "ruído suave"}, {"label": "Padrão", "value": "0,5", "note": "equilíbrio"}, {"label": "Áspero", "value": "0,8", "note": "bem irregular"}],
+ "recommended": "Mantenha 0,5. Reduza para uma textura mais suave.",
+ "illus": {"type": "scale", "min": 0, "max": 1, "unit": "", "grad": "none", "left": "mais suave", "right": "mais áspero", "markers": [{"v": 0.3, "t": "suave"}, {"v": 0.5, "t": "padrão", "rec": true}, {"v": 0.8, "t": "áspero"}]}
+},
+"fuzzy_skin_ripples_per_layer": {
+ "category": "Pele áspera",
+ "what": "Quantos ciclos completos de ondulação (subir e descer) são feitos em cada camada. Só vale para o tipo de ruído 'Ondulação'.",
+ "how": "O contorno de cada camada recebe esse número de ondas. Poucas ondas fazem ondulações largas; muitas deixam o relevo pequeno e denso, como um tecido trançado.",
+ "more_title": "Mais ondas", "more": "Ondulações menores e mais juntas.",
+ "less_title": "Menos ondas", "less": "Ondulações largas e espaçadas.",
+ "values": [{"label": "Larga", "value": "5", "note": "ondas grandes"}, {"label": "Padrão", "value": "15", "note": "trama média"}, {"label": "Fina", "value": "30", "note": "ondas bem miúdas"}],
+ "recommended": "Mantenha 15. Em peças pequenas use menos ondas para o padrão ficar visível.",
+ "illus": {"type": "scale", "min": 1, "max": 40, "unit": "ondas", "grad": "none", "left": "ondas largas", "right": "ondas miúdas", "markers": [{"v": 5, "t": "largas"}, {"v": 15, "t": "padrão", "rec": true}, {"v": 30, "t": "finas"}]}
+},
+"fuzzy_skin_ripple_offset": {
+ "category": "Pele áspera",
+ "what": "O quanto o padrão de ondulação se desloca, em % do comprimento de uma onda, a cada grupo de camadas. 0% deixa todas iguais; 50% inverte a fase; 100% volta ao início.",
+ "how": "Deslocar o padrão de uma camada para outra cria um desenho de tecido ou xadrez na parede. A quantidade de camadas por grupo vem da opção 'Camadas entre deslocamentos'.",
+ "more_title": "Perto de 50%", "more": "Padrão invertido a cada grupo, criando efeito trançado.",
+ "less_title": "0% ou 100%", "less": "Todas as camadas iguais, formando listras verticais.",
+ "values": [{"label": "Sem deslocar", "value": "0%", "note": "listras verticais"}, {"label": "Padrão", "value": "50%", "note": "fase invertida, trançado"}, {"label": "Parcial", "value": "25%", "note": "diagonal suave"}],
+ "recommended": "Mantenha 50% para um padrão trançado. Use 0% para um visual de nervuras retas.",
+ "illus": {"type": "scale", "min": 0, "max": 100, "unit": "%", "grad": "none", "left": "sem deslocar", "right": "uma onda inteira", "markers": [{"v": 0, "t": "iguais"}, {"v": 25, "t": "diagonal"}, {"v": 50, "t": "trançado", "rec": true}]}
+},
+"fuzzy_skin_layers_between_ripple_offset": {
+ "category": "Pele áspera",
+ "what": "Quantas camadas seguidas compartilham a mesma fase da ondulação antes de o deslocamento ser aplicado. Com 1, cada camada alterna; com 3, grupos de 3 camadas.",
+ "how": "Camadas dentro do mesmo grupo são impressas iguais; depois a fase é deslocada. Grupos maiores criam blocos verticais de textura mais altos e menos 'xadrez'.",
+ "more_title": "Mais camadas", "more": "Blocos de textura mais altos, padrão mais grosso.",
+ "less_title": "Menos camadas", "less": "Alternância rápida, padrão fino de tecido.",
+ "values": [{"label": "Alternando", "value": "1", "note": "muda a cada camada"}, {"label": "Médio", "value": "3", "note": "blocos de 3 camadas"}, {"label": "Alto", "value": "6", "note": "blocos bem altos"}],
+ "recommended": "Mantenha 1 para um padrão fino. Aumente para blocos maiores e mais marcados.",
+ "illus": {"type": "scale", "min": 1, "max": 10, "unit": "camadas", "grad": "none", "left": "alterna sempre", "right": "blocos altos", "markers": [{"v": 1, "t": "padrão", "rec": true}, {"v": 3, "t": "médio"}, {"v": 6, "t": "alto"}]}
+},
+"fuzzy_skin_first_layer": {
+ "category": "Pele áspera",
+ "what": "Decide se a pele áspera também é aplicada à primeira camada, a que fica em contato com a mesa.",
+ "how": "A primeira camada precisa de linhas lisas e bem esmagadas para grudar. Com tremor aleatório, a borda da base fica irregular e pode aderir pior, mas a textura continua até embaixo.",
+ "more_title": "Ligado", "more": "Textura em toda a altura da peça, até a base, mas com risco de aderência pior.",
+ "less_title": "Desligado", "less": "Base lisa e bem colada, com a textura começando na segunda camada.",
+ "recommended": "Deixe desligado para melhor aderência. Ligue só se a base visível sem textura incomodar.",
+ "warn": "Pode piorar a aderência da primeira camada e deixar a borda da base desalinhada.",
+ "illus": {"type": "layers_side", "h": 0.2, "first": true}
+},
+"reduce_infill_retraction": {
+ "category": "Retração",
+ "what": "Não retrai (não puxa o filamento de volta) quando o deslocamento acontece totalmente dentro de uma área de preenchimento, onde um eventual fiapo não aparece.",
+ "how": "Retrair em cada deslocamento custa tempo. Dentro do preenchimento, um fio escorrido fica escondido, então dá para pular a retração. O Z-hop (salto do eixo Z) também não é feito nessas áreas.",
+ "more_title": "Ligado", "more": "Menos retrações e impressão mais rápida em peças complexas, porém com fatiamento e geração de G-code mais lentos.",
+ "less_title": "Desligado", "less": "Retrai em todo deslocamento acima da distância mínima, mais seguro contra fiapos.",
+ "recommended": "Pode ligar para ganhar tempo e reduzir desgaste. Mantenha desligado se tiver fiapos ou falhas de extrusão.",
+ "tip": "Funciona melhor com filamentos que escorrem pouco, como PLA bem seco.",
+ "warn": "Com filamentos que escorrem muito (PETG), podem sobrar fiapos que apareçam na superfície.",
+ "illus": {"type": "retraction", "dist": 0.8}
+},
+"gcode_add_line_number": {
+ "category": "G-code",
+ "what": "Adiciona um número de linha (como N1, N2, N3) no começo de cada linha do G-code gerado.",
+ "how": "O G-code é a lista de comandos que a impressora lê, uma linha por vez. Com o número, o firmware e programas de diagnóstico conseguem apontar exatamente qual linha deu erro ou retomar de um ponto.",
+ "more_title": "Ligado", "more": "Linhas numeradas, o que facilita achar erros e depurar; o arquivo fica um pouco maior.",
+ "less_title": "Desligado", "less": "G-code sem numeração, o padrão e compatível com praticamente tudo.",
+ "recommended": "Deixe desligado, a não ser que seu firmware exija numeração ou você esteja depurando o G-code.",
+ "warn": "Alguns firmwares são sensíveis à numeração; ligue apenas se souber que o seu aceita.",
+ "illus": {"type": "gcode", "lines": ["N1 G28 ; origem", "N2 G1 Z0.2 F1200", "N3 G1 X50 Y50 E1.2 F1800", "N4 G1 X80 Y50 E2.4"], "hl": 0}
+}
+}

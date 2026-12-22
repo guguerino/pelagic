@@ -1,0 +1,2639 @@
+{
+ "travel_jerk": {
+  "category": "Velocidade",
+  "what": "O \"jerk\" é a mudança de velocidade que a impressora aceita fazer de uma vez, sem desacelerar, nas curvas e cantos. Esta opção vale só para os deslocamentos sem imprimir (o bico indo de um ponto a outro).",
+  "how": "Nos cantos a cabeça precisa trocar de direção. Um jerk maior deixa passar o canto sem frear tanto, ganhando tempo; um jerk menor freia mais e faz a máquina tremer menos. Muitas impressoras com firmware moderno ignoram este valor.",
+  "more_title": "Aumentando",
+  "more": "Deslocamentos mais rápidos nos cantos, mas mais vibração e barulho.",
+  "less_title": "Diminuindo",
+  "less": "Movimento mais suave e silencioso, com um pouco mais de tempo total.",
+  "values": [
+   {
+    "label": "Suave",
+    "value": "5 mm/s",
+    "note": "impressoras com estrutura leve"
+   },
+   {
+    "label": "Padrão",
+    "value": "12 mm/s",
+    "note": "valor do perfil"
+   },
+   {
+    "label": "Agressivo",
+    "value": "20 mm/s",
+    "note": "só em máquinas rígidas e bem ajustadas"
+   }
+  ],
+  "recommended": "Deixe o valor do perfil da sua impressora. Só mexa se o firmware usar jerk clássico e você notar tremores nos deslocamentos.",
+  "warn": "Valores altos demais podem fazer o motor perder passos e deslocar a camada.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais suave",
+   "right": "mais brusco",
+   "markers": [
+    {
+     "v": 5,
+     "t": "suave"
+    },
+    {
+     "v": 12,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "agressivo"
+    }
+   ]
+  }
+ },
+ "max_volumetric_extrusion_rate_slope": {
+  "category": "Velocidade",
+  "what": "Limita o quão rápido a quantidade de plástico que sai do bico pode mudar de um momento para outro (medido em mm³ por segundo, a cada segundo). Serve para suavizar as trocas bruscas entre trechos rápidos e lentos.",
+  "how": "Quando a impressora passa de um trecho que gasta muito plástico (rápido e largo) para um de pouco gasto, o fluxo \"tropeça\" e a linha fica irregular. O fatiador então cria uma rampa gradual de velocidade. Com 0 o recurso fica desligado.",
+  "more_title": "Valor alto",
+  "more": "Mudanças de fluxo mais livres e velocidade mais fiel ao perfil, com menos suavização.",
+  "less_title": "Valor baixo",
+  "less": "Transições bem graduais e linhas mais uniformes, mas a impressão pode ficar um pouco mais lenta.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0",
+    "note": "padrão; impressoras rápidas com direct drive"
+   },
+   {
+    "label": "Bowden, sem pressure advance",
+    "value": "5 a 10 mm³/s²",
+    "note": "tubo entre extrusora e bico"
+   },
+   {
+    "label": "Direct drive, sem pressure advance",
+    "value": "10 a 15 mm³/s²",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "Rápida, com pressure advance",
+    "value": "300 a 350 mm³/s²",
+    "note": "só suaviza os casos extremos"
+   }
+  ],
+  "recommended": "Deixe em 0 se sua impressora é rápida e tem pressure advance (compensação eletrônica da pressão no bico). Use 10 a 15 em máquinas lentas sem essa compensação.",
+  "warn": "Ao ativar, o fatiador desliga o \"arc fitting\" (a conversão de pequenos segmentos em arcos), o que pode deixar o arquivo de G-code maior.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 350,
+   "unit": "mm³/s²",
+   "grad": "none",
+   "left": "suaviza muito",
+   "right": "suaviza pouco",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado"
+    },
+    {
+     "v": 12,
+     "t": "direct drive",
+     "rec": true
+    },
+    {
+     "v": 325,
+     "t": "só casos extremos"
+    }
+   ]
+  }
+ },
+ "max_volumetric_extrusion_rate_slope_segment_length": {
+  "category": "Velocidade",
+  "what": "O tamanho de cada pedacinho em que o fatiador divide uma linha para criar a rampa de suavização do fluxo.",
+  "how": "Para suavizar a vazão, a linha é quebrada em trechos curtos e cada trecho recebe uma velocidade ligeiramente diferente. Trechos menores dão uma transição mais fina, mas geram muito mais comandos no G-code para a impressora processar.",
+  "more_title": "Trecho maior",
+  "more": "Arquivo menor e menos trabalho para a placa da impressora, com transições mais \"em degraus\".",
+  "less_title": "Trecho menor",
+  "less": "Transição mais suave, mas G-code bem maior e risco de a impressora engasgar.",
+  "values": [
+   {
+    "label": "Muito detalhado",
+    "value": "0,5 a 1 mm",
+    "note": "arquivo bem grande"
+   },
+   {
+    "label": "Padrão",
+    "value": "3 mm",
+    "note": "serve para a maioria"
+   },
+   {
+    "label": "Menos comandos",
+    "value": "5 mm",
+    "note": "se a impressora travar/gaguejar"
+   }
+  ],
+  "recommended": "Mantenha em 3 mm. Aumente para 4 ou 5 mm só se a impressora gaguejar. Só tem efeito se a suavização de extrusão estiver ligada.",
+  "illus": {
+   "type": "scale",
+   "min": 0.5,
+   "max": 5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "mais suave",
+   "right": "menos comandos",
+   "markers": [
+    {
+     "v": 0.5,
+     "t": "mínimo"
+    },
+    {
+     "v": 3,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 5,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "extrusion_rate_smoothing_external_perimeter_only": {
+  "category": "Velocidade",
+  "what": "Faz a suavização do fluxo valer apenas para as paredes de fora e para os balanços, que são as partes que você vê.",
+  "how": "As paredes externas e os balanços são onde um tranco de velocidade aparece como marca na superfície. Com esta opção, só essas partes recebem a rampa de suavização; o resto da peça (como o preenchimento) continua na velocidade normal e não perde tempo.",
+  "more_title": "Ligado",
+  "more": "Suaviza só o que é visível e mantém o tempo de impressão quase igual.",
+  "less_title": "Desligado",
+  "less": "A suavização vale para todas as partes da peça, inclusive as escondidas, o que pode deixar mais lento.",
+  "recommended": "Ligue se usa a suavização de fluxo e quer manter a velocidade do preenchimento. Sem a suavização ativa, esta opção não faz diferença.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado: tudo suavizado",
+    "illus": {
+     "type": "walls",
+     "count": 2
+    }
+   },
+   "b": {
+    "title": "Ligado: só a parede externa",
+    "illus": {
+     "type": "lines_top",
+     "kind": "outer",
+     "w": 0.42
+    }
+   }
+  }
+ },
+ "enable_support": {
+  "category": "Suporte",
+  "what": "Liga a criação automática de suporte, que são estruturas de apoio impressas sob partes da peça que ficariam \"no ar\".",
+  "how": "O plástico quente não consegue ser depositado no vazio: ele cairia. O suporte é uma escora temporária embaixo de balanços e pontes mais inclinados, que você remove depois de imprimir.",
+  "more_title": "Ligado",
+  "more": "Balanços e partes suspensas saem bem formados, mas gasta mais plástico e tempo, e a face apoiada fica um pouco mais áspera.",
+  "less_title": "Desligado",
+  "less": "Impressão mais rápida e limpa, porém partes muito inclinadas podem desabar ou sair feias.",
+  "recommended": "Ligue quando a peça tiver partes salientes com ângulo mais \"deitado\" que cerca de 45° ou furos horizontais grandes. Em peças que já são retas ou bem inclinadas, deixe desligado.",
+  "tip": "Muitas vezes girar a peça na mesa elimina a necessidade de suporte.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 30
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   }
+  }
+ },
+ "support_type": {
+  "category": "Suporte",
+  "what": "Escolhe o tipo de suporte: \"Normal\" (colunas e blocos retos) ou \"Árvore\" (galhos finos que se ramificam), e se ele é criado automaticamente ou só onde você mandar.",
+  "how": "No modo automático o fatiador detecta os balanços sozinho. No modo manual ele só cria suporte onde você pintar um \"reforçador\" na peça. O suporte Normal é mais firme; o de Árvore usa menos material e deixa menos marcas, e é ótimo em peças orgânicas.",
+  "more_title": "Árvore",
+  "more": "Menos plástico, menos tempo e menos marcas na peça, ideal para figuras e formas curvas.",
+  "less_title": "Normal",
+  "less": "Estrutura mais previsível e resistente, boa para balanços grandes e planos.",
+  "values": [
+   {
+    "label": "Normal (auto)",
+    "value": "automático",
+    "note": "peças mecânicas, balanços planos"
+   },
+   {
+    "label": "Árvore (auto)",
+    "value": "automático",
+    "note": "miniaturas, figuras, curvas"
+   },
+   {
+    "label": "Normal ou Árvore (manual)",
+    "value": "só onde pintar",
+    "note": "você decide onde apoiar"
+   }
+  ],
+  "recommended": "Árvore (auto) para figuras e peças orgânicas; Normal (auto) para peças com grandes planos suspensos. Use manual quando quer controle total.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Normal",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Árvore",
+    "illus": {
+     "type": "support",
+     "style": "tree",
+     "gap": 0.2
+    }
+   }
+  }
+ },
+ "support_style": {
+  "category": "Suporte",
+  "what": "O formato e o desenho do suporte dentro do tipo escolhido (Normal ou Árvore). Muda como as colunas são distribuídas e quanto material usam.",
+  "how": "No Normal: \"Grade\" projeta colunas numa malha regular (mais estável) e \"Justo\" faz torres ajustadas ao balanço (gasta menos e marca menos). Na Árvore: \"Orgânico\" e \"Fino\" juntam os galhos com agressividade e economizam bastante, \"Forte\" é mais robusto e \"Híbrido\" imita o Normal sob planos grandes.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Grade / Orgânico",
+    "note": "o fatiador escolhe conforme o tipo"
+   },
+   {
+    "label": "Economia máxima",
+    "value": "Justo ou Orgânico",
+    "note": "menos plástico e marcas"
+   },
+   {
+    "label": "Firmeza",
+    "value": "Grade ou Árvore Forte",
+    "note": "balanços grandes"
+   },
+   {
+    "label": "Misto",
+    "value": "Árvore Híbrida",
+    "note": "galhos + base de suporte normal sob planos"
+   }
+  ],
+  "recommended": "Comece em \"Padrão\". Troque para \"Justo\" (Normal) ou \"Orgânico\" (Árvore) para economizar material, e para \"Grade\" ou \"Árvore Forte\" se o suporte tombar.",
+  "tip": "Se o suporte cair ou quebrar durante a impressão, escolha um estilo mais firme.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Normal (grade)",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Árvore (orgânico)",
+    "illus": {
+     "type": "support",
+     "style": "tree",
+     "gap": 0.2
+    }
+   }
+  }
+ },
+ "support_threshold_angle": {
+  "category": "Suporte",
+  "what": "O ângulo limite que decide quais balanços ganham suporte. É medido a partir da mesa (horizontal): quanto mais \"deitada\" a superfície, menor o ângulo.",
+  "how": "Superfícies com inclinação abaixo deste valor recebem suporte; as mais íngremes são impressas sem apoio, porque cada camada ainda se apoia bem na anterior. Com 0 as regras mudam: o suporte normal usa o \"limiar de sobreposição\" e o de árvore usa 30°.",
+  "more_title": "Ângulo maior",
+  "more": "Mais regiões recebem suporte: acabamento mais seguro, mas mais material e mais trabalho para remover.",
+  "less_title": "Ângulo menor",
+  "less": "Só os balanços bem planos recebem suporte; economiza plástico, mas arrisca falhas em inclinações médias.",
+  "values": [
+   {
+    "label": "Pouco suporte",
+    "value": "20°",
+    "note": "só balanços bem planos"
+   },
+   {
+    "label": "Padrão",
+    "value": "30°",
+    "note": "bom equilíbrio"
+   },
+   {
+    "label": "Mais seguro",
+    "value": "45°",
+    "note": "filamentos difíceis e peças com detalhes"
+   }
+  ],
+  "recommended": "Mantenha em 30°. Suba para 40° ou 45° se balanços inclinados estão saindo ruins; baixe se o fatiador cria suporte demais.",
+  "illus": {
+   "type": "overhang",
+   "angle": 30
+  }
+ },
+ "support_threshold_overlap": {
+  "category": "Suporte",
+  "what": "Usado quando o ângulo limite é 0. Mede quanto de cada linha impressa está realmente apoiada na camada de baixo, em mm ou em % da largura da linha.",
+  "how": "Se a parte apoiada da linha for menor que este valor, o fatiador entende que ela ficaria \"pendurada\" demais e cria suporte. Quanto menor o valor, mais íngreme o balanço que o fatiador aceita imprimir sem suporte.",
+  "more_title": "Valor maior",
+  "more": "Exige mais apoio sob cada linha; mais lugares ganham suporte.",
+  "less_title": "Valor menor",
+  "less": "Aceita balanços mais inclinados sem suporte, economizando material com mais risco de falha.",
+  "values": [
+   {
+    "label": "Menos suporte",
+    "value": "25%",
+    "note": "balanços mais ousados"
+   },
+   {
+    "label": "Padrão",
+    "value": "50%",
+    "note": "metade da linha apoiada"
+   },
+   {
+    "label": "Mais seguro",
+    "value": "75%",
+    "note": "detalhes e filamentos difíceis"
+   }
+  ],
+  "recommended": "Deixe em 50%. Só tem efeito se o \"ângulo limite\" estiver em 0 e o suporte for do tipo Normal.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "grad": "none",
+   "left": "menos suporte",
+   "right": "mais suporte",
+   "markers": [
+    {
+     "v": 25,
+     "t": "ousado"
+    },
+    {
+     "v": 50,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 75,
+     "t": "seguro"
+    }
+   ]
+  }
+ },
+ "raft_first_layer_density": {
+  "category": "Suporte",
+  "what": "A densidade da primeira camada do raft (a \"plataforma\" impressa sob a peça) ou do suporte: quanto dessa camada é plástico e quanto é espaço vazio.",
+  "how": "100% é uma camada totalmente sólida, que gruda melhor na mesa. Densidades menores deixam espaços entre as linhas, economizando material e facilitando a remoção, mas com menos aderência.",
+  "more_title": "Mais denso",
+  "more": "Maior aderência à mesa e primeira camada mais firme; mais difícil de soltar.",
+  "less_title": "Menos denso",
+  "less": "Economiza plástico e solta com mais facilidade, porém pode descolar da mesa.",
+  "values": [
+   {
+    "label": "Soltar fácil",
+    "value": "70%",
+    "note": "mesa com boa aderência"
+   },
+   {
+    "label": "Padrão",
+    "value": "90%",
+    "note": "quase sólido"
+   },
+   {
+    "label": "Máxima aderência",
+    "value": "100%",
+    "note": "materiais que descolam, como ABS"
+   }
+  ],
+  "recommended": "Mantenha em 90%. Vá a 100% se a base do suporte ou do raft soltar da mesa.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "70%",
+    "illus": {
+     "type": "infill",
+     "pattern": "rectilinear",
+     "density": 70
+    }
+   },
+   "b": {
+    "title": "100%",
+    "illus": {
+     "type": "infill",
+     "pattern": "rectilinear",
+     "density": 100
+    }
+   }
+  }
+ },
+ "raft_first_layer_expansion": {
+  "category": "Suporte",
+  "what": "Quanto a primeira camada do raft ou do suporte se alarga para os lados, além do contorno da peça ou do suporte.",
+  "how": "Uma base maior que o necessário aumenta a área de contato com a mesa, o que ajuda a colar melhor, parecido com uma aba. Em compensação ocupa mais espaço na mesa.",
+  "more_title": "Mais expansão",
+  "more": "Mais área colada na mesa e mais estabilidade, mas consome mais plástico e espaço.",
+  "less_title": "Menos expansão",
+  "less": "Base compacta e econômica, com menos aderência.",
+  "values": [
+   {
+    "label": "Sem folga",
+    "value": "0 mm",
+    "note": "a base segue o contorno"
+   },
+   {
+    "label": "Padrão",
+    "value": "2 mm",
+    "note": "ajuda na aderência"
+   },
+   {
+    "label": "Aderência extra",
+    "value": "3 a 5 mm",
+    "note": "peças altas e estreitas"
+   }
+  ],
+  "recommended": "Mantenha 2 mm. Aumente para 3 a 5 mm se a base do suporte ou do raft descolar.",
+  "illus": {
+   "type": "brim",
+   "kind": "raft",
+   "width": 2
+  }
+ },
+ "support_on_build_plate_only": {
+  "category": "Suporte",
+  "what": "Limita o suporte a apenas as regiões que começam diretamente na mesa, sem apoiar em cima da própria peça.",
+  "how": "Com a opção ligada, balanços que só poderiam ser escorados em outra parte da peça ficam sem suporte. Isso evita marcas nas superfícies internas e economiza material, mas pode deixar de apoiar o que precisa.",
+  "more_title": "Ligado",
+  "more": "Menos suporte e menos marcas dentro da peça, com risco de balanços sem apoio.",
+  "less_title": "Desligado",
+  "less": "O suporte pode nascer em cima da peça e apoiar qualquer balanço.",
+  "recommended": "Deixe desligado por padrão. Ligue quando o suporte \"no meio da peça\" for difícil de remover e os balanços puderem ser imprimidos sem ele.",
+  "warn": "Balanços que ficam acima de outras partes da peça deixam de ser apoiados e podem falhar.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "support",
+     "style": "tree",
+     "gap": 0.2
+    }
+   }
+  }
+ },
+ "support_critical_regions_only": {
+  "category": "Suporte",
+  "what": "Cria suporte apenas nas regiões mais críticas, como pontas afiadas apontando para baixo e balanços longos (cantilevers).",
+  "how": "O fatiador ignora os balanços leves e só apoia aquilo que provavelmente falharia sem escora. O resultado é bem menos suporte para remover e menos plástico gasto.",
+  "more_title": "Ligado",
+  "more": "Bem menos suporte, mais rápido e econômico; alguns balanços médios ficam sem apoio.",
+  "less_title": "Desligado",
+  "less": "Suporte completo em todos os balanços detectados.",
+  "recommended": "Ligue quando quiser economizar e a peça tiver poucos balanços críticos. Desligue para peças com muitos detalhes suspensos.",
+  "tip": "Combine com a opção de ignorar pequenos balanços para obter suportes bem enxutos.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "support",
+     "style": "tree",
+     "gap": 0.2
+    }
+   }
+  }
+ },
+ "support_remove_small_overhang": {
+  "category": "Suporte",
+  "what": "Ignora balanços muito pequenos que provavelmente se imprimem bem sem suporte.",
+  "how": "Pequenos trechos salientes, como uma ponta de poucos milímetros, em geral se sustentam sozinhos pela tensão do plástico. Ao ignorá-los, o fatiador evita criar suportes minúsculos e difíceis de remover que deixariam mais marca do que benefício.",
+  "more_title": "Ligado",
+  "more": "Menos suportes pequenos e desnecessários, peça mais limpa.",
+  "less_title": "Desligado",
+  "less": "Até os menores balanços recebem suporte, mais seguro porém com mais marcas.",
+  "recommended": "Deixe ligado (padrão). Desligue só se pequenos detalhes suspensos estiverem saindo caídos.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado: suporte em tudo",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Ligado: pequeno balanço ignorado",
+    "illus": {
+     "type": "overhang",
+     "angle": 60
+    }
+   }
+  }
+ },
+ "enforce_support_layers": {
+  "category": "Suporte",
+  "what": "Número de camadas iniciais em que o suporte é forçado em todos os pontos que precisam, mesmo que o fatiador o descartasse por outras regras.",
+  "how": "Útil quando as primeiras camadas têm balanços e você quer garantir apoio já na base da peça. Com 0 (padrão) a regra normal de detecção é a única que vale.",
+  "more_title": "Mais camadas",
+  "more": "Garante suporte em mais camadas iniciais, aumentando o consumo de material.",
+  "less_title": "Zero",
+  "less": "Só o suporte detectado pelas regras normais.",
+  "values": [
+   {
+    "label": "Desligado",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Reforçar a base",
+    "value": "2 a 5 camadas",
+    "note": "primeiras camadas com balanço"
+   }
+  ],
+  "recommended": "Deixe em 0. Use poucas camadas só se a base da peça tem balanços que o fatiador deixa passar.",
+  "illus": {
+   "type": "layers_side",
+   "h": 0.2,
+   "first": true
+  }
+ },
+ "raft_layers": {
+  "category": "Suporte",
+  "what": "Quantas camadas de \"plataforma\" (raft) são impressas entre a mesa e a peça. A peça fica elevada por essas camadas.",
+  "how": "O raft é um colchão de plástico que fica entre a mesa e a peça. Ele espalha o calor e evita que cantos levantem (warping), principalmente com ABS e filamentos que encolhem. Depois de impresso, é descartado.",
+  "more_title": "Mais camadas",
+  "more": "Base mais grossa, mais plana e mais firme, porém mais plástico e tempo.",
+  "less_title": "Menos camadas",
+  "less": "Economiza material, com menos efeito de nivelamento.",
+  "values": [
+   {
+    "label": "Sem raft",
+    "value": "0",
+    "note": "padrão, maioria das peças"
+   },
+   {
+    "label": "Raft leve",
+    "value": "2 a 3",
+    "note": "ABS, mesa irregular"
+   },
+   {
+    "label": "Raft reforçado",
+    "value": "4 a 5",
+    "note": "mesa muito torta ou material difícil"
+   }
+  ],
+  "recommended": "Deixe em 0. Use 2 a 3 camadas com ABS, materiais que empenam ou se a mesa não é muito plana.",
+  "warn": "O lado de baixo da peça fica mais áspero e a peça sobe, alterando a altura final.",
+  "illus": {
+   "type": "brim",
+   "kind": "raft",
+   "width": 5
+  }
+ },
+ "raft_contact_distance": {
+  "category": "Suporte",
+  "what": "A folga vertical entre o raft (a plataforma sob a peça) e a primeira camada da peça.",
+  "how": "Com um espacinho entre eles, o raft se solta da peça no final. Sem espaço (0), a peça é impressa colada no raft, aderindo bem mas ficando difícil de soltar. Se o \"Z do topo do suporte\" for 0, este valor é ignorado e não há folga.",
+  "more_title": "Folga maior",
+  "more": "Solta mais fácil, mas a base da peça fica menos precisa e pode ter falhas.",
+  "less_title": "Folga menor",
+  "less": "Cola mais forte e acabamento melhor, mas é mais difícil de remover.",
+  "values": [
+   {
+    "label": "Colado",
+    "value": "0 mm",
+    "note": "difícil de soltar"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,1 mm",
+    "note": "solta com esforço leve"
+   },
+   {
+    "label": "Fácil de soltar",
+    "value": "0,2 mm",
+    "note": "camada de 0,2 mm"
+   }
+  ],
+  "recommended": "Mantenha 0,1 mm. Aumente para 0,15 ou 0,2 mm se o raft não solta da peça.",
+  "illus": {
+   "type": "layers_side",
+   "compare": [
+    0.1,
+    0.2
+   ],
+   "labels": [
+    "folga de 0,1 mm",
+    "folga de 0,2 mm"
+   ]
+  }
+ },
+ "raft_expansion": {
+  "category": "Suporte",
+  "what": "Quanto todas as camadas do raft se estendem para os lados, além da silhueta da peça.",
+  "how": "Um raft maior que a peça dá uma \"moldura\" de apoio, ajudando a estabilizar peças altas e a distribuir o calor. Se for pequeno, o raft fica do tamanho da peça.",
+  "more_title": "Mais expansão",
+  "more": "Base mais ampla e estável, porém usa mais plástico e espaço na mesa.",
+  "less_title": "Menos expansão",
+  "less": "Raft justo ao redor da peça, mais econômico.",
+  "values": [
+   {
+    "label": "Justo",
+    "value": "0 mm",
+    "note": "no limite da peça"
+   },
+   {
+    "label": "Padrão",
+    "value": "1,5 mm",
+    "note": "margem pequena"
+   },
+   {
+    "label": "Estável",
+    "value": "3 a 5 mm",
+    "note": "peças altas ou estreitas"
+   }
+  ],
+  "recommended": "Mantenha 1,5 mm. Só tem efeito se você usa raft (camadas de raft maior que 0).",
+  "illus": {
+   "type": "brim",
+   "kind": "raft",
+   "width": 4
+  }
+ },
+ "support_filament": {
+  "category": "Suporte",
+  "what": "Qual filamento imprime a base do suporte e do raft. \"Padrão\" (0) significa usar o mesmo filamento da peça.",
+  "how": "Em impressoras com vários filamentos ou sistema de troca (multimaterial), você pode escolher um material diferente, como um mais barato ou um solúvel, só para o suporte. Isso exige trocas de filamento e torre de limpeza.",
+  "values": [
+   {
+    "label": "Mesmo da peça",
+    "value": "0 (Padrão)",
+    "note": "sem trocas extras"
+   },
+   {
+    "label": "Filamento dedicado",
+    "value": "1, 2, 3...",
+    "note": "número do filamento no seu sistema"
+   }
+  ],
+  "recommended": "Deixe em Padrão. Só escolha outro filamento se tiver multimaterial e quiser, por exemplo, suporte solúvel ou mais barato.",
+  "warn": "Usar outro filamento aumenta o tempo e o desperdício por causa das trocas.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "support_interface_filament": {
+  "category": "Suporte",
+  "what": "Qual filamento imprime a interface do suporte, a camada fina que fica em contato direto com a peça. \"Padrão\" usa o filamento atual.",
+  "how": "Usar um material diferente só na camada de contato (por exemplo um solúvel ou um que não gruda) deixa o acabamento da superfície apoiada muito melhor. Exige uma impressora com vários filamentos.",
+  "values": [
+   {
+    "label": "Mesmo da peça",
+    "value": "0 (Padrão)",
+    "note": "sem trocas"
+   },
+   {
+    "label": "Interface dedicada",
+    "value": "1, 2, 3...",
+    "note": "ex.: filamento solúvel"
+   }
+  ],
+  "recommended": "Deixe em Padrão. Use um filamento próprio apenas se tiver multimaterial e quiser peças com acabamento melhor nas faces apoiadas.",
+  "tip": "Combina bem com suporte solúvel (como PVA) em peças com balanços complexos.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "support_interface_not_for_body": {
+  "category": "Suporte",
+  "what": "Evita usar o filamento da interface do suporte também na base do suporte, quando possível.",
+  "how": "Se você escolheu um filamento especial para a interface (caro ou solúvel), este ajuste faz com que ele seja gasto só na camada de contato e não no corpo do suporte, economizando material e trocas.",
+  "more_title": "Ligado",
+  "more": "Filamento da interface fica só na superfície de contato, gastando menos do material especial.",
+  "less_title": "Desligado",
+  "less": "O corpo do suporte também pode usar o filamento da interface.",
+  "recommended": "Deixe ligado (padrão). Só faz diferença quando o filamento da interface é diferente do filamento do suporte.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "tower"
+    }
+   }
+  }
+ },
+ "support_ironing": {
+  "category": "Suporte",
+  "what": "Passa o bico de novo, com pouquíssimo plástico, sobre a camada de contato do suporte para deixá-la lisa. Ao ligar, a interface do suporte também passa a ser sólida.",
+  "how": "É o mesmo conceito do alisamento de topo: uma segunda passada rente à superfície derrete as saliências e preenche os buracos. A face da peça que se apoia nessa interface fica com acabamento bem melhor.",
+  "more_title": "Ligado",
+  "more": "Face apoiada mais lisa e precisa, mas gasta mais tempo e a interface fica mais difícil de remover.",
+  "less_title": "Desligado",
+  "less": "Impressão mais rápida e suporte mais fácil de separar; a face apoiada fica mais áspera.",
+  "recommended": "Deixe desligado no dia a dia. Ligue quando uma face apoiada em suporte precisa de bom acabamento, como em peças visuais ou encaixes.",
+  "warn": "O tempo de impressão aumenta e a interface sólida gruda mais na peça.",
+  "illus": {
+   "type": "ironing"
+  }
+ },
+ "support_ironing_pattern": {
+  "category": "Suporte",
+  "what": "O desenho das passadas de alisamento sobre a interface do suporte: linhas paralelas (retilíneo) ou anéis seguindo o contorno (concêntrico).",
+  "how": "Retilíneo vai e volta em linhas retas e cobre bem qualquer área. Concêntrico acompanha o contorno da região, às vezes dando acabamento mais uniforme em formas arredondadas. Só vale se o alisamento do suporte estiver ligado.",
+  "values": [
+   {
+    "label": "Retilíneo",
+    "value": "linhas paralelas",
+    "note": "padrão; serve para quase tudo"
+   },
+   {
+    "label": "Concêntrico",
+    "value": "anéis",
+    "note": "peças redondas"
+   }
+  ],
+  "recommended": "Use Retilíneo (padrão). Teste Concêntrico se o desenho das linhas ficar marcado numa superfície circular.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Retilíneo",
+    "illus": {
+     "type": "infill",
+     "pattern": "rectilinear",
+     "density": 60
+    }
+   },
+   "b": {
+    "title": "Concêntrico",
+    "illus": {
+     "type": "infill",
+     "pattern": "concentric",
+     "density": 60
+    }
+   }
+  }
+ },
+ "support_ironing_flow": {
+  "category": "Suporte",
+  "what": "Quanto plástico sai durante o alisamento da interface do suporte, comparado ao de uma camada normal. É uma porcentagem.",
+  "how": "No alisamento o objetivo é só alisar, não imprimir mais camada. Por isso o fluxo é bem baixo. Se for alto demais, o plástico sobra, forma grumos e piora a superfície.",
+  "more_title": "Mais fluxo",
+  "more": "Preenche melhor pequenos buracos, mas risco de excesso e grumos.",
+  "less_title": "Menos fluxo",
+  "less": "Alisa sem sujar, mas pode deixar lacunas se for baixo demais.",
+  "values": [
+   {
+    "label": "Bem suave",
+    "value": "5%",
+    "note": "quase só passa o calor"
+   },
+   {
+    "label": "Padrão",
+    "value": "10%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Mais cheio",
+    "value": "15 a 20%",
+    "note": "se aparecerem lacunas"
+   }
+  ],
+  "recommended": "Mantenha 10%. Só tem efeito com o alisamento do suporte ligado.",
+  "warn": "Valores altos demais causam excesso de plástico na superfície.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "%",
+   "grad": "none",
+   "left": "quase sem fluxo",
+   "right": "excesso",
+   "markers": [
+    {
+     "v": 5,
+     "t": "suave"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "mais cheio"
+    }
+   ]
+  }
+ },
+ "support_ironing_spacing": {
+  "category": "Suporte",
+  "what": "A distância entre as linhas das passadas de alisamento sobre a interface do suporte.",
+  "how": "Linhas mais próximas passam o bico mais vezes na mesma área e alisam melhor, porém levam mais tempo. Linhas mais distantes são rápidas, mas podem deixar faixas sem alisar.",
+  "more_title": "Mais espaçado",
+  "more": "Mais rápido, com risco de faixas não alisadas.",
+  "less_title": "Mais próximo",
+  "less": "Superfície mais uniforme, mas bem mais demorado.",
+  "values": [
+   {
+    "label": "Muito fino",
+    "value": "0,05 mm",
+    "note": "acabamento máximo, lento"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,1 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Rápido",
+    "value": "0,2 mm",
+    "note": "menos tempo"
+   }
+  ],
+  "recommended": "Mantenha 0,1 mm. Só vale com o alisamento do suporte ligado.",
+  "illus": {
+   "type": "lines_top",
+   "compare": [
+    0.1,
+    0.2
+   ],
+   "labels": [
+    "0,1 mm (padrão)",
+    "0,2 mm"
+   ],
+   "kind": "support",
+   "nozzle": false
+  }
+ },
+ "support_top_z_distance": {
+  "category": "Suporte",
+  "what": "A folga vertical entre o topo do suporte e a parte da peça que ele escora (a camada de baixo do balanço).",
+  "how": "Essa folga é o que permite separar o suporte da peça depois. Com folga maior ele solta fácil, mas a face apoiada fica mais áspera e pode \"cair\" um pouco. Com 0 o suporte gruda na peça (usado com suporte solúvel).",
+  "more_title": "Folga maior",
+  "more": "Suporte solta com facilidade, porém a face de baixo do balanço fica mais irregular.",
+  "less_title": "Folga menor",
+  "less": "Acabamento melhor, mas o suporte gruda mais e pode danificar a peça ao remover.",
+  "values": [
+   {
+    "label": "Solúvel",
+    "value": "0 mm",
+    "note": "só com suporte dissolvível"
+   },
+   {
+    "label": "Semi-destacável",
+    "value": "0,1 mm",
+    "note": "acabamento melhor, remoção mais difícil"
+   },
+   {
+    "label": "Destacável",
+    "value": "0,2 mm",
+    "note": "padrão, camadas de 0,2 mm"
+   }
+  ],
+  "recommended": "Em geral, de uma a uma camada e meia de altura (0,2 mm com camada de 0,2 mm). Se o suporte não solta, aumente um pouco.",
+  "warn": "Com valor 0 e material comum, o suporte solda na peça e pode ser impossível separá-lo sem estragar.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "support_bottom_z_distance": {
+  "category": "Suporte",
+  "what": "A folga vertical entre a peça e a base do suporte, quando o suporte nasce em cima de uma parte da própria peça.",
+  "how": "Funciona como a folga do topo, mas para o lado de baixo do suporte, quando ele se apoia sobre uma superfície da peça. Se a folga do topo for 0 e houver camadas de interface embaixo, este valor é ignorado e o suporte é impresso em contato.",
+  "more_title": "Folga maior",
+  "more": "O suporte solta mais fácil da superfície onde se apoia, mas pode ficar instável.",
+  "less_title": "Folga menor",
+  "less": "Apoio mais firme, porém é difícil de soltar e marca a peça.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0,2 mm",
+    "note": "destacável"
+   },
+   {
+    "label": "Mais fácil de soltar",
+    "value": "0,25 a 0,3 mm",
+    "note": "se estiver difícil"
+   }
+  ],
+  "recommended": "Mantenha em 0,2 mm (igual à folga do topo, com camada de 0,2 mm). Só aumente se a base do suporte grudar na peça.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "tree_support_wall_count": {
+  "category": "Suporte",
+  "what": "Quantas paredes (contornos) cada galho do suporte em árvore tem. O valor varia de 0 a 2, e 0 significa \"automático\".",
+  "how": "Mais paredes deixam os galhos mais fortes e estáveis; poucas paredes deixam o suporte mais leve e rápido. No automático, o fatiador escolhe conforme o galho, geralmente bom para a maioria.",
+  "more_title": "Mais paredes",
+  "more": "Galhos mais firmes, que aguentam melhor balanços grandes, porém mais plástico e remoção mais difícil.",
+  "less_title": "Menos paredes",
+  "less": "Galhos finos e econômicos, com mais risco de entortarem.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Uma parede",
+    "value": "1",
+    "note": "econômico"
+   },
+   {
+    "label": "Duas paredes",
+    "value": "2",
+    "note": "mais firme"
+   }
+  ],
+  "recommended": "Deixe em automático (0). Use 2 se os galhos estiverem quebrando ou balançando durante a impressão.",
+  "illus": {
+   "type": "walls",
+   "compare": [
+    1,
+    2
+   ],
+   "labels": [
+    "1 parede",
+    "2 paredes"
+   ]
+  }
+ },
+ "support_base_pattern": {
+  "category": "Suporte",
+  "what": "O desenho das linhas que formam o interior do suporte. Pode ser linhas retas, grade, favo de mel, relâmpago ou oco.",
+  "how": "No suporte Normal o padrão \"Padrão\" usa linhas retas (retilíneo), fáceis de quebrar. No suporte Árvore o padrão é oco (sem preenchimento, só as paredes). Favo de mel é mais firme; \"Relâmpago\" (Lightning) cria um preenchimento ramificado e econômico, mas só para Árvore Fina/Forte/Híbrida.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Retilíneo (Normal) / Oco (Árvore)",
+    "note": "melhor ponto de partida"
+   },
+   {
+    "label": "Mais firme",
+    "value": "Grade retilínea ou Favo",
+    "note": "balanços grandes"
+   },
+   {
+    "label": "Econômico",
+    "value": "Relâmpago",
+    "note": "só em suportes em árvore"
+   }
+  ],
+  "recommended": "Fique no Padrão. Troque para Favo de mel ou Grade se o suporte Normal for frágil.",
+  "warn": "No suporte Orgânico, as duas paredes só funcionam com o padrão Oco/Padrão. Em outros estilos que não suportam Relâmpago, o fatiador usa Retilíneo.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 20,
+     "label": "Retilíneo"
+    },
+    {
+     "pattern": "honeycomb",
+     "density": 20,
+     "label": "Favo de mel"
+    },
+    {
+     "pattern": "lightning",
+     "density": 20,
+     "label": "Relâmpago"
+    }
+   ]
+  }
+ },
+ "support_base_pattern_spacing": {
+  "category": "Suporte",
+  "what": "A distância entre as linhas do padrão dentro do suporte.",
+  "how": "Linhas mais próximas formam um suporte mais denso, firme e com mais pontos de apoio, mas gasta mais plástico e é mais difícil de remover. Linhas mais afastadas deixam o suporte mais leve e rápido.",
+  "more_title": "Mais espaçado",
+  "more": "Suporte mais leve e fácil de quebrar; menos apoio para a peça.",
+  "less_title": "Mais próximo",
+  "less": "Suporte mais firme, porém mais material e remoção mais trabalhosa.",
+  "values": [
+   {
+    "label": "Denso",
+    "value": "1,5 mm",
+    "note": "balanços delicados"
+   },
+   {
+    "label": "Padrão",
+    "value": "2,5 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Leve",
+    "value": "4 a 5 mm",
+    "note": "peças grandes com balanço leve"
+   }
+  ],
+  "recommended": "Mantenha 2,5 mm. Reduza se o topo do suporte estiver com buracos; aumente para economizar em suportes grandes.",
+  "illus": {
+   "type": "lines_top",
+   "compare": [
+    0.42,
+    0.42
+   ],
+   "labels": [
+    "linhas próximas",
+    "linhas afastadas"
+   ],
+   "kind": "support",
+   "nozzle": false
+  }
+ },
+ "support_angle": {
+  "category": "Suporte",
+  "what": "Gira o desenho do padrão do suporte no plano horizontal, em graus.",
+  "how": "As linhas do suporte têm uma direção. Mudando o ângulo, você escolhe para onde elas apontam em relação à peça. Isso pode ajudar a apoiar melhor um balanço comprido (linhas cruzando o balanço apoiam mais) ou facilitar a remoção.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "0°",
+    "note": "direção do padrão"
+   },
+   {
+    "label": "Cruzar o balanço",
+    "value": "45° ou 90°",
+    "note": "se o apoio estiver fraco"
+   }
+  ],
+  "recommended": "Deixe em 0°. Teste 45° ou 90° se um balanço longo estiver afundando entre as linhas do suporte.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 359,
+   "unit": "°",
+   "grad": "none",
+   "left": "0° (padrão)",
+   "right": "359°",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 45,
+     "t": "diagonal"
+    },
+    {
+     "v": 90,
+     "t": "cruzado"
+    }
+   ]
+  }
+ },
+ "support_interface_top_layers": {
+  "category": "Suporte",
+  "what": "Quantas camadas de \"interface\" (uma camada mais densa de contato) são impressas no topo do suporte, logo abaixo da peça.",
+  "how": "A interface é uma camada mais fechada que dá uma base lisa para a peça se apoiar. Mais camadas dão acabamento melhor na face apoiada, mas o suporte gruda mais e gasta mais plástico.",
+  "more_title": "Mais camadas",
+  "more": "Superfície apoiada mais lisa e uniforme, com remoção mais difícil.",
+  "less_title": "Menos camadas",
+  "less": "Remoção mais fácil, mas a face da peça fica mais áspera.",
+  "values": [
+   {
+    "label": "Sem interface",
+    "value": "0",
+    "note": "suporte simples, remove fácil"
+   },
+   {
+    "label": "Padrão",
+    "value": "3",
+    "note": "bom acabamento"
+   },
+   {
+    "label": "Mais liso",
+    "value": "4 a 5",
+    "note": "faces que precisam de acabamento"
+   }
+  ],
+  "recommended": "Mantenha 3 camadas. Reduza para 1 ou 2 se o suporte não destaca; aumente para ter face apoiada mais lisa.",
+  "illus": {
+   "type": "layers_side",
+   "compare": [
+    0.2,
+    0.2
+   ],
+   "labels": [
+    "1 camada de interface",
+    "3 camadas de interface"
+   ]
+  }
+ },
+ "support_interface_bottom_layers": {
+  "category": "Suporte",
+  "what": "Quantas camadas de interface são impressas embaixo do suporte, quando ele se apoia sobre a própria peça. \"Igual ao topo\" (-1) usa o mesmo número do topo.",
+  "how": "Só importa quando o suporte nasce sobre a peça e não na mesa. A interface de baixo dá uma superfície lisa para o suporte apoiar, e também facilita separá-lo.",
+  "more_title": "Mais camadas",
+  "more": "Melhor acabamento onde o suporte toca a peça por baixo, com remoção mais difícil.",
+  "less_title": "Menos camadas",
+  "less": "Remoção mais fácil, e o apoio fica menos liso.",
+  "values": [
+   {
+    "label": "Sem interface",
+    "value": "0",
+    "note": "padrão"
+   },
+   {
+    "label": "Igual ao topo",
+    "value": "-1",
+    "note": "mesmo número do topo"
+   },
+   {
+    "label": "Interface fina",
+    "value": "1 a 2",
+    "note": "superfície de apoio lisa"
+   }
+  ],
+  "recommended": "Deixe em 0. Use \"Igual ao topo\" (-1) se o suporte sobre a peça deixar marcas feias na superfície inferior.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "support_interface_pattern": {
+  "category": "Suporte",
+  "what": "O desenho das linhas da interface do suporte, a camada de contato com a peça.",
+  "how": "No padrão \"Padrão\", suportes comuns usam linhas retas (retilíneo) e suportes solúveis usam círculos (concêntrico). Outros padrões mudam como a interface se prende na peça: \"Retilíneo intercalado\" alterna as linhas, \"Grade\" cruza em xadrez e \"Espiral\" segue o contorno para dentro.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Retilíneo ou Concêntrico",
+    "note": "conforme o material"
+   },
+   {
+    "label": "Mais liso",
+    "value": "Grade",
+    "note": "cobre melhor a superfície"
+   },
+   {
+    "label": "Mais firme",
+    "value": "Retilíneo intercalado",
+    "note": "interface mais presa"
+   }
+  ],
+  "recommended": "Use \"Padrão\". Teste Grade se a face apoiada tiver furos ou for muito irregular.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Retilíneo",
+    "illus": {
+     "type": "infill",
+     "pattern": "rectilinear",
+     "density": 50
+    }
+   },
+   "b": {
+    "title": "Concêntrico",
+    "illus": {
+     "type": "infill",
+     "pattern": "concentric",
+     "density": 50
+    }
+   }
+  }
+ },
+ "support_interface_spacing": {
+  "category": "Suporte",
+  "what": "A distância entre as linhas da interface do topo do suporte. Com 0, a interface é totalmente sólida.",
+  "how": "Linhas mais próximas formam uma superfície mais fechada e lisa para a peça apoiar, mas o suporte gruda mais. Linhas mais afastadas soltam fácil, porém deixam a face apoiada mais irregular. Quando o alisamento do suporte está ligado, a interface sólida é forçada.",
+  "more_title": "Mais espaçado",
+  "more": "Remoção mais fácil, acabamento menos liso.",
+  "less_title": "Mais próximo (ou 0)",
+  "less": "Face apoiada lisa, mas o suporte gruda mais na peça.",
+  "values": [
+   {
+    "label": "Sólido",
+    "value": "0 mm",
+    "note": "acabamento máximo"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,5 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Fácil de soltar",
+    "value": "1 a 2 mm",
+    "note": "menos grudado"
+   }
+  ],
+  "recommended": "Mantenha 0,5 mm. Use 0 para face bem lisa e aumente se o suporte ficar difícil de remover.",
+  "illus": {
+   "type": "lines_top",
+   "compare": [
+    0.42,
+    0.42
+   ],
+   "labels": [
+    "espaçamento pequeno",
+    "espaçamento grande"
+   ],
+   "kind": "support",
+   "nozzle": false
+  }
+ },
+ "support_bottom_interface_spacing": {
+  "category": "Suporte",
+  "what": "A distância entre as linhas da interface de baixo do suporte. Com 0, a interface é sólida.",
+  "how": "É o mesmo ajuste da interface do topo, mas para a base do suporte que se apoia sobre a peça. Valores pequenos dão superfície mais cheia; valores maiores facilitam a separação.",
+  "more_title": "Mais espaçado",
+  "more": "Separação mais fácil, base do suporte menos lisa.",
+  "less_title": "Mais próximo (ou 0)",
+  "less": "Base mais lisa e firme, porém gruda mais.",
+  "values": [
+   {
+    "label": "Sólido",
+    "value": "0 mm",
+    "note": "face muito lisa"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,5 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Fácil de soltar",
+    "value": "1 a 2 mm",
+    "note": "menos grudado"
+   }
+  ],
+  "recommended": "Mantenha 0,5 mm. Só importa se houver camadas de interface de baixo (camadas inferiores de interface maior que 0).",
+  "illus": {
+   "type": "lines_top",
+   "compare": [
+    0.42,
+    0.42
+   ],
+   "labels": [
+    "espaçamento pequeno",
+    "espaçamento grande"
+   ],
+   "kind": "support",
+   "nozzle": false
+  }
+ },
+ "support_expansion": {
+  "category": "Suporte",
+  "what": "Alarga (valor positivo) ou estreita (valor negativo) a área horizontal do suporte normal, em mm.",
+  "how": "Com valor positivo, o suporte se estende um pouco além do balanço, apoiando melhor as bordas. Com valor negativo, ele recua e fica menor que o balanço, gastando menos, mas apoiando menos as bordas.",
+  "more_title": "Positivo",
+  "more": "Suporte mais largo, apoio mais seguro nas bordas, mais material.",
+  "less_title": "Negativo",
+  "less": "Suporte mais estreito e econômico, com risco de bordas sem apoio.",
+  "values": [
+   {
+    "label": "Estreito",
+    "value": "-0,5 mm",
+    "note": "economiza e solta fácil"
+   },
+   {
+    "label": "Padrão",
+    "value": "0 mm",
+    "note": "segue o balanço"
+   },
+   {
+    "label": "Mais largo",
+    "value": "0,5 a 1 mm",
+    "note": "bordas do balanço caindo"
+   }
+  ],
+  "recommended": "Deixe em 0. Aumente um pouco se as bordas dos balanços estão saindo caídas.",
+  "illus": {
+   "type": "scale",
+   "min": -2,
+   "max": 2,
+   "unit": "mm",
+   "grad": "none",
+   "left": "suporte mais estreito",
+   "right": "suporte mais largo",
+   "markers": [
+    {
+     "v": -1,
+     "t": "estreito"
+    },
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 1,
+     "t": "largo"
+    }
+   ]
+  }
+ },
+ "support_interface_loop_pattern": {
+  "category": "Suporte",
+  "what": "Cobre a camada de contato do topo do suporte com laços (anéis seguindo o contorno), além do padrão normal da interface.",
+  "how": "Os laços formam uma fita de plástico ao redor da área de contato, dando um limite mais firme e uma superfície mais definida sob o balanço. Fica desligado por padrão.",
+  "more_title": "Ligado",
+  "more": "Contorno da interface mais definido, com mais plástico e mais colagem.",
+  "less_title": "Desligado",
+  "less": "Interface com o padrão normal, mais fácil de soltar.",
+  "recommended": "Deixe desligado. Ligue só para testar se a borda do balanço sobre o suporte sai com falhas.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "rectilinear",
+     "density": 50
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "concentric",
+     "density": 50
+    }
+   }
+  }
+ },
+ "support_object_xy_distance": {
+  "category": "Suporte",
+  "what": "A distância horizontal (nos lados) entre a peça e o suporte, em mm.",
+  "how": "Esse espaço lateral impede que o suporte grude nas paredes da peça. Com pouca distância o suporte apoia melhor, mas gruda e marca; com muita distância solta fácil, mas pode apoiar menos o contorno.",
+  "more_title": "Mais distância",
+  "more": "Suporte solta fácil das paredes, mas o apoio lateral é menor.",
+  "less_title": "Menos distância",
+  "less": "Apoio melhor, porém o suporte pode grudar na peça e deixar marcas.",
+  "values": [
+   {
+    "label": "Justo",
+    "value": "0,2 mm",
+    "note": "apoio lateral melhor"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,35 mm",
+    "note": "bico de 0,4 mm"
+   },
+   {
+    "label": "Solta fácil",
+    "value": "0,5 a 0,8 mm",
+    "note": "suporte colando na peça"
+   }
+  ],
+  "recommended": "Mantenha 0,35 mm. Aumente se o suporte gruda nas laterais da peça.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.35
+  }
+ },
+ "support_object_first_layer_gap": {
+  "category": "Suporte",
+  "what": "A distância horizontal entre a peça e o suporte, medida só na primeira camada.",
+  "how": "Na primeira camada o plástico se espalha e gruda bastante na mesa. Uma folga própria para essa camada evita que suporte e peça se unam na base, o que dificultaria tirar as duas coisas da mesa.",
+  "more_title": "Mais folga",
+  "more": "Suporte e peça se separam fácil na base, com um pouco menos de apoio.",
+  "less_title": "Menos folga",
+  "less": "Base mais firme, mas suporte e peça podem se fundir.",
+  "values": [
+   {
+    "label": "Justo",
+    "value": "0,1 mm",
+    "note": "se a base for muito fina"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,2 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Mais separado",
+    "value": "0,3 a 0,5 mm",
+    "note": "se fundir na mesa"
+   }
+  ],
+  "recommended": "Mantenha 0,2 mm. Aumente se suporte e peça estiverem \"soldados\" na primeira camada.",
+  "illus": {
+   "type": "layers_side",
+   "h": 0.2,
+   "first": true
+  }
+ },
+ "bridge_no_support": {
+  "category": "Suporte",
+  "what": "Desliga o suporte sob pontes (trechos horizontais que ligam dois pontos e ficam no ar).",
+  "how": "Pontes curtas se imprimem bem no ar, esticando o plástico de um lado ao outro. Ligando esta opção, o fatiador não gera suporte nelas, o que reduz o suporte total. Para pontes longas, o ideal é manter o suporte.",
+  "more_title": "Ligado",
+  "more": "Menos suporte e mais rápido, com risco de ponte caída se for longa.",
+  "less_title": "Desligado",
+  "less": "Pontes longas recebem suporte, com mais segurança.",
+  "recommended": "Deixe desligado. Ligue se a peça tem só pontes curtas (até uns 10 a 20 mm) e você quer economizar suporte.",
+  "warn": "Pontes longas sem suporte costumam ficar caídas ou com fios soltos.",
+  "illus": {
+   "type": "bridge",
+   "span": 20
+  }
+ },
+ "max_bridge_length": {
+  "category": "Suporte",
+  "what": "O comprimento máximo de uma ponte que o fatiador deixa imprimir sem suporte, em mm.",
+  "how": "Pontes mais curtas que este valor são feitas no ar; as mais longas ganham suporte. Com 0 todas as pontes ganham suporte; com um valor muito alto, nenhuma ponte recebe suporte.",
+  "more_title": "Valor maior",
+  "more": "Pontes mais longas sem suporte: economiza, mas aumenta o risco de a ponte cair.",
+  "less_title": "Valor menor",
+  "less": "Mais pontes recebem suporte: mais seguro, mas gasta mais.",
+  "values": [
+   {
+    "label": "Tudo com suporte",
+    "value": "0 mm",
+    "note": "máxima segurança"
+   },
+   {
+    "label": "Padrão",
+    "value": "10 mm",
+    "note": "bom para a maioria"
+   },
+   {
+    "label": "Ponte longa",
+    "value": "30 a 50 mm",
+    "note": "impressora com resfriamento forte"
+   }
+  ],
+  "recommended": "Mantenha 10 mm. Em impressoras bem calibradas, com bom resfriamento e PLA, pode subir para 20 a 30 mm.",
+  "illus": {
+   "type": "bridge",
+   "span": 10
+  }
+ },
+ "independent_support_layer_height": {
+  "category": "Suporte",
+  "what": "Deixa o suporte usar uma altura de camada própria, diferente da camada da peça.",
+  "how": "Assim o suporte pode ser impresso em camadas mais grossas, o que economiza tempo, e a folga em Z entre suporte e peça pode ser ajustada com liberdade. Se a torre de limpeza estiver ativada (para trocas de cor), esta opção deixa de valer.",
+  "more_title": "Ligado",
+  "more": "Suporte mais rápido, com folga em Z personalizável.",
+  "less_title": "Desligado",
+  "less": "O suporte segue as mesmas camadas da peça, alinhado a ela.",
+  "recommended": "Deixe ligado (padrão). Desligue se quiser que as camadas do suporte fiquem sempre alinhadas com as da peça.",
+  "warn": "Com a torre de limpeza ligada, esta opção é ignorada.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado: mesma altura",
+    "illus": {
+     "type": "layers_side",
+     "h": 0.2
+    }
+   },
+   "b": {
+    "title": "Ligado: suporte mais grosso",
+    "illus": {
+     "type": "layers_side",
+     "h": 0.3
+    }
+   }
+  }
+ },
+ "tree_support_tip_diameter": {
+  "category": "Suporte",
+  "what": "O diâmetro da ponta dos galhos do suporte orgânico, o ponto fino que encosta na peça.",
+  "how": "Pontas finas deixam marcas menores na peça e saem fácil, mas são frágeis. Pontas grossas são mais firmes, mas marcam mais e apoiam com uma área maior.",
+  "more_title": "Ponta mais grossa",
+  "more": "Apoio mais firme, mas deixa marcas maiores e solta com mais esforço.",
+  "less_title": "Ponta mais fina",
+  "less": "Marcas pequenas e remoção fácil, com galhos mais frágeis.",
+  "values": [
+   {
+    "label": "Fina",
+    "value": "0,6 mm",
+    "note": "detalhes delicados"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,8 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Firme",
+    "value": "1,2 a 2 mm",
+    "note": "balanços pesados"
+   }
+  ],
+  "recommended": "Mantenha 0,8 mm. Só vale para o suporte em árvore estilo orgânico.",
+  "illus": {
+   "type": "nozzle",
+   "d": 0.8,
+   "note": "ponta do galho"
+  }
+ },
+ "tree_support_branch_distance": {
+  "category": "Suporte",
+  "what": "A distância entre os pontos de apoio (as pontas dos galhos) do suporte em árvore, em mm.",
+  "how": "Pontas mais próximas dão mais apoio e um topo mais liso, mas mais galhos e mais material. Pontas mais afastadas economizam, mas deixam trechos do balanço sem apoio e podem causar buracos.",
+  "more_title": "Mais afastado",
+  "more": "Suporte mais leve e fácil de remover, com apoio mais fraco.",
+  "less_title": "Mais próximo",
+  "less": "Apoio denso e mais seguro, mas com mais plástico.",
+  "values": [
+   {
+    "label": "Denso",
+    "value": "2 a 3 mm",
+    "note": "detalhes delicados"
+   },
+   {
+    "label": "Padrão",
+    "value": "5 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Leve",
+    "value": "7 a 10 mm",
+    "note": "peças grandes e robustas"
+   }
+  ],
+  "recommended": "Mantenha 5 mm. Diminua se o topo do balanço tiver buracos.",
+  "illus": {
+   "type": "scale",
+   "min": 1,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pontas próximas",
+   "right": "pontas afastadas",
+   "markers": [
+    {
+     "v": 3,
+     "t": "denso"
+    },
+    {
+     "v": 5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 8,
+     "t": "leve"
+    }
+   ]
+  }
+ },
+ "tree_support_branch_distance_organic": {
+  "category": "Suporte",
+  "what": "A distância entre os pontos de apoio (as pontas dos galhos) do suporte em árvore orgânico, em mm.",
+  "how": "O orgânico usa galhos mais finos e numerosos, por isso o padrão é um espaçamento menor que o da árvore comum. Pontas mais próximas dão um apoio mais cheio; mais afastadas poupam material.",
+  "more_title": "Mais afastado",
+  "more": "Menos galhos, mais econômico e fácil de remover; apoio mais fraco.",
+  "less_title": "Mais próximo",
+  "less": "Apoio denso e liso, com mais plástico.",
+  "values": [
+   {
+    "label": "Denso",
+    "value": "1 mm",
+    "note": "padrão do orgânico"
+   },
+   {
+    "label": "Equilíbrio",
+    "value": "2 a 3 mm",
+    "note": "economiza um pouco"
+   },
+   {
+    "label": "Leve",
+    "value": "5 mm",
+    "note": "peças grandes"
+   }
+  ],
+  "recommended": "Mantenha 1 mm. Só vale para suporte em árvore estilo orgânico.",
+  "illus": {
+   "type": "scale",
+   "min": 1,
+   "max": 10,
+   "unit": "mm",
+   "grad": "none",
+   "left": "pontas próximas",
+   "right": "pontas afastadas",
+   "markers": [
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 3,
+     "t": "equilíbrio"
+    },
+    {
+     "v": 5,
+     "t": "leve"
+    }
+   ]
+  }
+ },
+ "tree_support_top_rate": {
+  "category": "Suporte",
+  "what": "A densidade do suporte nas pontas dos galhos, onde ele toca a peça, em porcentagem.",
+  "how": "Densidade maior cria uma ponta mais cheia, que apoia melhor os balanços, mas fica mais difícil de remover. Em vez de subir muito este valor, é melhor ativar camadas de interface no topo do suporte quando precisar de uma superfície densa.",
+  "more_title": "Mais densidade",
+  "more": "Apoio melhor sob o balanço, mas remoção mais difícil.",
+  "less_title": "Menos densidade",
+  "less": "Suporte leve e fácil de tirar, com apoio mais fraco.",
+  "values": [
+   {
+    "label": "Leve",
+    "value": "15%",
+    "note": "fácil de remover"
+   },
+   {
+    "label": "Padrão",
+    "value": "30%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Denso",
+    "value": "50 a 60%",
+    "note": "balanços exigentes"
+   }
+  ],
+  "recommended": "Mantenha 30%. Se precisar de superfície densa, use camadas de interface no topo em vez de subir muito este valor.",
+  "illus": {
+   "type": "infill",
+   "compare": [
+    {
+     "pattern": "rectilinear",
+     "density": 15,
+     "label": "15%"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 30,
+     "label": "30%"
+    },
+    {
+     "pattern": "rectilinear",
+     "density": 60,
+     "label": "60%"
+    }
+   ]
+  }
+ },
+ "tree_support_branch_diameter": {
+  "category": "Suporte",
+  "what": "O diâmetro inicial dos galhos do suporte em árvore, em mm.",
+  "how": "Galhos mais grossos são mais firmes e aguentam balanços pesados, mas gastam mais plástico e deixam marcas maiores. Galhos finos economizam e saem fácil, porém podem tombar.",
+  "more_title": "Mais grosso",
+  "more": "Galhos firmes e estáveis, com mais material e remoção mais difícil.",
+  "less_title": "Mais fino",
+  "less": "Economia de plástico e remoção fácil, mas galhos frágeis.",
+  "values": [
+   {
+    "label": "Fino",
+    "value": "3 mm",
+    "note": "peças pequenas"
+   },
+   {
+    "label": "Padrão",
+    "value": "5 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Firme",
+    "value": "7 a 10 mm",
+    "note": "peças grandes"
+   }
+  ],
+  "recommended": "Mantenha 5 mm. Aumente se os galhos quebrarem ou tombarem durante a impressão.",
+  "illus": {
+   "type": "nozzle",
+   "d": 5,
+   "note": "galho do suporte"
+  }
+ },
+ "tree_support_branch_diameter_organic": {
+  "category": "Suporte",
+  "what": "O diâmetro inicial dos galhos do suporte em árvore estilo orgânico, em mm.",
+  "how": "No orgânico os galhos são mais finos e numerosos, por isso o padrão é menor que o da árvore comum. Mais grossos ficam mais firmes; mais finos economizam material.",
+  "more_title": "Mais grosso",
+  "more": "Galhos firmes, mas com mais plástico e marcas.",
+  "less_title": "Mais fino",
+  "less": "Economiza e solta fácil, porém é mais frágil.",
+  "values": [
+   {
+    "label": "Fino",
+    "value": "1,5 mm",
+    "note": "miniaturas"
+   },
+   {
+    "label": "Padrão",
+    "value": "2 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Firme",
+    "value": "3 a 5 mm",
+    "note": "peças maiores"
+   }
+  ],
+  "recommended": "Mantenha 2 mm. Só vale para suporte em árvore estilo orgânico.",
+  "illus": {
+   "type": "nozzle",
+   "d": 2,
+   "note": "galho orgânico"
+  }
+ },
+ "tree_support_branch_diameter_angle": {
+  "category": "Suporte",
+  "what": "O ângulo com que os galhos engrossam conforme descem em direção à mesa. Com 0° eles têm a mesma espessura em todo o comprimento.",
+  "how": "Um galho que engrossa embaixo, como um tronco, fica mais estável e resiste melhor a tombar. Um pouco de ângulo ajuda o suporte orgânico, mas muito ângulo faz a base ficar larga e gasta mais plástico.",
+  "more_title": "Ângulo maior",
+  "more": "Base mais larga e estável, com mais material.",
+  "less_title": "Ângulo menor",
+  "less": "Galhos mais retos e finos, mais econômicos e menos firmes.",
+  "values": [
+   {
+    "label": "Uniforme",
+    "value": "0°",
+    "note": "mesma espessura"
+   },
+   {
+    "label": "Padrão",
+    "value": "5°",
+    "note": "engrossa um pouco"
+   },
+   {
+    "label": "Mais firme",
+    "value": "10 a 15°",
+    "note": "galhos altos"
+   }
+  ],
+  "recommended": "Mantenha 5°. Aumente em suportes muito altos que estão tombando.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 15,
+   "unit": "°",
+   "grad": "none",
+   "left": "galho reto",
+   "right": "galho cônico",
+   "markers": [
+    {
+     "v": 0,
+     "t": "uniforme"
+    },
+    {
+     "v": 5,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 12,
+     "t": "cônico"
+    }
+   ]
+  }
+ },
+ "tree_support_branch_angle": {
+  "category": "Suporte",
+  "what": "O ângulo máximo de inclinação que os galhos do suporte em árvore podem ter, medido a partir da vertical.",
+  "how": "Galhos mais inclinados alcançam pontos mais distantes na horizontal, mas ficam menos estáveis. Galhos mais verticais são firmes, porém só chegam perto do ponto onde nascem.",
+  "more_title": "Ângulo maior",
+  "more": "Os galhos alcançam mais longe, com menos estabilidade.",
+  "less_title": "Ângulo menor",
+  "less": "Galhos mais retos e firmes, que se desviam menos da peça.",
+  "values": [
+   {
+    "label": "Bem vertical",
+    "value": "20°",
+    "note": "estabilidade"
+   },
+   {
+    "label": "Padrão",
+    "value": "40°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Alcance longo",
+    "value": "50 a 60°",
+    "note": "peças com muito afastamento"
+   }
+  ],
+  "recommended": "Mantenha 40°. Reduza se os galhos estiverem tombando; aumente se não chegarem aos balanços.",
+  "illus": {
+   "type": "overhang",
+   "angle": 40
+  }
+ },
+ "tree_support_branch_angle_organic": {
+  "category": "Suporte",
+  "what": "O ângulo máximo de inclinação dos galhos do suporte em árvore orgânico, medido a partir da vertical.",
+  "how": "Quanto maior o ângulo, mais horizontalmente os galhos podem se inclinar, chegando mais longe e desviando melhor da peça. Ângulos menores dão galhos mais retos e firmes.",
+  "more_title": "Ângulo maior",
+  "more": "Galhos que alcançam mais longe e desviam mais, porém menos estáveis.",
+  "less_title": "Ângulo menor",
+  "less": "Galhos retos e firmes, com menor alcance.",
+  "values": [
+   {
+    "label": "Bem vertical",
+    "value": "20°",
+    "note": "estabilidade"
+   },
+   {
+    "label": "Padrão",
+    "value": "40°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Alcance longo",
+    "value": "50 a 60°",
+    "note": "peças complexas"
+   }
+  ],
+  "recommended": "Mantenha 40°. Só vale para suporte em árvore estilo orgânico.",
+  "illus": {
+   "type": "overhang",
+   "angle": 40
+  }
+ },
+ "tree_support_angle_slow": {
+  "category": "Suporte",
+  "what": "O ângulo preferido dos galhos quando eles não precisam desviar da peça. É o ângulo \"natural\" com que crescem em direção à mesa.",
+  "how": "Um ângulo pequeno deixa os galhos mais verticais e estáveis; um ângulo maior os faz se juntar mais rápido, formando um suporte com menos galhos separados.",
+  "more_title": "Ângulo maior",
+  "more": "Galhos se juntam mais rápido, economizando plástico, mas ficam mais inclinados.",
+  "less_title": "Ângulo menor",
+  "less": "Galhos mais retos e estáveis, com mais galhos separados.",
+  "values": [
+   {
+    "label": "Vertical e firme",
+    "value": "15°",
+    "note": "estabilidade"
+   },
+   {
+    "label": "Padrão",
+    "value": "25°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Junta rápido",
+    "value": "40 a 50°",
+    "note": "economia"
+   }
+  ],
+  "recommended": "Mantenha 25°. Reduza para deixar os galhos mais retos se eles estiverem instáveis.",
+  "illus": {
+   "type": "scale",
+   "min": 10,
+   "max": 85,
+   "unit": "°",
+   "grad": "none",
+   "left": "mais vertical",
+   "right": "mais inclinado",
+   "markers": [
+    {
+     "v": 15,
+     "t": "firme"
+    },
+    {
+     "v": 25,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 50,
+     "t": "junta rápido"
+    }
+   ]
+  }
+ },
+ "tree_support_auto_brim": {
+  "category": "Qualidade",
+  "what": "Calcula automaticamente a largura da aba (brim) ao redor da base do suporte em árvore.",
+  "how": "A aba é uma faixa extra de plástico em volta da base que aumenta a área colada na mesa. Como os galhos do suporte em árvore têm base pequena, a aba ajuda a evitar que o suporte descole. No modo automático o fatiador escolhe a largura certa.",
+  "more_title": "Ligado",
+  "more": "O fatiador calcula a aba conforme a base do suporte.",
+  "less_title": "Desligado",
+  "less": "Você define a largura com a opção de largura da aba do suporte em árvore.",
+  "recommended": "Deixe ligado (padrão). Desligue só se quiser controlar a largura da aba manualmente.",
+  "illus": {
+   "type": "brim",
+   "kind": "brim",
+   "width": 4
+  }
+ },
+ "tree_support_brim_width": {
+  "category": "Qualidade",
+  "what": "A distância entre a base de um galho do suporte em árvore e a linha mais externa da aba, em mm.",
+  "how": "A aba aumenta a área de contato do suporte com a mesa, ajudando-o a não tombar nem descolar. Uma aba larga cola melhor; uma aba estreita economiza plástico. Só tem efeito se a largura automática estiver desligada.",
+  "more_title": "Aba mais larga",
+  "more": "Suporte mais bem colado, com mais plástico e mais trabalho para remover.",
+  "less_title": "Aba mais estreita",
+  "less": "Mais econômico, porém com mais risco de descolar.",
+  "values": [
+   {
+    "label": "Estreita",
+    "value": "1 a 2 mm",
+    "note": "boa aderência da mesa"
+   },
+   {
+    "label": "Padrão",
+    "value": "3 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Larga",
+    "value": "5 a 8 mm",
+    "note": "suportes altos ou mesa com pouca aderência"
+   }
+  ],
+  "recommended": "Use o padrão de 3 mm. Aumente se o suporte em árvore estiver descolando da mesa.",
+  "illus": {
+   "type": "brim",
+   "kind": "brim",
+   "width": 3
+  }
+ },
+ "enable_prime_tower": {
+  "category": "Torre de limpeza",
+  "what": "Liga a torre de limpeza (ou torre de purga), uma coluna impressa ao lado da peça onde o bico descarrega plástico para se limpar, principalmente nas trocas de cor ou de material.",
+  "how": "Quando o filamento muda, resta plástico da cor antiga dentro do bico. A torre recebe esse resíduo e estabiliza a pressão no bico, evitando manchas e falhas na peça. Em impressões de uma cor só, normalmente não é necessária.",
+  "more_title": "Ligado",
+  "more": "Trocas de cor limpas e sem manchas na peça, com mais plástico gasto e mais tempo.",
+  "less_title": "Desligado",
+  "less": "Sem desperdício, mas trocas de cor podem sujar a peça.",
+  "recommended": "Ligue em impressões com mais de uma cor ou material. Deixe desligado em impressões de uma cor só.",
+  "tip": "Em impressões de várias cores, aproxime a torre da peça para reduzir os deslocamentos.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "prime_tower_skip_points": {
+  "category": "Torre de limpeza",
+  "what": "Faz a parede da torre de limpeza pular os pontos onde começa o trecho de limpeza do bico (wipe).",
+  "how": "O início de cada limpeza pode deixar um pequeno acúmulo de plástico. Ao pular esses pontos na parede, evita-se que o bico bata nessas pequenas saliências, deixando a torre mais limpa e estável.",
+  "more_title": "Ligado",
+  "more": "Torre mais estável, com menos colisões com saliências.",
+  "less_title": "Desligado",
+  "less": "A parede passa por todos os pontos, o que pode formar pequenos acúmulos.",
+  "recommended": "Deixe ligado (padrão). Só faz diferença se a torre de limpeza estiver ativa.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "enable_tower_interface_features": {
+  "category": "Torre de limpeza",
+  "what": "Ativa um comportamento otimizado na torre de limpeza quando dois materiais diferentes se encontram na camada de interface (de contato) entre eles.",
+  "how": "Ao trocar de um material para outro que gruda mal no primeiro (como a interface entre suporte e peça), a torre pode usar ajustes especiais, como mudar a temperatura, para que essa junção fique melhor formada.",
+  "more_title": "Ligado",
+  "more": "Interfaces entre materiais mais bem resolvidas na torre, com um pouco mais de complexidade.",
+  "less_title": "Desligado",
+  "less": "Torre com o comportamento tradicional, igual em todas as trocas.",
+  "recommended": "Deixe desligado, a menos que use materiais diferentes em contato (por exemplo, suporte de outro material) e queira testar uma torre mais cuidadosa nessas junções.",
+  "warn": "Recurso avançado; teste antes de usar em peças importantes.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "enable_tower_interface_cooldown_during_tower": {
+  "category": "Torre de limpeza",
+  "what": "Quando o bico recebe um aumento de temperatura nas camadas de interface entre materiais, esta opção volta o bico à temperatura normal já no início da torre de limpeza, para que ele esfrie enquanto a torre é impressa.",
+  "how": "Imprimir a interface mais quente ajuda dois materiais a se unirem. Depois disso, o bico precisa voltar à temperatura de trabalho. Aproveitar o tempo da torre para esfriar evita esperar parado e economiza tempo na troca.",
+  "more_title": "Ligado",
+  "more": "O bico esfria durante a torre, ganhando tempo na troca de material.",
+  "less_title": "Desligado",
+  "less": "O bico só volta à temperatura normal depois, podendo causar espera.",
+  "recommended": "Deixe desligado. Só faz sentido se o recurso de interface da torre estiver ativo e houver aumento de temperatura nas interfaces.",
+  "illus": {
+   "type": "icon",
+   "kind": "temp",
+   "caption": "O bico esfria enquanto a torre é impressa"
+  }
+ },
+ "prime_tower_enable_framework": {
+  "category": "Torre de limpeza",
+  "what": "Liga nervuras internas (paredes cruzadas por dentro) na torre de limpeza para deixá-la mais estável.",
+  "how": "Torres altas e finas tendem a balançar e quebrar. As nervuras funcionam como o esqueleto de um prédio: reforçam a estrutura sem encher a torre inteira de plástico.",
+  "more_title": "Ligado",
+  "more": "Torre mais firme e menos propensa a tombar, com um pouco mais de plástico.",
+  "less_title": "Desligado",
+  "less": "Torre mais leve, mas mais frágil quando alta.",
+  "recommended": "Ligue se a torre estiver tombando ou balançando, principalmente em impressões altas.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "walls",
+     "count": 1
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "infill",
+     "pattern": "grid",
+     "density": 20
+    }
+   }
+  }
+ },
+ "prime_tower_width": {
+  "category": "Torre de limpeza",
+  "what": "A largura da torre de limpeza, a coluna onde o bico descarrega plástico nas trocas de cor, em mm.",
+  "how": "A torre precisa ter área suficiente para receber todo o plástico descartado em cada troca. Se a torre for estreita, ela fica mais alta para o mesmo volume, o que a deixa instável; se for larga, fica mais estável, mas ocupa mais espaço na mesa.",
+  "more_title": "Mais larga",
+  "more": "Mais área e mais estabilidade, porém ocupa mais espaço na mesa.",
+  "less_title": "Mais estreita",
+  "less": "Economiza espaço, mas aumenta o risco de a torre tombar ou sobrecarregar.",
+  "values": [
+   {
+    "label": "Compacta",
+    "value": "30 a 40 mm",
+    "note": "poucas trocas de cor"
+   },
+   {
+    "label": "Padrão",
+    "value": "60 mm",
+    "note": "maioria das impressões"
+   },
+   {
+    "label": "Espaçosa",
+    "value": "70 a 90 mm",
+    "note": "muitas cores ou muito descarte"
+   }
+  ],
+  "recommended": "Mantenha 60 mm. Diminua se faltar espaço na mesa e as trocas forem poucas.",
+  "illus": {
+   "type": "bed",
+   "w": 220,
+   "h": 220,
+   "label": "torre de limpeza: 60 mm de lado"
+  }
+ },
+ "belt_purge_tower_width": {
+  "category": "Impressora",
+  "what": "Largura do prisma de descarte gerado automaticamente em impressoras de esteira (belt) quando a torre de descarte de esteira está ligada e há vários filamentos.",
+  "how": "Em impressoras de esteira, o descarte vai para um prisma em vez da torre comum. Um prisma mais largo fica mais baixo para o mesmo volume de descarte; um mais estreito fica mais alto. A largura é medida no eixo X da máquina, atravessando a esteira.",
+  "more_title": "Mais largo",
+  "more": "Prisma mais baixo e estável, ocupando mais largura da esteira.",
+  "less_title": "Mais estreito",
+  "less": "Ocupa menos espaço, mas fica mais alto.",
+  "values": [
+   {
+    "label": "Estreito",
+    "value": "20 mm",
+    "note": "esteira com pouco espaço"
+   },
+   {
+    "label": "Padrão",
+    "value": "35 mm",
+    "note": "valor do perfil"
+   },
+   {
+    "label": "Largo",
+    "value": "50 mm",
+    "note": "muito descarte por camada"
+   }
+  ],
+  "recommended": "Opção só para impressoras de esteira com vários filamentos. Deixe o valor do perfil, a menos que saiba o motivo para mudar.",
+  "illus": {
+   "type": "bed",
+   "w": 220,
+   "h": 220,
+   "kind": "exclude",
+   "label": "prisma de descarte na esteira"
+  }
+ },
+ "prime_volume": {
+  "category": "Torre de limpeza",
+  "what": "O volume de plástico (em mm³) que o bico descarrega na torre para se preparar depois de uma troca de material.",
+  "how": "Depois da troca, o bico ainda tem uma mistura de cores ou material antigo. A \"purga\" expulsa essa mistura. Volume maior limpa melhor, mas gasta mais filamento; volume menor economiza, mas pode deixar cores manchadas na peça.",
+  "more_title": "Volume maior",
+  "more": "Cores mais limpas e menos manchas, com mais desperdício.",
+  "less_title": "Volume menor",
+  "less": "Menos desperdício, com risco de cor misturada no início da troca.",
+  "values": [
+   {
+    "label": "Econômico",
+    "value": "20 a 30 mm³",
+    "note": "cores parecidas"
+   },
+   {
+    "label": "Padrão",
+    "value": "45 mm³",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Troca difícil",
+    "value": "60 a 100 mm³",
+    "note": "escuro para claro"
+   }
+  ],
+  "recommended": "Mantenha 45 mm³. Aumente ao trocar de cor escura para clara ou se notar manchas após cada troca.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 120,
+   "unit": "mm³",
+   "grad": "none",
+   "left": "menos descarte",
+   "right": "mais descarte",
+   "markers": [
+    {
+     "v": 25,
+     "t": "econômico"
+    },
+    {
+     "v": 45,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 90,
+     "t": "troca difícil"
+    }
+   ]
+  }
+ },
+ "prime_tower_brim_width": {
+  "category": "Torre de limpeza",
+  "what": "A largura da aba (brim) da torre de limpeza, em mm. Um número negativo significa \"automático\", calculado pela altura da torre.",
+  "how": "A aba é uma faixa extra na primeira camada em volta da torre, que aumenta a área colada na mesa. Torres altas e estreitas descolam e caem facilmente; a aba segura. No automático, quanto mais alta a torre, maior a aba.",
+  "more_title": "Aba mais larga",
+  "more": "Torre mais bem presa à mesa, com mais plástico gasto.",
+  "less_title": "Aba mais estreita",
+  "less": "Economiza plástico, com risco de a torre descolar.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "-1",
+    "note": "largura pela altura da torre"
+   },
+   {
+    "label": "Padrão",
+    "value": "3 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Torre alta",
+    "value": "5 a 8 mm",
+    "note": "mesa com pouca aderência"
+   }
+  ],
+  "recommended": "Mantenha 3 mm ou use automático (-1) para torres altas.",
+  "illus": {
+   "type": "brim",
+   "kind": "brim",
+   "width": 3
+  }
+ },
+ "prime_tower_infill_gap": {
+  "category": "Torre de limpeza",
+  "what": "O espaçamento do preenchimento dentro da torre de limpeza, em % da largura normal. 100% é o espaçamento padrão, valores maiores deixam as linhas mais afastadas.",
+  "how": "Linhas mais afastadas deixam a torre mais leve e rápida de imprimir, mas ela fica menos firme. Linhas mais juntas dão uma torre mais sólida.",
+  "more_title": "Valor maior",
+  "more": "Preenchimento mais aberto: torre mais leve e rápida, porém menos rígida.",
+  "less_title": "Valor menor",
+  "less": "Preenchimento mais cheio e firme, com mais plástico.",
+  "values": [
+   {
+    "label": "Fechado",
+    "value": "100%",
+    "note": "máximo de linhas"
+   },
+   {
+    "label": "Padrão",
+    "value": "150%",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Aberto",
+    "value": "200%",
+    "note": "torres leves"
+   }
+  ],
+  "recommended": "Mantenha 150%. Diminua se a torre estiver frágil.",
+  "illus": {
+   "type": "lines_top",
+   "compare": [
+    0.42,
+    0.42
+   ],
+   "labels": [
+    "100% (juntas)",
+    "200% (afastadas)"
+   ],
+   "kind": "infill",
+   "nozzle": false
+  }
+ },
+ "wipe_tower_rotation_angle": {
+  "category": "Torre de limpeza",
+  "what": "Gira a torre de limpeza em graus em relação ao eixo X da mesa.",
+  "how": "A torre costuma ser um retângulo. Girá-la altera sua posição ocupada na mesa e a direção das linhas, o que pode ser útil para caber em um espaço específico ou evitar o ponto em que a cabeça de impressão passa mais.",
+  "values": [
+   {
+    "label": "Sem rotação",
+    "value": "0°",
+    "note": "padrão"
+   },
+   {
+    "label": "Diagonal",
+    "value": "45°",
+    "note": "para caber em um canto"
+   }
+  ],
+  "recommended": "Deixe em 0°. Gire só se precisar encaixar a torre em um espaço específico da mesa.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 90,
+   "unit": "°",
+   "grad": "none",
+   "left": "0° (reto)",
+   "right": "90°",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 45,
+     "t": "diagonal"
+    }
+   ]
+  }
+ },
+ "wipe_tower_bridging": {
+  "category": "Torre de limpeza",
+  "what": "A distância máxima entre os apoios dentro das camadas \"esparsas\" (menos cheias) da torre, em mm.",
+  "how": "Nas camadas esparsas da torre há trechos que cruzam vazios como se fossem pontes. Este valor limita o tamanho desses vãos: se for grande, a torre é mais leve, mas o plástico pode cair no vazio; se for pequeno, há mais apoios.",
+  "more_title": "Vão maior",
+  "more": "Menos linhas e menos plástico, com risco de linhas caídas.",
+  "less_title": "Vão menor",
+  "less": "Mais apoios e estrutura mais firme.",
+  "values": [
+   {
+    "label": "Mais apoio",
+    "value": "5 mm",
+    "note": "ponte difícil"
+   },
+   {
+    "label": "Padrão",
+    "value": "10 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Mais leve",
+    "value": "15 a 20 mm",
+    "note": "ótimo resfriamento"
+   }
+  ],
+  "recommended": "Mantenha 10 mm. Reduza se as linhas da torre ficarem caídas entre os apoios.",
+  "illus": {
+   "type": "bridge",
+   "span": 10
+  }
+ },
+ "wipe_tower_extra_spacing": {
+  "category": "Torre de limpeza",
+  "what": "O espaçamento entre as linhas de descarte na torre, em % (100% é o padrão).",
+  "how": "Aumentar o espaçamento afasta as linhas de purga umas das outras. Isso ajuda quando as linhas estão se sobrepondo e formando grumos; mas deixa a torre com menos plástico por área.",
+  "more_title": "Mais espaçamento",
+  "more": "Linhas mais afastadas, menos acúmulo de plástico e superfície mais regular.",
+  "less_title": "Menos espaçamento",
+  "less": "Linhas mais juntas e mais compactas, com risco de sobreposição.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "espaçamento normal"
+   },
+   {
+    "label": "Um pouco mais",
+    "value": "120 a 150%",
+    "note": "se formar grumos"
+   },
+   {
+    "label": "Bem espaçado",
+    "value": "200 a 300%",
+    "note": "casos extremos"
+   }
+  ],
+  "recommended": "Mantenha 100%. Aumente se notar grumos ou acúmulo de plástico nas linhas de descarte.",
+  "illus": {
+   "type": "lines_top",
+   "compare": [
+    0.42,
+    0.42
+   ],
+   "labels": [
+    "100%",
+    "200%"
+   ],
+   "kind": "infill",
+   "nozzle": false
+  }
+ },
+ "wipe_tower_extra_flow": {
+  "category": "Torre de limpeza",
+  "what": "Fluxo extra usado nas linhas de purga da torre. Deixa as linhas de descarte mais grossas que o normal. O espaçamento se ajusta sozinho.",
+  "how": "Mais fluxo significa mais plástico saindo por linha, o que limpa o bico de forma mais forte em cada passada e ajuda em trocas difíceis. Em compensação, a torre fica mais grossa e usa mais filamento.",
+  "more_title": "Mais fluxo",
+  "more": "Limpeza mais forte do bico, com linhas mais grossas e mais plástico usado.",
+  "less_title": "Menos fluxo",
+  "less": "Economia de filamento, com limpeza mais fraca.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "100%",
+    "note": "fluxo normal"
+   },
+   {
+    "label": "Limpeza reforçada",
+    "value": "120 a 150%",
+    "note": "cores que se misturam"
+   },
+   {
+    "label": "Máximo",
+    "value": "200 a 300%",
+    "note": "casos extremos"
+   }
+  ],
+  "recommended": "Mantenha 100%. Aumente se, mesmo com volume de limpeza alto, ainda aparecerem restos da cor anterior.",
+  "illus": {
+   "type": "flow"
+  }
+ },
+ "wipe_tower_max_purge_speed": {
+  "category": "Torre de limpeza",
+  "what": "A maior velocidade permitida ao descarregar plástico na torre de limpeza e ao imprimir as camadas esparsas da torre, em mm/s.",
+  "how": "Se a velocidade do preenchimento ou o limite de fluxo do filamento for menor, o menor valor é o que vale. Velocidade maior acelera a purga, mas pode desestabilizar a torre e aumenta a força com que o bico bate em eventuais grumos.",
+  "more_title": "Mais rápido",
+  "more": "Troca de material mais rápida, com mais risco de instabilidade e falhas nas pontes.",
+  "less_title": "Mais devagar",
+  "less": "Torre mais firme e purga mais segura, com mais tempo.",
+  "values": [
+   {
+    "label": "Cuidadoso",
+    "value": "50 mm/s",
+    "note": "materiais difíceis"
+   },
+   {
+    "label": "Padrão",
+    "value": "90 mm/s",
+    "note": "impressoras calibradas"
+   },
+   {
+    "label": "Rápido",
+    "value": "120 mm/s",
+    "note": "só com boa ponte e pouco vazamento"
+   }
+  ],
+  "recommended": "Mantenha 90 mm/s. Só aumente se a impressora faz pontes bem em alta velocidade e o vazamento do bico nas trocas é controlado.",
+  "warn": "Valores altos podem derrubar a torre por causa da colisão com grumos.",
+  "illus": {
+   "type": "scale",
+   "min": 10,
+   "max": 150,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "mais lento",
+   "right": "mais rápido",
+   "markers": [
+    {
+     "v": 50,
+     "t": "cuidadoso"
+    },
+    {
+     "v": 90,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 120,
+     "t": "rápido"
+    }
+   ]
+  }
+ },
+ "wipe_tower_wall_type": {
+  "category": "Torre de limpeza",
+  "what": "O formato da parede externa da torre de limpeza: retângulo, cone ou nervuras.",
+  "how": "Retângulo é uma caixa simples de largura e altura fixas. Cone tem uma base alargada em forma de cone, que estabiliza a torre. Nervuras (o padrão) adiciona quatro reforços na parede, deixando-a mais estável sem muito plástico.",
+  "values": [
+   {
+    "label": "Nervuras",
+    "value": "Nervuras",
+    "note": "padrão; mais estável"
+   },
+   {
+    "label": "Cone",
+    "value": "Cone",
+    "note": "base larga para estabilizar"
+   },
+   {
+    "label": "Retângulo",
+    "value": "Retângulo",
+    "note": "simples, econômico"
+   }
+  ],
+  "recommended": "Use Nervuras (padrão). Troque para Cone se a torre ainda tombar, ou Retângulo para uma torre simples.",
+  "illus": {
+   "type": "tower"
+  }
+ },
+ "wipe_tower_cone_angle": {
+  "category": "Torre de limpeza",
+  "what": "O ângulo no topo (ápice) do cone usado para estabilizar a torre de limpeza. Ângulo maior significa base mais larga.",
+  "how": "Só vale quando o tipo de parede é cone. Um cone mais aberto (ângulo maior) tem base mais larga e estabiliza melhor; um cone mais fechado ocupa menos espaço na mesa.",
+  "more_title": "Ângulo maior",
+  "more": "Base mais larga e estável, que ocupa mais espaço na mesa.",
+  "less_title": "Ângulo menor",
+  "less": "Cone mais fino, que gasta menos espaço, mas é menos estável.",
+  "values": [
+   {
+    "label": "Estreito",
+    "value": "15°",
+    "note": "pouco espaço"
+   },
+   {
+    "label": "Padrão",
+    "value": "30°",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Largo",
+    "value": "45 a 60°",
+    "note": "torre alta e instável"
+   }
+  ],
+  "recommended": "Mantenha 30°. Só tem efeito se o tipo de parede da torre for Cone.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 90,
+   "unit": "°",
+   "grad": "none",
+   "left": "cone estreito",
+   "right": "cone largo",
+   "markers": [
+    {
+     "v": 15,
+     "t": "estreito"
+    },
+    {
+     "v": 30,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "largo"
+    }
+   ]
+  }
+ },
+ "wipe_tower_extra_rib_length": {
+  "category": "Torre de limpeza",
+  "what": "Aumenta (valor positivo) ou diminui (valor negativo) o comprimento das nervuras da parede da torre, em mm.",
+  "how": "Nervuras mais longas deixam a torre mais ampla e estável; mais curtas a deixam menor. O tamanho nunca fica menor que o necessário para acomodar o volume de limpeza.",
+  "more_title": "Positivo",
+  "more": "Nervuras maiores: torre mais larga e estável, com mais plástico.",
+  "less_title": "Negativo",
+  "less": "Nervuras menores e torre mais compacta, até o limite do volume de limpeza.",
+  "values": [
+   {
+    "label": "Compacta",
+    "value": "-10 mm",
+    "note": "se houver espaço limitado"
+   },
+   {
+    "label": "Padrão",
+    "value": "0 mm",
+    "note": "tamanho automático"
+   },
+   {
+    "label": "Mais ampla",
+    "value": "10 a 20 mm",
+    "note": "torre instável"
+   }
+  ],
+  "recommended": "Deixe em 0. Só vale com o tipo de parede Nervuras.",
+  "illus": {
+   "type": "scale",
+   "min": -20,
+   "max": 40,
+   "unit": "mm",
+   "grad": "none",
+   "left": "nervuras mais curtas",
+   "right": "nervuras mais longas",
+   "markers": [
+    {
+     "v": -10,
+     "t": "compacta"
+    },
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "ampla"
+    }
+   ]
+  }
+ },
+ "wipe_tower_rib_width": {
+  "category": "Torre de limpeza",
+  "what": "A largura das nervuras (reforços) da parede da torre de limpeza, em mm. Sempre menor que a metade do lado da torre.",
+  "how": "Nervuras mais largas dão uma parede mais firme, mas ocupam mais espaço da torre. Nervuras estreitas são mais leves e deixam mais espaço livre, porém reforçam menos.",
+  "more_title": "Mais larga",
+  "more": "Parede mais firme e estável, com mais plástico.",
+  "less_title": "Mais estreita",
+  "less": "Torre mais leve, com reforço menor.",
+  "values": [
+   {
+    "label": "Estreita",
+    "value": "4 mm",
+    "note": "torre leve"
+   },
+   {
+    "label": "Padrão",
+    "value": "8 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Larga",
+    "value": "12 a 15 mm",
+    "note": "torres altas"
+   }
+  ],
+  "recommended": "Mantenha 8 mm. Só vale com o tipo de parede Nervuras.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "estreita",
+   "right": "larga",
+   "markers": [
+    {
+     "v": 4,
+     "t": "estreita"
+    },
+    {
+     "v": 8,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 14,
+     "t": "larga"
+    }
+   ]
+  }
+ }
+}

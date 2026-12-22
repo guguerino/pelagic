@@ -1,0 +1,2803 @@
+{
+ "gcode_comments": {
+  "category": "G-code",
+  "what": "Faz o fatiador escrever, ao lado de cada comando do arquivo de impressão (o G-code), um comentário em texto explicando o que aquela linha faz.",
+  "how": "O G-code é a lista de ordens que a impressora lê. Com esta opção ligada, cada ordem ganha uma anotação legível, útil para quem quer estudar ou depurar o arquivo. A impressora ignora os comentários.",
+  "more_title": "Ligado",
+  "more": "Arquivo mais fácil de ler e entender, porém bem maior; em impressoras que leem do cartão SD, firmwares mais lentos podem engasgar.",
+  "less_title": "Desligado",
+  "less": "Arquivo menor e mais leve de processar, sem anotações extras.",
+  "values": [
+   {
+    "label": "Uso normal",
+    "value": "Desligado",
+    "note": "o padrão; imprime igual e com arquivo menor"
+   },
+   {
+    "label": "Estudar ou depurar o G-code",
+    "value": "Ligado",
+    "note": "para ler o que cada linha faz"
+   }
+  ],
+  "recommended": "Deixe desligado. Ligue apenas se for abrir o G-code num editor de texto para entender ou corrigir algo.",
+  "tip": "Se a impressora lê do cartão SD e está lenta ou travando, desligar esta opção é o primeiro passo.",
+  "caption": "A mesma linha de G-code sem e com comentário.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "gcode",
+     "lines": [
+      "G1 X50 Y30 E0.8 F1800",
+      "G1 X80 Y30 E0.5",
+      "G1 Z0.4 F600"
+     ],
+     "hl": 0
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "gcode",
+     "lines": [
+      "G1 X50 Y30 E0.8 F1800 ; parede externa",
+      "G1 X80 Y30 E0.5 ; parede externa",
+      "G1 Z0.4 F600 ; sobe para a próxima camada"
+     ],
+     "hl": 0
+    }
+   }
+  }
+ },
+ "high_precision_gcode": {
+  "category": "G-code",
+  "what": "Escreve os números das coordenadas do G-code com mais casas decimais (4 em vez de 3 nos eixos, 6 em vez de 5 no filamento), para reduzir erros de arredondamento.",
+  "how": "Cada movimento é arredondado ao ser gravado no arquivo. Em movimentos minúsculos, esse arredondamento pode ser relevante. Mais casas decimais deixam o plástico extrudado mais fiel ao calculado. É um recurso experimental.",
+  "more_title": "Ligado",
+  "more": "Pode estabilizar a extrusão com bico pequeno (0,2 mm) e camadas muito finas (0,08 mm ou menos), mas o arquivo fica cerca de 10% maior.",
+  "less_title": "Desligado",
+  "less": "Arquivo menor e mais leve para a impressora processar; ótimo para a grande maioria das impressões.",
+  "values": [
+   {
+    "label": "Impressão comum, bico de 0,4 mm",
+    "value": "Desligado",
+    "note": "sem ganho perceptível"
+   },
+   {
+    "label": "Bico de 0,2 mm ou camada ≤ 0,08 mm",
+    "value": "Ligado",
+    "note": "pode ajudar; efeito difícil de notar"
+   }
+  ],
+  "recommended": "Deixe desligado. Teste ligar só com bicos muito finos e perfil bem calibrado.",
+  "warn": "Impressoras com processador lento podem engasgar com arquivos maiores.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Padrão (3 casas)",
+    "illus": {
+     "type": "gcode",
+     "lines": [
+      "G1 X10.123 Y20.457 E0.01234",
+      "G1 X10.456 Y20.789 E0.00987"
+     ],
+     "hl": 0
+    }
+   },
+   "b": {
+    "title": "Alta precisão (4 casas)",
+    "illus": {
+     "type": "gcode",
+     "lines": [
+      "G1 X10.1234 Y20.4568 E0.012345",
+      "G1 X10.4561 Y20.7892 E0.009871"
+     ],
+     "hl": 0
+    }
+   }
+  }
+ },
+ "gcode_label_objects": {
+  "category": "G-code",
+  "what": "Marca no G-code a que peça pertence cada trecho de impressão. Isso permite que programas de controle da impressora saibam onde começa e termina cada objeto da mesa.",
+  "how": "O fatiador escreve comentários como 'início do objeto 2'. Plugins, como o CancelObject do OctoPrint, usam essas marcas para você cancelar só uma peça que falhou, sem perder as outras da mesma impressão.",
+  "more_title": "Ligado",
+  "more": "Permite cancelar um objeto individual no meio da impressão (se o seu software suportar).",
+  "less_title": "Desligado",
+  "less": "Sem marcas; para cancelar uma peça, é preciso parar tudo.",
+  "values": [
+   {
+    "label": "Várias peças na mesa",
+    "value": "Ligado",
+    "note": "útil se uma peça falhar"
+   },
+   {
+    "label": "Peça única",
+    "value": "Indiferente",
+    "note": "ocupa pouquíssimo espaço"
+   }
+  ],
+  "recommended": "Deixe ligado (padrão). Só desligue se usar multimaterial com um único extrusor e limpeza dentro do objeto, pois não é compatível.",
+  "warn": "Não funciona junto com multimaterial de extrusor único (SEMM) nem com 'limpar dentro do objeto/preenchimento'.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; printing object cubo id:0",
+    "G1 X30 Y30 E1.2 F1800",
+    "; stop printing object cubo id:0",
+    "; printing object vaso id:1"
+   ],
+   "hl": 0
+  }
+ },
+ "exclude_object": {
+  "category": "G-code",
+  "what": "Adiciona ao G-code o comando EXCLUDE_OBJECT, que o firmware Klipper (e alguns outros) usa para você cancelar uma única peça durante a impressão.",
+  "how": "O fatiador descreve o contorno de cada objeto no início do arquivo. Durante a impressão, você pode escolher na interface da impressora (Mainsail, Fluidd) um objeto para pular, e o resto continua normalmente.",
+  "more_title": "Ligado",
+  "more": "Habilita o cancelamento individual de peças em firmwares compatíveis.",
+  "less_title": "Desligado",
+  "less": "O arquivo não tem esses comandos; cancelar é tudo ou nada.",
+  "values": [
+   {
+    "label": "Klipper com Mainsail/Fluidd",
+    "value": "Ligado",
+    "note": "recurso nativo"
+   },
+   {
+    "label": "Firmwares sem suporte",
+    "value": "Desligado",
+    "note": "o comando pode dar erro"
+   }
+  ],
+  "recommended": "Ligue se sua impressora roda Klipper e você imprime várias peças de uma vez. Caso contrário, deixe como o perfil veio.",
+  "warn": "Em firmwares que não conhecem o comando, ele pode causar erro de 'comando desconhecido'.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "EXCLUDE_OBJECT_DEFINE NAME=cubo CENTER=60,60",
+    "EXCLUDE_OBJECT_START NAME=cubo",
+    "G1 X70 Y60 E0.5",
+    "EXCLUDE_OBJECT_END NAME=cubo"
+   ],
+   "hl": 0
+  }
+ },
+ "exclude_object_tolerance": {
+  "category": "G-code",
+  "what": "Define o quanto o contorno de cada objeto, escrito no G-code para o cancelamento individual, pode se afastar do contorno real. Quanto maior, menos pontos o contorno tem.",
+  "how": "O contorno é uma lista de pontos. Com tolerância 0, todos os pontos são mantidos e a lista pode ficar enorme. Com valor maior, o fatiador simplifica o contorno, o que ajuda firmwares que travam ao ler muitos objetos.",
+  "more_title": "Aumentando",
+  "more": "Contornos mais simples (menos pontos) e arquivo mais leve; a forma desenhada na tela de cancelamento fica menos fiel.",
+  "less_title": "Diminuindo",
+  "less": "Contornos fiéis ao objeto, porém com muitos pontos, o que pode pesar para o firmware.",
+  "values": [
+   {
+    "label": "Contorno fiel",
+    "value": "0 mm",
+    "note": "mantém todos os pontos"
+   },
+   {
+    "label": "Padrão",
+    "value": "0,1 mm",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "Muitos objetos na mesa",
+    "value": "0,3 a 0,5 mm",
+    "note": "alivia firmware lento"
+   }
+  ],
+  "recommended": "Mantenha 0,1 mm. Aumente para 0,3 a 0,5 mm se a impressora travar ao iniciar com muitas peças.",
+  "caption": "Escala da tolerância do contorno (mm).",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 5,
+   "unit": "mm",
+   "grad": "none",
+   "left": "contorno exato",
+   "right": "contorno simplificado",
+   "markers": [
+    {
+     "v": 0,
+     "t": "todos os pontos"
+    },
+    {
+     "v": 0.1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.5,
+     "t": "firmware lento"
+    }
+   ]
+  }
+ },
+ "filename_format": {
+  "category": "G-code",
+  "what": "O modelo usado para dar nome ao arquivo de G-code que o fatiador exporta. Você pode misturar texto fixo com variáveis entre chaves, que são trocadas por valores reais.",
+  "how": "Ao exportar, o fatiador substitui cada {variável} pelo seu valor: nome do arquivo de origem, tipo de filamento, tempo estimado e assim por diante. Isso evita ter que renomear arquivos manualmente.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "{input_filename_base}_{filament_type[initial_tool]}_{print_time}.gcode",
+    "note": "ex.: suporte_PLA_1h20m.gcode"
+   },
+   {
+    "label": "Só o nome",
+    "value": "{input_filename_base}.gcode",
+    "note": "simples e curto"
+   },
+   {
+    "label": "Com bico",
+    "value": "{input_filename_base}_{nozzle_diameter[0]}mm.gcode",
+    "note": "útil se troca de bico"
+   }
+  ],
+  "recommended": "O padrão já inclui nome da peça, material e tempo; mude só se quiser outro padrão de nomes.",
+  "tip": "Evite acentos e espaços no nome: alguns firmwares e cartões SD não os leem bem.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "{input_filename_base}_{filament_type[initial_tool]}_{print_time}.gcode",
+    "suporte_PLA_1h20m.gcode"
+   ],
+   "hl": 0
+  }
+ },
+ "process_change_extrusion_role_gcode": {
+  "category": "G-code",
+  "what": "Um trecho de G-code que o fatiador insere toda vez que o tipo de extrusão muda, por exemplo, ao passar da parede externa para o preenchimento.",
+  "how": "O 'tipo de extrusão' (papel) é a função da linha: parede externa, parede interna, preenchimento, suporte e outras. Ao mudar de papel, este código roda depois do código equivalente da impressora e do filamento. É para quem quer ajustes automáticos por tipo de linha.",
+  "values": [
+   {
+    "label": "Sem uso especial",
+    "value": "(vazio)",
+    "note": "o padrão"
+   },
+   {
+    "label": "Exemplo avançado",
+    "value": "SET_VELOCITY_LIMIT ACCEL=...",
+    "note": "mudar aceleração por tipo de linha"
+   }
+  ],
+  "recommended": "Deixe vazio. Use apenas se souber exatamente qual comando quer disparar a cada mudança de tipo de linha.",
+  "warn": "Comandos errados aqui são repetidos centenas de vezes por camada e podem estragar a impressão.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; início da parede externa",
+    "; --- código desta opção ---",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.04",
+    "G1 X50 Y30 E0.6"
+   ],
+   "hl": 2
+  }
+ },
+ "post_process": {
+  "category": "G-code",
+  "what": "Uma lista de scripts (programas) que o fatiador roda sobre o G-code pronto, para modificá-lo depois de gerado.",
+  "how": "Você informa o caminho completo de cada script, separando vários por ponto e vírgula. O fatiador entrega a eles o caminho do arquivo G-code e eles podem alterá-lo, por exemplo, para inserir pausas, renomear ou enviar o arquivo.",
+  "values": [
+   {
+    "label": "Uso normal",
+    "value": "(vazio)",
+    "note": "nenhum script"
+   },
+   {
+    "label": "Um script",
+    "value": "/Users/voce/scripts/pausa.py",
+    "note": "caminho absoluto completo"
+   },
+   {
+    "label": "Vários scripts",
+    "value": "/a/um.py;/a/dois.py",
+    "note": "separados por ;"
+   }
+  ],
+  "recommended": "Deixe vazio, a menos que você tenha um script próprio ou de confiança.",
+  "warn": "Scripts rodam no seu computador com o seu acesso. Use só scripts que você conhece e confia.",
+  "illus": {
+   "type": "card",
+   "title": "Como funciona",
+   "items": [
+    "1. O fatiador gera o G-code",
+    "2. Cada script da lista roda em ordem",
+    "3. Eles recebem o caminho do arquivo",
+    "4. O arquivo final já vem modificado"
+   ]
+  }
+ },
+ "slicing_pipeline_plugin": {
+  "category": "G-code",
+  "what": "Permite ligar plugins em Python que acompanham cada etapa do fatiamento, lendo e alterando dados intermediários, e também uma etapa final no G-code. É um recurso de pesquisa e experimental.",
+  "how": "A cada passo do processo (camadas, caminhos, G-code), o fatiador chama o plugin, que pode inspecionar ou modificar os dados. Serve para quem desenvolve funções novas ou automações avançadas.",
+  "values": [
+   {
+    "label": "Uso normal",
+    "value": "(vazio)",
+    "note": "nenhum plugin"
+   },
+   {
+    "label": "Plugin próprio",
+    "value": "meu_plugin.py",
+    "note": "somente para quem programa"
+   }
+  ],
+  "recommended": "Deixe vazio. Só use se você mesmo escreveu o plugin ou confia totalmente em quem o escreveu.",
+  "warn": "É experimental: um plugin com erro pode travar ou deformar o resultado do fatiamento.",
+  "illus": {
+   "type": "card",
+   "title": "Etapas do fatiamento",
+   "items": [
+    "Modelo 3D",
+    "Camadas e contornos",
+    "Caminhos de extrusão",
+    "G-code final",
+    "Plugin pode intervir em cada etapa"
+   ]
+  }
+ },
+ "notes": {
+  "category": "G-code",
+  "what": "Um campo livre para você escrever anotações pessoais sobre este perfil, como lembretes de ajustes e resultados de testes.",
+  "how": "O texto digitado é adicionado como comentário no início do G-code gerado. Isso ajuda a lembrar depois qual configuração produziu aquele arquivo. A impressora ignora o texto.",
+  "values": [
+   {
+    "label": "Lembrete de calibração",
+    "value": "Fluxo 0,97 testado em 12/2026",
+    "note": "para saber o que foi testado"
+   },
+   {
+    "label": "Marca do filamento",
+    "value": "Usei PETG da marca X a 240 °C",
+    "note": "ajuda a repetir resultados"
+   }
+  ],
+  "recommended": "Use para registrar o que mudou e por quê. Nada aqui altera a impressão.",
+  "tip": "Anote a data e o motivo das mudanças; daqui a meses você vai agradecer.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "; Configuration notes",
+    "; Fluxo 0,97 testado em 12/2026",
+    "; PETG a 240 C, mesa 80 C",
+    "G28 ; início da impressão"
+   ],
+   "hl": 1
+  }
+ },
+ "compatible_printers_condition": {
+  "category": "Perfis",
+  "what": "Uma regra (expressão lógica) que decide automaticamente com quais impressoras este perfil pode ser usado. Se a regra for verdadeira para a impressora ativa, o perfil aparece como compatível.",
+  "how": "A regra usa valores da configuração da impressora, como o diâmetro do bico. Por exemplo, 'nozzle_diameter[0]==0.4' faz o perfil aparecer só com bico de 0,4 mm. Vazio significa que não há restrição.",
+  "values": [
+   {
+    "label": "Sem restrição",
+    "value": "(vazio)",
+    "note": "aparece com qualquer impressora"
+   },
+   {
+    "label": "Só bico 0,4 mm",
+    "value": "nozzle_diameter[0]==0.4",
+    "note": "esconde o perfil nos outros bicos"
+   },
+   {
+    "label": "Duas impressoras",
+    "value": "printer_model==\"A1\" or printer_model==\"A2\"",
+    "note": "usa 'or' para combinar"
+   }
+  ],
+  "recommended": "Deixe como está nos perfis prontos. Edite apenas ao criar perfis próprios que só façam sentido em certas impressoras.",
+  "warn": "Uma regra mal escrita pode fazer o perfil sumir da lista para todas as impressoras.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "nozzle_diameter[0]==0.4",
+    "-> verdadeiro: perfil compatível",
+    "-> falso: perfil escondido"
+   ],
+   "hl": 0
+  }
+ },
+ "curr_bed_type": {
+  "category": "Mesa",
+  "what": "O tipo de placa (superfície) instalada na mesa da impressora neste momento, como PEI liso, PEI texturizado ou placa de engenharia.",
+  "how": "Cada placa funciona melhor com uma temperatura de mesa. O fatiador usa o tipo escolhido aqui para decidir qual temperatura de mesa do filamento aplicar, e também ajusta a adesão da primeira camada.",
+  "values": [
+   {
+    "label": "PEI liso (Cool Plate)",
+    "value": "35 a 60 °C",
+    "note": "ótimo para PLA; peça sai fácil ao esfriar"
+   },
+   {
+    "label": "PEI texturizado",
+    "value": "55 a 80 °C",
+    "note": "acabamento granulado no fundo da peça"
+   },
+   {
+    "label": "Placa de engenharia",
+    "value": "45 a 90 °C",
+    "note": "boa para PETG, ABS e outros"
+   }
+  ],
+  "recommended": "Escolha exatamente a placa que você colocou na impressora. Se errar, a temperatura de mesa usada será a de outra placa.",
+  "tip": "Com a placa trocada, mude aqui também; senão a primeira camada pode não grudar ou grudar demais.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 60
+  }
+ },
+ "first_layer_sequence_choice": {
+  "category": "Multimaterial",
+  "what": "Define em que ordem os filamentos são usados na primeira camada quando a impressão tem mais de um filamento ou cor.",
+  "how": "Com 'Automático', o fatiador escolhe a melhor ordem para reduzir trocas e limpeza. Com 'Personalizado', você define a ordem manualmente, útil quando um filamento precisa grudar primeiro na mesa.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "Auto",
+    "note": "o fatiador decide"
+   },
+   {
+    "label": "Personalizado",
+    "value": "Customize",
+    "note": "você define a ordem"
+   }
+  ],
+  "recommended": "Deixe em Automático. Use Personalizado só se souber que um material específico precisa ser impresso primeiro.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Automático",
+    "illus": {
+     "type": "card",
+     "title": "O fatiador decide",
+     "items": [
+      "Menos trocas de cor",
+      "Menos desperdício na torre"
+     ]
+    }
+   },
+   "b": {
+    "title": "Personalizado",
+    "illus": {
+     "type": "card",
+     "title": "Você decide",
+     "items": [
+      "Ex.: 2, 1, 3",
+      "Controle total da ordem"
+     ]
+    }
+   }
+  }
+ },
+ "other_layers_sequence_choice": {
+  "category": "Multimaterial",
+  "what": "Define em que ordem os filamentos são usados nas demais camadas (depois da primeira) quando a impressão usa vários filamentos ou cores.",
+  "how": "Com 'Automático', o fatiador organiza a ordem para minimizar o número de trocas de filamento. Com 'Personalizado', você escolhe a ordem manualmente, por exemplo, para imprimir sempre um material de suporte antes do principal.",
+  "values": [
+   {
+    "label": "Automático",
+    "value": "Auto",
+    "note": "menos trocas, mais rápido"
+   },
+   {
+    "label": "Personalizado",
+    "value": "Customize",
+    "note": "ordem definida por você"
+   }
+  ],
+  "recommended": "Deixe em Automático. Troque para Personalizado somente com uma razão clara, como suporte solúvel.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Automático",
+    "illus": {
+     "type": "card",
+     "title": "O fatiador decide",
+     "items": [
+      "Reduz trocas de filamento",
+      "Menos tempo e desperdício"
+     ]
+    }
+   },
+   "b": {
+    "title": "Personalizado",
+    "illus": {
+     "type": "card",
+     "title": "Você decide",
+     "items": [
+      "Ordem fixa por camada",
+      "Para casos especiais"
+     ]
+    }
+   }
+  }
+ },
+ "filament_type": {
+  "category": "Filamento",
+  "what": "O tipo de material do filamento: PLA, PETG, ABS, TPU e assim por diante. É a etiqueta que diz ao fatiador com que plástico você está imprimindo.",
+  "how": "O fatiador usa o tipo para tomar decisões, como avisar sobre materiais incompatíveis em uma mesma impressão e escolher comportamentos específicos de cada material. A temperatura em si vem dos campos próprios.",
+  "values": [
+   {
+    "label": "Fácil de imprimir",
+    "value": "PLA",
+    "note": "bico 190-220 °C, mesa 35-60 °C"
+   },
+   {
+    "label": "Resistente e flexível",
+    "value": "PETG",
+    "note": "bico 230-250 °C, mesa 70-85 °C"
+   },
+   {
+    "label": "Técnico e resistente a calor",
+    "value": "ABS / ASA",
+    "note": "bico 240-260 °C, câmara fechada"
+   },
+   {
+    "label": "Borracha",
+    "value": "TPU",
+    "note": "bico 210-230 °C, bem devagar"
+   }
+  ],
+  "recommended": "Escolha o tipo que corresponde ao material do carretel. Se não existir, use o mais parecido.",
+  "warn": "Escolher o tipo errado pode fazer o perfil assumir temperaturas e comportamentos inadequados.",
+  "illus": {
+   "type": "scale",
+   "min": 170,
+   "max": 290,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "baixa temperatura",
+   "right": "alta temperatura",
+   "markers": [
+    {
+     "v": 210,
+     "t": "PLA",
+     "rec": true
+    },
+    {
+     "v": 240,
+     "t": "PETG"
+    },
+    {
+     "v": 255,
+     "t": "ABS/ASA"
+    },
+    {
+     "v": 270,
+     "t": "PC/PA"
+    }
+   ]
+  }
+ },
+ "filament_vendor": {
+  "category": "Filamento",
+  "what": "O nome do fabricante ou da marca do filamento. É apenas uma informação para organizar os perfis.",
+  "how": "Esse campo não muda nada no G-code nem na impressão. Serve só para você identificar, na lista de filamentos, de qual marca é cada perfil.",
+  "values": [
+   {
+    "label": "Sem marca definida",
+    "value": "(Indefinido)",
+    "note": "o padrão"
+   },
+   {
+    "label": "Com marca",
+    "value": "Nome da marca",
+    "note": "só para organizar"
+   }
+  ],
+  "recommended": "Preencha com a marca que você usa, se quiser organização. Não afeta a qualidade.",
+  "illus": {
+   "type": "card",
+   "title": "Só informativo",
+   "items": [
+    "Aparece na lista de filamentos",
+    "Não altera temperatura",
+    "Não altera a impressão"
+   ]
+  }
+ },
+ "filament_soluble": {
+  "category": "Filamento",
+  "what": "Indica que este filamento é solúvel, ou seja, se dissolve em um líquido (como o PVA ou o BVOH em água). Costuma ser usado para suportes e interfaces de suporte.",
+  "how": "Com a opção ligada, o fatiador trata esse material como suporte que sairá com água depois da impressão. Ele também usa regras próprias para troca de material e limpeza do bico.",
+  "more_title": "Ligado",
+  "more": "O filamento é tratado como material de suporte solúvel, ideal para peças com cavidades internas difíceis.",
+  "less_title": "Desligado",
+  "less": "Material comum, impresso como parte da peça.",
+  "values": [
+   {
+    "label": "PLA, PETG, ABS e outros",
+    "value": "Desligado",
+    "note": "materiais comuns"
+   },
+   {
+    "label": "PVA, BVOH",
+    "value": "Ligado",
+    "note": "dissolvem em água"
+   }
+  ],
+  "recommended": "Ligue somente para PVA, BVOH ou outro material feito para se dissolver. Exige impressora com dois ou mais filamentos.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Comum",
+    "illus": {
+     "type": "support",
+     "style": "normal",
+     "gap": 0.2
+    }
+   },
+   "b": {
+    "title": "Solúvel",
+    "illus": {
+     "type": "icon",
+     "kind": "ok",
+     "caption": "Dissolve na água, sem marcas"
+    }
+   }
+  }
+ },
+ "filament_is_support": {
+  "category": "Filamento",
+  "what": "Marca este filamento como material de suporte: aquele usado só para sustentar partes no ar durante a impressão e depois ser retirado.",
+  "how": "Com a opção ligada, o fatiador usa este filamento apenas nas estruturas de suporte e nas interfaces (a camada de contato entre suporte e peça), e não nas paredes ou preenchimento.",
+  "more_title": "Ligado",
+  "more": "O filamento é reservado para suportes, ideal para materiais especiais que se soltam com facilidade.",
+  "less_title": "Desligado",
+  "less": "O filamento pode ser usado na peça normalmente.",
+  "values": [
+   {
+    "label": "Filamento da peça",
+    "value": "Desligado",
+    "note": "uso normal"
+   },
+   {
+    "label": "Filamento só de suporte",
+    "value": "Ligado",
+    "note": "ex.: HIPS, PVA ou outro material de suporte"
+   }
+  ],
+  "recommended": "Deixe desligado para filamentos comuns. Ligue em carretéis comprados especificamente para suporte.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ },
+ "filament_change_length": {
+  "category": "Filamento",
+  "what": "O comprimento de filamento que é extrudado do extrusor antigo antes de trocá-lo por outro, em impressoras com vários extrusores.",
+  "how": "Ao trocar de ferramenta, um pouco de plástico é empurrado para fora antes da troca. Isso alivia a pressão dentro do bico e reduz o vazamento (escorrido) de plástico durante a troca.",
+  "more_title": "Aumentando",
+  "more": "Mais plástico empurrado antes da troca: menos escorrimento, mas mais desperdício.",
+  "less_title": "Diminuindo",
+  "less": "Menos desperdício, porém maior risco de fios e manchas após a troca.",
+  "values": [
+   {
+    "label": "Pouco desperdício",
+    "value": "5 mm",
+    "note": "se o bico não escorre"
+   },
+   {
+    "label": "Padrão",
+    "value": "10 mm",
+    "note": "valor típico"
+   },
+   {
+    "label": "Filamento que escorre muito",
+    "value": "15 a 20 mm",
+    "note": "PETG, TPU"
+   }
+  ],
+  "recommended": "Mantenha 10 mm. Aumente se notar fios ou borrões logo após a troca de ferramenta.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm",
+   "grad": "none",
+   "left": "menos desperdício",
+   "right": "menos escorrimento",
+   "markers": [
+    {
+     "v": 5,
+     "t": "pouco"
+    },
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "material que escorre"
+    }
+   ]
+  }
+ },
+ "filament_colour": {
+  "category": "Filamento",
+  "what": "A cor mostrada para este filamento na tela do fatiador. É só uma ajuda visual para você distinguir os filamentos no modelo.",
+  "how": "A cor escolhida aparece na pré-visualização do fatiamento e na lista de filamentos. Não altera temperatura, fluxo nem nenhuma outra configuração.",
+  "values": [
+   {
+    "label": "Branco",
+    "value": "#FFFFFF",
+    "note": "código hexadecimal"
+   },
+   {
+    "label": "Preto",
+    "value": "#000000",
+    "note": "código hexadecimal"
+   },
+   {
+    "label": "Laranja",
+    "value": "#F2754E",
+    "note": "o padrão do perfil"
+   }
+  ],
+  "recommended": "Escolha a cor parecida com a do carretel para a pré-visualização ficar fiel. Não influencia na qualidade.",
+  "tip": "Use cores bem diferentes para cada filamento em impressões coloridas; fica mais fácil conferir a pré-visualização.",
+  "illus": {
+   "type": "card",
+   "title": "Só uma ajuda visual",
+   "items": [
+    "Aparece na pré-visualização",
+    "Distingue filamentos",
+    "Não muda a impressão"
+   ]
+  }
+ },
+ "default_filament_colour": {
+  "category": "Filamento",
+  "what": "A cor padrão deste filamento, usada para restaurar a cor original quando você quiser voltar ao que o perfil trazia de fábrica.",
+  "how": "Funciona como uma cor de referência. Clicando com o botão direito no campo, o valor volta ao padrão do sistema. Não afeta a impressão, só a aparência na tela.",
+  "values": [
+   {
+    "label": "Sem cor padrão",
+    "value": "(vazio)",
+    "note": "usa a cor normal do perfil"
+   },
+   {
+    "label": "Cor definida",
+    "value": "#F2754E",
+    "note": "código hexadecimal"
+   }
+  ],
+  "recommended": "Deixe como está. Só mexa se quiser definir uma cor de referência própria para o perfil.",
+  "tip": "Clique com o botão direito no campo para voltar ao valor original do sistema.",
+  "illus": {
+   "type": "card",
+   "title": "Cor de referência",
+   "items": [
+    "Só aparência na tela",
+    "Botão direito: restaura o padrão",
+    "Não muda a impressão"
+   ]
+  }
+ },
+ "filament_diameter": {
+  "category": "Filamento",
+  "what": "A espessura (diâmetro) real do fio de filamento. As medidas mais comuns são 1,75 mm e 2,85 mm.",
+  "how": "O fatiador calcula quanto filamento empurrar para formar cada linha a partir desse diâmetro. Um valor errado faz a impressora entregar plástico a mais ou a menos. Por isso ele precisa ser exato.",
+  "more_title": "Aumentando",
+  "more": "O fatiador acha que o fio é mais grosso e empurra menos comprimento: a peça pode sair com falta de material.",
+  "less_title": "Diminuindo",
+  "less": "O fatiador acha que o fio é mais fino e empurra mais comprimento: a peça pode sair com excesso de material.",
+  "values": [
+   {
+    "label": "Padrão mais comum",
+    "value": "1,75 mm",
+    "note": "quase todas as impressoras"
+   },
+   {
+    "label": "Menos comum",
+    "value": "2,85 mm",
+    "note": "algumas impressoras e extrusores bowden"
+   },
+   {
+    "label": "Medido de verdade",
+    "value": "1,72 a 1,76 mm",
+    "note": "medir com paquímetro em vários pontos"
+   }
+  ],
+  "recommended": "Use 1,75 mm para a maioria dos carretéis. Para ajuste fino, meça o fio com paquímetro em alguns pontos e use a média.",
+  "caption": "Diâmetro do filamento passando pelo bico.",
+  "illus": {
+   "type": "nozzle",
+   "d": 1.75,
+   "note": "fio de 1,75 mm"
+  }
+ },
+ "filament_adhesiveness_category": {
+  "category": "Filamento",
+  "what": "Uma categoria numérica usada para agrupar filamentos pelo quanto eles grudam um no outro. Serve em impressões com vários materiais.",
+  "how": "O fatiador compara a categoria de filamentos diferentes para saber se eles aderem bem entre si, por exemplo, ao imprimir peça e suporte. Valor igual indica grudar de forma parecida.",
+  "values": [
+   {
+    "label": "Sem categoria",
+    "value": "0",
+    "note": "o padrão"
+   },
+   {
+    "label": "Grupo de materiais compatíveis",
+    "value": "1, 2, 3...",
+    "note": "números iguais = mesmo grupo"
+   }
+  ],
+  "recommended": "Deixe como veio no perfil. É um ajuste interno de perfis prontos para multimaterial; não mude sem saber o motivo.",
+  "illus": {
+   "type": "card",
+   "title": "Categoria de aderência",
+   "items": [
+    "Mesmo número: grudam de forma parecida",
+    "Números diferentes: aderência diferente",
+    "Só importa em multimaterial"
+   ]
+  }
+ },
+ "filament_density": {
+  "category": "Filamento",
+  "what": "A densidade do material, quanto ele pesa por volume (g/cm³). É usada apenas para calcular o peso estimado da impressão.",
+  "how": "O fatiador sabe o volume de plástico que vai usar. Multiplicando pela densidade, ele estima os gramas gastos. Não afeta a impressão em si.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "1,24 g/cm³",
+    "note": "valor típico"
+   },
+   {
+    "label": "PETG",
+    "value": "1,27 g/cm³",
+    "note": "valor típico"
+   },
+   {
+    "label": "ABS",
+    "value": "1,04 g/cm³",
+    "note": "valor típico"
+   },
+   {
+    "label": "TPU",
+    "value": "1,21 g/cm³",
+    "note": "valor típico"
+   }
+  ],
+  "recommended": "Use o valor impresso no carretel ou na ficha do fabricante. Se estiver em 0, a estimativa de peso não aparece.",
+  "illus": {
+   "type": "icon",
+   "kind": "weight",
+   "caption": "Usada só para estimar o peso da peça"
+  }
+ },
+ "filament_shrink": {
+  "category": "Filamento",
+  "what": "Compensa o encolhimento do material ao esfriar no plano horizontal (X e Y). O fatiador aumenta um pouco a peça para que ela fique com a medida certa depois de esfriar.",
+  "how": "Plásticos como ABS e nylon encolhem ao esfriar. Se uma peça de 100 mm sair com 94 mm, o valor é 94%. O fatiador amplia a peça em XY para compensar. A compensação é feita depois das checagens de espaço entre objetos.",
+  "more_title": "Aumentando acima de 100%",
+  "more": "Reduz a compensação: peças ficam menores depois de esfriar.",
+  "less_title": "Diminuindo abaixo de 100%",
+  "less": "A peça é impressa maior, para chegar à medida correta depois do encolhimento.",
+  "values": [
+   {
+    "label": "Sem compensação",
+    "value": "100%",
+    "note": "PLA e PETG costumam encolher muito pouco"
+   },
+   {
+    "label": "ABS",
+    "value": "99,3 a 99,7%",
+    "note": "encolhe um pouco"
+   },
+   {
+    "label": "Nylon ou PC",
+    "value": "98 a 99%",
+    "note": "depende da câmara e do filamento"
+   },
+   {
+    "label": "Medido por você",
+    "value": "94%",
+    "note": "100 mm saiu com 94 mm"
+   }
+  ],
+  "recommended": "Mantenha 100% para PLA e PETG. Imprima um cubo de teste, meça e use a medida em porcentagem.",
+  "warn": "Em impressões com vários filamentos, o encolhimento deve ser o mesmo em todos. Deixe espaço extra entre objetos.",
+  "illus": {
+   "type": "xycomp"
+  }
+ },
+ "filament_shrinkage_compensation_z": {
+  "category": "Filamento",
+  "what": "Compensa o encolhimento do material ao esfriar no sentido da altura (eixo Z). O fatiador estica a peça na vertical para que ela termine com a altura certa.",
+  "how": "Funciona como o encolhimento em XY, só que na altura. Se uma peça de 100 mm sair com 94 mm de altura, o valor é 94%. O fatiador então escala a peça em Z para compensar.",
+  "more_title": "Aumentando acima de 100%",
+  "more": "Reduz a compensação: peças ficam mais baixas depois de esfriar.",
+  "less_title": "Diminuindo abaixo de 100%",
+  "less": "A peça é impressa mais alta, para chegar à altura correta depois do encolhimento.",
+  "values": [
+   {
+    "label": "Sem compensação",
+    "value": "100%",
+    "note": "o mais comum"
+   },
+   {
+    "label": "Material que encolhe",
+    "value": "98 a 99,5%",
+    "note": "ABS, nylon, PC"
+   },
+   {
+    "label": "Medido por você",
+    "value": "94%",
+    "note": "100 mm saiu com 94 mm"
+   }
+  ],
+  "recommended": "Mantenha 100%. Só use se medir diferença consistente na altura das peças.",
+  "illus": {
+   "type": "layers_side",
+   "compare": [
+    0.2,
+    0.2
+   ],
+   "labels": [
+    "impressa",
+    "depois de esfriar"
+   ]
+  }
+ },
+ "filament_cost": {
+  "category": "Filamento",
+  "what": "O preço do filamento por quilo. É usado só para estimar quanto custa material da impressão.",
+  "how": "O fatiador calcula o peso de plástico usado e multiplica pelo preço por quilo, mostrando o custo estimado. Não influencia a impressão.",
+  "values": [
+   {
+    "label": "PLA comum",
+    "value": "R$ 90 a 130/kg",
+    "note": "varia por marca"
+   },
+   {
+    "label": "PETG",
+    "value": "R$ 110 a 160/kg",
+    "note": "varia por marca"
+   },
+   {
+    "label": "Materiais técnicos",
+    "value": "R$ 200 a 400/kg",
+    "note": "nylon, PC, fibra de carbono"
+   }
+  ],
+  "recommended": "Informe o que você pagou por quilo. Se deixar em 0, o custo estimado não aparece.",
+  "illus": {
+   "type": "icon",
+   "kind": "weight",
+   "caption": "Preço por kg para estimar o custo"
+  }
+ },
+ "temperature_vitrification": {
+  "category": "Filamento",
+  "what": "A temperatura em que o plástico amolece (ponto de transição vítrea). Ela serve de alerta: se a mesa chegar perto ou acima desse valor, o plástico pode amolecer onde não deve.",
+  "how": "Se a temperatura da mesa for igual ou maior do que esta, o fatiador recomenda abrir a porta da frente ou retirar a tampa superior. Isso evita que o filamento amoleça no bico e entupa.",
+  "more_title": "Aumentando",
+  "more": "O alerta só aparece com mesas bem mais quentes.",
+  "less_title": "Diminuindo",
+  "less": "O alerta aparece mais cedo, com mesas menos quentes.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "55 a 60 °C",
+    "note": "amolece cedo"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 80 °C",
+    "note": "valor típico"
+   },
+   {
+    "label": "ABS",
+    "value": "100 °C",
+    "note": "o padrão do perfil"
+   },
+   {
+    "label": "PC, nylon",
+    "value": "110 a 140 °C",
+    "note": "mais resistentes ao calor"
+   }
+  ],
+  "recommended": "Mantenha o valor do perfil do filamento. Ele serve como aviso, não altera a impressão.",
+  "caption": "Pontos de amolecimento típicos de cada material.",
+  "illus": {
+   "type": "scale",
+   "min": 40,
+   "max": 160,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "amolece fácil",
+   "right": "resiste a calor",
+   "markers": [
+    {
+     "v": 58,
+     "t": "PLA"
+    },
+    {
+     "v": 78,
+     "t": "PETG"
+    },
+    {
+     "v": 100,
+     "t": "ABS",
+     "rec": true
+    },
+    {
+     "v": 140,
+     "t": "PC/PA"
+    }
+   ]
+  }
+ },
+ "idle_temperature": {
+  "category": "Temperatura",
+  "what": "A temperatura do bico de uma ferramenta enquanto ela não está sendo usada, em impressoras com várias ferramentas (várias cabeças de impressão).",
+  "how": "Enquanto uma ferramenta imprime, as outras ficam em espera. Esta temperatura mais baixa evita escorrimento sem esfriar tudo. Só vale se a 'prevenção de escorrimento' estiver ativa nos ajustes de impressão. Zero desativa.",
+  "more_title": "Aumentando",
+  "more": "Troca de ferramenta mais rápida, porém mais escorrimento e risco de degradar o filamento parado.",
+  "less_title": "Diminuindo",
+  "less": "Menos escorrimento, mas leva mais tempo para reaquecer ao trocar.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "0",
+    "note": "o padrão"
+   },
+   {
+    "label": "PLA em espera",
+    "value": "150 a 170 °C",
+    "note": "20 a 50 °C abaixo da impressão"
+   },
+   {
+    "label": "PETG em espera",
+    "value": "180 a 200 °C",
+    "note": "evita escorrer"
+   }
+  ],
+  "recommended": "Deixe em 0 se tem só um bico. Em multi-ferramenta, use ~30 a 50 °C abaixo da temperatura de impressão.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 260,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "desativado",
+   "right": "temperatura de impressão",
+   "markers": [
+    {
+     "v": 0,
+     "t": "desligado"
+    },
+    {
+     "v": 170,
+     "t": "espera",
+     "rec": true
+    },
+    {
+     "v": 210,
+     "t": "imprimindo"
+    }
+   ]
+  }
+ },
+ "nozzle_temperature_range_low": {
+  "category": "Temperatura",
+  "what": "O limite mínimo recomendado de temperatura do bico para este filamento. Abaixo disso o plástico pode não derreter direito.",
+  "how": "Define o piso da faixa segura. O fatiador usa a faixa mínima e máxima como referência para avisos e para ensaios de calibração de temperatura. Não muda a temperatura usada na impressão.",
+  "more_title": "Aumentando",
+  "more": "A faixa começa mais alta; testes de temperatura partem de um valor mais quente.",
+  "less_title": "Diminuindo",
+  "less": "A faixa aceita mais frio, com risco de subextrusão e má aderência entre camadas.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "190 °C",
+    "note": "mínimo típico"
+   },
+   {
+    "label": "PETG",
+    "value": "220 °C",
+    "note": "mínimo típico"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "230 °C",
+    "note": "mínimo típico"
+   }
+  ],
+  "recommended": "Use o limite mínimo indicado pelo fabricante no carretel. O padrão do perfil é 190 °C.",
+  "illus": {
+   "type": "scale",
+   "min": 170,
+   "max": 280,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "frio demais",
+   "right": "quente demais",
+   "markers": [
+    {
+     "v": 190,
+     "t": "mínimo",
+     "rec": true
+    },
+    {
+     "v": 210,
+     "t": "ideal PLA"
+    },
+    {
+     "v": 240,
+     "t": "máximo"
+    }
+   ]
+  }
+ },
+ "nozzle_temperature_range_high": {
+  "category": "Temperatura",
+  "what": "O limite máximo recomendado de temperatura do bico para este filamento. Acima disso o plástico pode degradar, fazer bolhas ou fumaça.",
+  "how": "Define o teto da faixa segura do material. Serve de referência para avisos e testes de calibração de temperatura. Não altera a temperatura usada na impressão.",
+  "more_title": "Aumentando",
+  "more": "A faixa permite temperaturas mais altas, com risco de escorrimento e degradação do plástico.",
+  "less_title": "Diminuindo",
+  "less": "Mais conservador, protege o material, mas limita o ajuste para impressões rápidas.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "230 a 240 °C",
+    "note": "máximo típico"
+   },
+   {
+    "label": "PETG",
+    "value": "260 °C",
+    "note": "máximo típico"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "270 a 280 °C",
+    "note": "máximo típico"
+   }
+  ],
+  "recommended": "Use o limite máximo indicado pelo fabricante. O padrão do perfil é 240 °C.",
+  "illus": {
+   "type": "scale",
+   "min": 170,
+   "max": 290,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "frio demais",
+   "right": "quente demais",
+   "markers": [
+    {
+     "v": 190,
+     "t": "mínimo"
+    },
+    {
+     "v": 215,
+     "t": "ideal PLA"
+    },
+    {
+     "v": 240,
+     "t": "máximo",
+     "rec": true
+    }
+   ]
+  }
+ },
+ "pellet_flow_coefficient": {
+  "category": "Filamento",
+  "what": "Um número que representa quanto material sai por volume em impressoras de pellets (grãos de plástico) em vez de filamento. Serve para o fatiador calcular o fluxo.",
+  "how": "O fatiador converte esse coeficiente internamente em um diâmetro de filamento equivalente, para reaproveitar os mesmos cálculos de volume. O valor é descoberto por teste (empírico) e depende do extrusor e do pellet.",
+  "values": [
+   {
+    "label": "Valor padrão",
+    "value": "0,4157",
+    "note": "equivale a cerca de 0,73 mm de diâmetro virtual"
+   },
+   {
+    "label": "Calibrado por você",
+    "value": "0,3 a 0,6",
+    "note": "varia com o extrusor e o pellet"
+   }
+  ],
+  "recommended": "Só importa em impressoras de pellets. Calibre imprimindo um teste e ajustando até a peça ter as medidas corretas.",
+  "warn": "Em impressoras de filamento comum, este campo não é usado; não mexa nele.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "diâmetro = raiz( 4 x coeficiente / pi )",
+    "0,4157 -> cerca de 0,73 mm"
+   ],
+   "hl": 0
+  }
+ },
+ "filament_flow_ratio": {
+  "category": "Fluxo",
+  "what": "Um multiplicador que corrige a quantidade de plástico extrudado. Com 1,00 sai o valor calculado; abaixo, sai menos; acima, sai mais.",
+  "how": "Cada material muda de volume ao passar de fundido para sólido, e carretéis diferem. O fluxo ajusta toda a extrusão desse filamento proporcionalmente. Serve para acertar superfícies planas quando há leve excesso ou falta de plástico.",
+  "more_title": "Aumentando",
+  "more": "Mais plástico: pode corrigir furinhos e falhas, mas em excesso causa saliências e bolinhas nas paredes.",
+  "less_title": "Diminuindo",
+  "less": "Menos plástico: corrige excesso (superfície ondulada), mas demais deixa vãos entre as linhas.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "1,00",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "Ajuste fino típico",
+    "value": "0,95 a 1,05",
+    "note": "faixa recomendada"
+   },
+   {
+    "label": "PETG costuma pedir",
+    "value": "0,93 a 0,97",
+    "note": "tende a excesso"
+   }
+  ],
+  "recommended": "Comece em 1,00 e mexa só com calibração (cubo de teste). Variações de 0,01 a 0,02 já fazem diferença.",
+  "caption": "Falta, ideal e excesso de plástico extrudado.",
+  "illus": {
+   "type": "flow"
+  }
+ },
+ "enable_pressure_advance": {
+  "category": "Fluxo",
+  "what": "Liga o 'avanço de pressão' (pressure advance), um recurso do firmware que compensa o atraso do plástico ao acelerar e frear. Com ele, cantos e linhas ficam mais precisos.",
+  "how": "Ao ligar, o fatiador usa o valor de avanço de pressão deste filamento em vez de usar o resultado de calibração automática; este último é sobrescrito. O firmware precisa ter suporte: Klipper e Marlin (como linear advance).",
+  "more_title": "Ligado",
+  "more": "Usa o valor de avanço de pressão do perfil: cantos mais nítidos, sem bolinhas nem falhas.",
+  "less_title": "Desligado",
+  "less": "Usa o comportamento padrão da impressora ou a calibração automática, se houver.",
+  "values": [
+   {
+    "label": "Sem calibrar",
+    "value": "Desligado",
+    "note": "usa o padrão da impressora"
+   },
+   {
+    "label": "Impressora calibrada",
+    "value": "Ligado",
+    "note": "com um valor de PA testado"
+   }
+  ],
+  "recommended": "Ligue depois de calibrar o valor de avanço de pressão para esse filamento. Sem calibrar, deixe desligado.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "flow"
+    }
+   },
+   "b": {
+    "title": "Ligado e calibrado",
+    "illus": {
+     "type": "icon",
+     "kind": "ok",
+     "caption": "Cantos nítidos e fluxo uniforme"
+    }
+   }
+  }
+ },
+ "pressure_advance": {
+  "category": "Fluxo",
+  "what": "O valor numérico do avanço de pressão (no Klipper, 'pressure advance'; no Marlin, 'linear advance'). Mede o quanto de plástico extra o extrusor antecipa ao acelerar.",
+  "how": "O plástico fundido é comprimido dentro do bico, como uma mola. Ao acelerar falta material e ao frear sobra. O valor ajusta o extrusor para empurrar antes e recolher antes, deixando a extrusão uniforme.",
+  "more_title": "Aumentando",
+  "more": "Mais compensação: ajuda se houver falhas nos cantos, mas em excesso deixa os cantos 'secos' e com buracos.",
+  "less_title": "Diminuindo",
+  "less": "Menos compensação: se for pouca, os cantos incham e ficam com bolinhas.",
+  "values": [
+   {
+    "label": "Extrusor direct drive",
+    "value": "0,02 a 0,06",
+    "note": "valor típico; padrão do perfil: 0,02"
+   },
+   {
+    "label": "Extrusor bowden (tubo longo)",
+    "value": "0,3 a 1,0",
+    "note": "valores bem maiores"
+   },
+   {
+    "label": "Desligado",
+    "value": "0",
+    "note": "sem compensação"
+   }
+  ],
+  "recommended": "Calibre com o teste de pressure advance do fatiador ou do firmware. O padrão (0,02) é um ponto de partida genérico.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 1,
+   "unit": "",
+   "grad": "none",
+   "left": "direct drive",
+   "right": "bowden",
+   "markers": [
+    {
+     "v": 0.02,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 0.06,
+     "t": "direct drive"
+    },
+    {
+     "v": 0.5,
+     "t": "bowden"
+    }
+   ]
+  }
+ },
+ "adaptive_pressure_advance": {
+  "category": "Fluxo",
+  "what": "Faz o valor do avanço de pressão se ajustar sozinho conforme a velocidade e a aceleração de cada trecho. É um recurso em teste (beta).",
+  "how": "O melhor valor de avanço de pressão costuma cair quando a velocidade e a aceleração sobem. Um valor único precisa de meio-termo. Com o modo adaptativo, o fatiador usa um modelo medido na sua impressora para escolher o valor certo em cada ponto.",
+  "more_title": "Ligado",
+  "more": "Cantos e linhas mais uniformes em várias velocidades, desde que o modelo tenha sido bem calibrado.",
+  "less_title": "Desligado",
+  "less": "Um único valor de avanço de pressão para toda a impressão: mais simples e previsível.",
+  "values": [
+   {
+    "label": "Sem calibração adaptativa",
+    "value": "Desligado",
+    "note": "usa o valor único"
+   },
+   {
+    "label": "Com medições feitas",
+    "value": "Ligado",
+    "note": "exige a tabela de medições abaixo"
+   }
+  ],
+  "recommended": "Deixe desligado, a menos que você tenha feito o teste de pressure advance em várias velocidades e acelerações.",
+  "warn": "É beta: com modelo mal calibrado, o resultado pode ficar pior que com valor fixo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20,
+   "unit": "mm³/s",
+   "grad": "speed",
+   "left": "fluxo baixo",
+   "right": "fluxo alto",
+   "markers": [
+    {
+     "v": 4,
+     "t": "PA mais alto"
+    },
+    {
+     "v": 8,
+     "t": "PA médio"
+    },
+    {
+     "v": 16,
+     "t": "PA mais baixo"
+    }
+   ]
+  }
+ },
+ "adaptive_pressure_advance_overhangs": {
+  "category": "Fluxo",
+  "what": "Aplica o avanço de pressão adaptativo também dentro de uma mesma peça de linha, sempre que o fluxo muda no meio do trecho. É um recurso experimental (beta).",
+  "how": "Exemplos de mudança de fluxo: a largura da linha varia numa curva ou num balanço. Com a opção ligada, o valor de PA é recalculado nesses pontos. Se o perfil de PA não estiver bem calibrado, surgem irregularidades.",
+  "more_title": "Ligado",
+  "more": "Ajusta o PA em cada mudança de largura, ajudando balanços e curvas; muito sensível à calibração.",
+  "less_title": "Desligado",
+  "less": "O PA é escolhido por tipo de trecho, sem mudar no meio dele.",
+  "values": [
+   {
+    "label": "Perfil comum",
+    "value": "Desligado",
+    "note": "mais estável"
+   },
+   {
+    "label": "Impressora bem calibrada",
+    "value": "Ligado",
+    "note": "teste e compare"
+   }
+  ],
+  "recommended": "Deixe desligado. Só experimente depois de ter o modelo adaptativo bem calibrado.",
+  "warn": "Não é compatível com impressoras Prusa, que pausam para processar a mudança de PA e criam defeitos.",
+  "illus": {
+   "type": "overhang",
+   "angle": 45
+  }
+ },
+ "adaptive_pressure_advance_bridges": {
+  "category": "Fluxo",
+  "what": "Um valor fixo de avanço de pressão usado só nas pontes (linhas no ar). Com 0, as pontes usam o mesmo PA das paredes equivalentes.",
+  "how": "Ao imprimir no ar, a pressão no bico cai e logo após a ponte pode faltar plástico. Um PA menor nas pontes ajuda a compensar esse efeito e reduz a marca de falta de material depois delas.",
+  "more_title": "Aumentando",
+  "more": "Mais compensação nas pontes; se passar do ponto, a ponte fica 'seca' e frouxa.",
+  "less_title": "Diminuindo",
+  "less": "Menos compensação; 0 usa o mesmo valor das paredes.",
+  "values": [
+   {
+    "label": "Igual às paredes",
+    "value": "0",
+    "note": "o padrão"
+   },
+   {
+    "label": "Ponte com leve falha depois",
+    "value": "0,01 a 0,03",
+    "note": "um pouco abaixo do PA normal"
+   }
+  ],
+  "recommended": "Deixe em 0. Se notar falta de material logo depois das pontes, teste um valor abaixo do PA das paredes.",
+  "illus": {
+   "type": "bridge",
+   "span": 30
+  }
+ },
+ "adaptive_pressure_advance_model": {
+  "category": "Fluxo",
+  "what": "A tabela de medições do avanço de pressão: valores de PA com a velocidade de fluxo e a aceleração em que cada um foi medido. Alimenta o modo adaptativo (beta).",
+  "how": "Cada linha tem três números separados por vírgula: PA, fluxo volumétrico (mm³/s) e aceleração (mm/s²). Com pelo menos 3 velocidades por aceleração, o fatiador monta o modelo e interpola os valores durante a impressão.",
+  "values": [
+   {
+    "label": "Linha de exemplo 1",
+    "value": "0,04, 3,96, 3000",
+    "note": "PA, fluxo (mm³/s), aceleração (mm/s²)"
+   },
+   {
+    "label": "Linha de exemplo 2",
+    "value": "0,029, 7,91, 3000",
+    "note": "mesma aceleração, fluxo maior"
+   },
+   {
+    "label": "Sem dados",
+    "value": "0,0,0",
+    "note": "o padrão"
+   }
+  ],
+  "recommended": "Preencha só depois de rodar o teste de PA em várias velocidades, incluindo a da parede externa e a do preenchimento. Use duas ou mais acelerações.",
+  "warn": "Valores errados produzem cantos ruins; sem medições, mantenha o recurso adaptativo desligado.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "0.04,3.96,3000",
+    "0.033,3.96,10000",
+    "0.029,7.91,3000",
+    "0.026,7.91,10000"
+   ],
+   "hl": 0
+  }
+ },
+ "activate_chamber_temp_control": {
+  "category": "Câmara",
+  "what": "Liga o controle automático da temperatura da câmara (o ambiente interno fechado da impressora). O fatiador pede a temperatura antes do início e desliga o aquecedor no fim.",
+  "how": "Ao ligar, o fatiador emite o comando M191 antes do G-code de início, que define a temperatura e espera atingi-la, e o M141 no fim da impressão para desligar o aquecedor. O firmware precisa entender esses comandos (nativos ou por macro).",
+  "more_title": "Ligado",
+  "more": "A impressora espera a câmara esquentar e controla a temperatura durante a impressão; ideal para ABS, ASA, PC e nylon.",
+  "less_title": "Desligado",
+  "less": "Nenhum comando de câmara é enviado; a câmara esquenta por conta própria, ou nem esquenta.",
+  "values": [
+   {
+    "label": "Impressora sem aquecedor de câmara",
+    "value": "Desligado",
+    "note": "o comando seria ignorado ou daria erro"
+   },
+   {
+    "label": "Impressora com câmara aquecida",
+    "value": "Ligado",
+    "note": "ABS, ASA, PC, nylon"
+   }
+  ],
+  "recommended": "Ligue só se sua impressora tem aquecedor ativo de câmara e o firmware aceita M191 e M141.",
+  "warn": "Em firmwares sem esses comandos, a impressão pode parar com erro.",
+  "illus": {
+   "type": "gcode",
+   "lines": [
+    "M191 S50 ; espera a câmara chegar a 50 C",
+    "; ... G-code de início ...",
+    "; ... impressão ...",
+    "M141 S0 ; desliga o aquecedor da câmara"
+   ],
+   "hl": 0
+  }
+ },
+ "chamber_temperature": {
+  "category": "Câmara",
+  "what": "A temperatura alvo da câmara fechada da impressora. Para materiais que empenam, uma câmara mais quente ajuda a reduzir o empenamento.",
+  "how": "Materiais como ABS, ASA, PC e nylon empenam menos e colam melhor entre camadas com a câmara quente. Mas para PLA, PETG, TPU e PVA, o calor pode amolecer o filamento antes do bico e causar entupimento. Se ativada, o valor vira a variável chamber_temperature no G-code.",
+  "more_title": "Aumentando",
+  "more": "Menos empenamento e camadas mais coladas, mas menos eficiência do filtro de ar com ABS/ASA.",
+  "less_title": "Diminuindo",
+  "less": "Câmara mais fria: mais segura para PLA, PETG e TPU, porém com mais risco de empenar materiais técnicos.",
+  "values": [
+   {
+    "label": "PLA, PETG, TPU",
+    "value": "0 (desativado)",
+    "note": "câmara fria evita entupir"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "40 a 60 °C",
+    "note": "reduz empenamento"
+   },
+   {
+    "label": "PC, nylon, PA-CF",
+    "value": "50 a 70 °C",
+    "note": "depende do filamento"
+   }
+  ],
+  "recommended": "Use 0 para materiais de baixa temperatura. Para ABS/ASA comece com 45 a 55 °C se sua impressora tem aquecedor de câmara.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 80,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "câmara fria",
+   "right": "câmara quente",
+   "markers": [
+    {
+     "v": 0,
+     "t": "PLA/PETG",
+     "rec": true
+    },
+    {
+     "v": 50,
+     "t": "ABS/ASA"
+    },
+    {
+     "v": 65,
+     "t": "PC/nylon"
+    }
+   ]
+  }
+ },
+ "chamber_minimal_temperature": {
+  "category": "Câmara",
+  "what": "A temperatura mínima da câmara com a qual a impressão pode começar, enquanto ela continua esquentando até a temperatura alvo.",
+  "how": "Exemplo: alvo 60 e mínima 50. A impressão começa quando a câmara chegar a 50 °C, sem esperar os 60 °C. Ela vira a variável chamber_minimal_temperature, que pode ser passada para a macro de início. Diferente do alvo, não emite M141 ou M191.",
+  "more_title": "Aumentando",
+  "more": "A impressão começa mais tarde, com câmara já mais quente.",
+  "less_title": "Diminuindo",
+  "less": "Começa mais cedo, com câmara ainda fria, o que pode aumentar o empenamento do início.",
+  "values": [
+   {
+    "label": "Sem espera mínima",
+    "value": "0",
+    "note": "o padrão"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "35 a 45 °C",
+    "note": "alvo 50 a 60 °C"
+   },
+   {
+    "label": "PC ou nylon",
+    "value": "45 a 55 °C",
+    "note": "alvo 60 a 70 °C"
+   }
+  ],
+  "recommended": "Deixe em 0 se não usa. Se imprime ABS/ASA, um mínimo cerca de 10 °C abaixo do alvo economiza tempo de aquecimento.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 80,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "câmara fria",
+   "right": "câmara quente",
+   "markers": [
+    {
+     "v": 30,
+     "t": "início da impressão"
+    },
+    {
+     "v": 45,
+     "t": "mínima",
+     "rec": true
+    },
+    {
+     "v": 60,
+     "t": "alvo"
+    }
+   ]
+  }
+ },
+ "nozzle_temperature_initial_layer": {
+  "category": "Temperatura",
+  "what": "A temperatura do bico (hotend) ao imprimir a primeira camada desse filamento. Em geral é igual ou um pouco mais alta do que nas outras camadas.",
+  "how": "Plástico um pouco mais quente na primeira camada gruda melhor na mesa. Depois da primeira camada, o bico muda para a temperatura das outras camadas.",
+  "more_title": "Aumentando",
+  "more": "Primeira camada mais colada, mas com risco de 'pé de elefante' (base mais larga) se passar do ponto.",
+  "less_title": "Diminuindo",
+  "less": "Menos escorrimento, porém a adesão na mesa pode falhar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "205 a 220 °C",
+    "note": "o padrão do perfil é 200 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "235 a 245 °C",
+    "note": "um pouco acima do restante"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "245 a 255 °C",
+    "note": "cuidado com fumaça"
+   },
+   {
+    "label": "TPU",
+    "value": "215 a 230 °C",
+    "note": "mais devagar"
+   }
+  ],
+  "recommended": "Use a temperatura do fabricante do carretel, 0 a 5 °C acima das demais camadas. Se não grudar, suba 5 °C.",
+  "illus": {
+   "type": "scale",
+   "min": 170,
+   "max": 290,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "frio",
+   "right": "quente",
+   "markers": [
+    {
+     "v": 205,
+     "t": "PLA",
+     "rec": true
+    },
+    {
+     "v": 240,
+     "t": "PETG"
+    },
+    {
+     "v": 250,
+     "t": "ABS/ASA"
+    }
+   ]
+  }
+ },
+ "nozzle_temperature": {
+  "category": "Temperatura",
+  "what": "A temperatura do bico (hotend) usada da segunda camada em diante. É a configuração de temperatura mais importante do filamento.",
+  "how": "O plástico precisa derreter o suficiente para fluir. Mais quente: flui mais fácil e gruda melhor entre camadas, mas escorre e perde detalhes. Mais frio: mais definição, porém risco de entupimento e camadas mal coladas.",
+  "more_title": "Aumentando",
+  "more": "Camadas mais coladas e fluxo mais fácil, mas com fios (stringing), escorrimento e menos detalhe.",
+  "less_title": "Diminuindo",
+  "less": "Menos fios e melhor detalhe, porém risco de subextrusão e camadas fracas.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "200 a 215 °C",
+    "note": "o padrão do perfil é 200 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "230 a 245 °C",
+    "note": "mais quente que PLA"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "240 a 260 °C",
+    "note": "em câmara fechada"
+   },
+   {
+    "label": "TPU",
+    "value": "210 a 230 °C",
+    "note": "imprima devagar"
+   }
+  ],
+  "recommended": "Comece pela faixa indicada no carretel. Se aparecerem fios, reduza 5 °C; se as camadas descolarem, aumente 5 °C.",
+  "tip": "Faça uma torre de temperatura para achar o melhor ponto do seu carretel.",
+  "illus": {
+   "type": "scale",
+   "min": 170,
+   "max": 290,
+   "unit": "°C",
+   "grad": "temp",
+   "left": "frio",
+   "right": "quente",
+   "markers": [
+    {
+     "v": 205,
+     "t": "PLA",
+     "rec": true
+    },
+    {
+     "v": 240,
+     "t": "PETG"
+    },
+    {
+     "v": 250,
+     "t": "ABS/ASA"
+    },
+    {
+     "v": 220,
+     "t": "TPU"
+    }
+   ]
+  }
+ },
+ "supertack_plate_temp_initial_layer": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa na primeira camada ao usar a placa Cool Plate SuperTack (uma placa lisa de baixa temperatura com aderência extra). Zero indica que o filamento não é indicado para essa placa.",
+  "how": "A primeira camada precisa grudar bem. Cada tipo de placa tem uma temperatura ideal para cada material. O fatiador usa este valor quando a placa selecionada é a SuperTack.",
+  "more_title": "Aumentando",
+  "more": "Mais aderência na primeira camada, mas com risco de a peça ficar presa demais.",
+  "less_title": "Diminuindo",
+  "less": "Mais fácil de soltar a peça, porém menos aderência.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "35 °C",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "PLA",
+    "value": "30 a 45 °C",
+    "note": "baixa temperatura basta"
+   },
+   {
+    "label": "Filamento não suportado",
+    "value": "0",
+    "note": "não usar essa placa"
+   }
+  ],
+  "recommended": "Use o valor do perfil (35 °C) e só aumente se a primeira camada soltar. Informe 0 se o filamento não for adequado a essa placa.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 35
+  }
+ },
+ "supertack_plate_temp": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa nas demais camadas (depois da primeira) ao usar a Cool Plate SuperTack. Zero indica que o filamento não é indicado para essa placa.",
+  "how": "Depois que a primeira camada gruda, a mesa pode ficar um pouco mais fria. Isso economiza energia e evita o 'pé de elefante'. O fatiador aplica este valor da segunda camada em diante.",
+  "more_title": "Aumentando",
+  "more": "A peça fica mais firme na mesa durante a impressão, mas a base pode deformar.",
+  "less_title": "Diminuindo",
+  "less": "Menos risco de a base ficar larga, mas a peça pode soltar no meio.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "35 °C",
+    "note": "ponto de partida"
+   },
+   {
+    "label": "PLA",
+    "value": "30 a 45 °C",
+    "note": "baixa temperatura basta"
+   },
+   {
+    "label": "Filamento não suportado",
+    "value": "0",
+    "note": "não usar essa placa"
+   }
+  ],
+  "recommended": "Mantenha igual ou até 5 °C abaixo da temperatura da primeira camada.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 35
+  }
+ },
+ "cool_plate_temp_initial_layer": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa na primeira camada com a placa Cool Plate (placa lisa de baixa temperatura). Zero significa que o filamento não é indicado para essa placa.",
+  "how": "A primeira camada gruda melhor com uma temperatura certa para o material. O fatiador usa este valor quando você escolhe a Cool Plate como placa atual.",
+  "more_title": "Aumentando",
+  "more": "Aderência maior na primeira camada; cuidado para a peça não ficar presa demais.",
+  "less_title": "Diminuindo",
+  "less": "A peça solta mais fácil, mas pode descolar durante a impressão.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "35 a 55 °C",
+    "note": "o padrão do perfil é 35 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "60 a 70 °C",
+    "note": "use cola em bastão para ajudar a soltar"
+   },
+   {
+    "label": "Não suportado",
+    "value": "0",
+    "note": "evite essa placa"
+   }
+  ],
+  "recommended": "Use 35 °C com PLA nesta placa; se a peça soltar, suba de 5 em 5 °C.",
+  "tip": "Limpe a placa com álcool isopropílico: gordura dos dedos é a causa mais comum de falta de aderência.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 35
+  }
+ },
+ "cool_plate_temp": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa nas camadas depois da primeira, com a placa Cool Plate (lisa, de baixa temperatura). Zero significa que o filamento não é indicado para essa placa.",
+  "how": "Depois da camada inicial, a mesa mantém a peça no lugar enquanto ela é construída. Mais calor ajuda a evitar empenamento; menos calor facilita a remoção e poupa energia.",
+  "more_title": "Aumentando",
+  "more": "Menos empenamento, porém peça pode amolecer na base se passar do ponto de amolecimento.",
+  "less_title": "Diminuindo",
+  "less": "Soltar a peça fica mais fácil, mas os cantos podem levantar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "35 a 55 °C",
+    "note": "o padrão do perfil é 35 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "60 a 70 °C",
+    "note": "com cuidado"
+   },
+   {
+    "label": "Não suportado",
+    "value": "0",
+    "note": "evite essa placa"
+   }
+  ],
+  "recommended": "Use o mesmo valor da primeira camada ou até 5 °C a menos.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 35
+  }
+ },
+ "textured_cool_plate_temp_initial_layer": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa na primeira camada com a Textured Cool Plate (placa de baixa temperatura com textura). Zero significa que o filamento não é indicado para ela.",
+  "how": "A textura aumenta a aderência e deixa um acabamento granulado no fundo da peça. O fatiador usa este valor quando essa é a placa atual.",
+  "more_title": "Aumentando",
+  "more": "A peça gruda mais forte; cuidado para não ficar presa demais.",
+  "less_title": "Diminuindo",
+  "less": "Solta mais fácil, mas pode descolar da mesa.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "40 a 55 °C",
+    "note": "o padrão do perfil é 40 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "60 a 70 °C",
+    "note": "com cuidado"
+   },
+   {
+    "label": "Não suportado",
+    "value": "0",
+    "note": "evite essa placa"
+   }
+  ],
+  "recommended": "Comece com 40 °C para PLA; se a primeira camada soltar, aumente 5 °C.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 40
+  }
+ },
+ "textured_cool_plate_temp": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa nas camadas depois da primeira, com a Textured Cool Plate (placa de baixa temperatura com textura). Zero significa que o filamento não é indicado para ela.",
+  "how": "Depois que a primeira camada gruda, o fatiador pode manter a mesma temperatura ou baixar um pouco. Isso evita deformar a base e economiza energia.",
+  "more_title": "Aumentando",
+  "more": "Mais aderência durante a impressão, com risco de amolecer a base.",
+  "less_title": "Diminuindo",
+  "less": "Peça solta mais fácil, mas os cantos podem levantar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "40 a 55 °C",
+    "note": "o padrão do perfil é 40 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "60 a 70 °C",
+    "note": "com cuidado"
+   },
+   {
+    "label": "Não suportado",
+    "value": "0",
+    "note": "evite essa placa"
+   }
+  ],
+  "recommended": "Use o mesmo valor da primeira camada ou até 5 °C a menos.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 40
+  }
+ },
+ "eng_plate_temp_initial_layer": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa na primeira camada com a Engineering Plate (placa de engenharia, própria para materiais como PETG, ABS e nylon). Zero significa que o filamento não é indicado para ela.",
+  "how": "Essa placa suporta temperaturas mais altas e boa aderência com materiais técnicos. O fatiador usa este valor quando ela é a placa atual.",
+  "more_title": "Aumentando",
+  "more": "Aderência maior, útil contra empenamento em ABS e nylon.",
+  "less_title": "Diminuindo",
+  "less": "A peça solta mais fácil, porém com mais risco de descolar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "45 a 60 °C",
+    "note": "o padrão do perfil é 45 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 85 °C",
+    "note": "valor comum"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "90 a 100 °C",
+    "note": "com câmara fechada"
+   }
+  ],
+  "recommended": "Use a temperatura indicada para o seu material no carretel; em PLA, 45 a 55 °C costuma bastar.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 75
+  }
+ },
+ "eng_plate_temp": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa nas camadas depois da primeira, com a Engineering Plate (placa de engenharia, própria para PETG, ABS e nylon). Zero significa que o filamento não é indicado para ela.",
+  "how": "Depois da primeira camada, a mesa só precisa manter a peça presa e evitar empenamento. Em geral usa-se o mesmo valor ou um pouco menos.",
+  "more_title": "Aumentando",
+  "more": "Menos empenamento, mas a base pode amolecer ou ficar larga.",
+  "less_title": "Diminuindo",
+  "less": "Mais fácil remover a peça; os cantos podem levantar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "45 a 60 °C",
+    "note": "o padrão do perfil é 45 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 85 °C",
+    "note": "valor comum"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "90 a 100 °C",
+    "note": "com câmara fechada"
+   }
+  ],
+  "recommended": "Mantenha igual ao da primeira camada ou até 5 °C abaixo.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 75
+  }
+ },
+ "hot_plate_temp_initial_layer": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa na primeira camada com a High Temp Plate (placa de alta temperatura, feita para materiais que pedem mesa bem quente). Zero significa que o filamento não é indicado para ela.",
+  "how": "Materiais como ABS, ASA, PC e nylon pedem mesa bem quente para não empenar. O fatiador usa este valor quando essa é a placa atual.",
+  "more_title": "Aumentando",
+  "more": "Aderência e resistência a empenamento maiores, com mais calor na peça.",
+  "less_title": "Diminuindo",
+  "less": "Economiza energia e solta fácil, mas pode descolar em materiais técnicos.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "45 a 60 °C",
+    "note": "o padrão do perfil é 45 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 85 °C",
+    "note": "valor comum"
+   },
+   {
+    "label": "ABS / ASA / PC",
+    "value": "95 a 110 °C",
+    "note": "com câmara fechada"
+   }
+  ],
+  "recommended": "Para ABS/ASA use 100 °C; para PLA, 45 a 55 °C. Siga o carretel se informar outro valor.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 100
+  }
+ },
+ "hot_plate_temp": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa nas camadas depois da primeira, com a High Temp Plate (placa de alta temperatura). Zero significa que o filamento não é indicado para ela.",
+  "how": "Depois da primeira camada, mantém a peça quente e presa. Mesmo valor ou levemente menor que o da primeira camada costuma funcionar bem.",
+  "more_title": "Aumentando",
+  "more": "Menos empenamento em ABS/ASA/PC, mas a base pode amolecer.",
+  "less_title": "Diminuindo",
+  "less": "Economiza energia e reduz o pé de elefante, mas os cantos podem levantar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "45 a 60 °C",
+    "note": "o padrão do perfil é 45 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 85 °C",
+    "note": "valor comum"
+   },
+   {
+    "label": "ABS / ASA / PC",
+    "value": "95 a 110 °C",
+    "note": "com câmara fechada"
+   }
+  ],
+  "recommended": "Mantenha igual ao da primeira camada ou até 5 °C abaixo.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 100
+  }
+ },
+ "textured_plate_temp_initial_layer": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa na primeira camada com a Textured PEI Plate (placa de PEI com textura, que deixa o fundo da peça granulado). Zero significa que o filamento não é indicado para ela.",
+  "how": "A textura segura bem a peça e solta com facilidade depois de esfriar. O fatiador usa este valor quando essa é a placa atual.",
+  "more_title": "Aumentando",
+  "more": "A peça gruda mais forte; cuidado para não deformar a base.",
+  "less_title": "Diminuindo",
+  "less": "Mais fácil de soltar, mas a primeira camada pode descolar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "45 a 60 °C",
+    "note": "o padrão do perfil é 45 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 80 °C",
+    "note": "valor comum"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "90 a 100 °C",
+    "note": "com câmara fechada"
+   }
+  ],
+  "recommended": "Em PLA, 45 a 55 °C. Em PETG, 70 °C. Se soltar da mesa, aumente 5 °C.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 55
+  }
+ },
+ "textured_plate_temp": {
+  "category": "Mesa",
+  "what": "A temperatura da mesa nas camadas depois da primeira, com a Textured PEI Plate (placa de PEI com textura). Zero significa que o filamento não é indicado para ela.",
+  "how": "Depois da primeira camada, só é preciso manter a peça segura. Muitos perfis usam o mesmo valor; baixar uns graus pode ajudar a evitar o pé de elefante.",
+  "more_title": "Aumentando",
+  "more": "Mais aderência e menos empenamento, mas a base pode amolecer.",
+  "less_title": "Diminuindo",
+  "less": "Peça solta mais fácil e a base fica mais certinha, mas os cantos podem levantar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "45 a 60 °C",
+    "note": "o padrão do perfil é 45 °C"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 80 °C",
+    "note": "valor comum"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "90 a 100 °C",
+    "note": "com câmara fechada"
+   }
+  ],
+  "recommended": "Use o mesmo valor da primeira camada ou até 5 °C abaixo.",
+  "illus": {
+   "type": "bedheat",
+   "temp": 55
+  }
+ },
+ "filament_adaptive_volumetric_speed": {
+  "category": "Fluxo",
+  "what": "Faz o limite de vazão de plástico depender também da largura da linha e da altura da camada, usando o menor valor entre uma estimativa calculada e o seu limite máximo. É um recurso experimental e incompleto.",
+  "how": "Ligado: o fluxo máximo é o menor entre o valor ajustado (calculado pela largura e altura da camada) e o limite que você definiu. Desligado: vale só o limite máximo definido. Só funciona bem em perfis que já trazem esse dado salvo.",
+  "more_title": "Ligado",
+  "more": "O limite de fluxo acompanha a geometria de cada linha. Só funciona em perfis que já têm a variável.",
+  "less_title": "Desligado",
+  "less": "Vale um único limite máximo de fluxo, simples e previsível.",
+  "values": [
+   {
+    "label": "Perfis normais",
+    "value": "Desligado",
+    "note": "o padrão"
+   },
+   {
+    "label": "Perfis que trazem esse dado",
+    "value": "Ligado",
+    "note": "só se o perfil foi feito para isso"
+   }
+  ],
+  "recommended": "Deixe desligado, a menos que o perfil do filamento já traga esse recurso configurado.",
+  "warn": "Recurso experimental e incompleto: ligar em perfis sem os dados pode não ter efeito algum.",
+  "illus": {
+   "type": "card",
+   "title": "Limite de fluxo",
+   "items": [
+    "Desligado: só o limite máximo manual",
+    "Ligado: o menor entre o calculado e o manual",
+    "Depende de dados já presentes no perfil"
+   ]
+  }
+ },
+ "filament_max_volumetric_speed": {
+  "category": "Velocidade",
+  "what": "A quantidade máxima de plástico que o bico consegue derreter e extrudar por segundo (em mm³/s). É o verdadeiro limite de velocidade do filamento.",
+  "how": "Velocidade de impressão x largura da linha x altura da camada = fluxo. Se o fluxo pedido passa deste limite, o fatiador reduz a velocidade para não faltar plástico. Não pode ser zero.",
+  "more_title": "Aumentando",
+  "more": "Permite imprimir mais rápido, mas se o bico não der conta, surgem falhas e camadas fracas.",
+  "less_title": "Diminuindo",
+  "less": "Mais seguro e com melhor qualidade, porém com impressão mais lenta.",
+  "values": [
+   {
+    "label": "TPU",
+    "value": "2 a 4 mm³/s",
+    "note": "flexível, imprima devagar"
+   },
+   {
+    "label": "PETG",
+    "value": "8 a 12 mm³/s",
+    "note": "valor comum"
+   },
+   {
+    "label": "PLA em bico padrão",
+    "value": "12 a 15 mm³/s",
+    "note": "o padrão do perfil é 2, muito conservador"
+   },
+   {
+    "label": "Hotend de alto fluxo",
+    "value": "20 a 30 mm³/s",
+    "note": "ex.: bico tipo 'volcano' ou Rapido"
+   }
+  ],
+  "recommended": "Faça o teste de fluxo máximo do fatiador. Sem testar, use 10 a 12 mm³/s para PLA e 8 a 10 para PETG.",
+  "tip": "Cálculo simples: 0,42 mm de largura x 0,2 mm de altura x 100 mm/s = 8,4 mm³/s.",
+  "caption": "Fluxo máximo típico por material.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 30,
+   "unit": "mm³/s",
+   "grad": "speed",
+   "left": "lento e seguro",
+   "right": "rápido (alto fluxo)",
+   "markers": [
+    {
+     "v": 3,
+     "t": "TPU"
+    },
+    {
+     "v": 10,
+     "t": "PETG",
+     "rec": true
+    },
+    {
+     "v": 14,
+     "t": "PLA"
+    },
+    {
+     "v": 25,
+     "t": "alto fluxo"
+    }
+   ]
+  }
+ },
+ "close_fan_the_first_x_layers": {
+  "category": "Resfriamento",
+  "what": "Quantas camadas iniciais ficam com todos os ventiladores desligados. Ajuda a primeira camada a grudar na mesa.",
+  "how": "Ar frio logo no começo esfria o plástico rápido demais e ele não gruda na mesa. Com o ventilador desligado nas primeiras camadas, o plástico fica quente e se prende bem. Depois dessas camadas, o resfriamento normal começa.",
+  "more_title": "Aumentando",
+  "more": "Mais aderência no começo, mas pode piorar a qualidade dos primeiros balanços e pontes.",
+  "less_title": "Diminuindo",
+  "less": "Resfria antes: bom para detalhes e para materiais que esquentam demais, mas aumenta risco de descolar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "1 a 3 camadas",
+    "note": "o padrão do perfil é 1"
+   },
+   {
+    "label": "PETG",
+    "value": "3 a 5 camadas",
+    "note": "pouca refrigeração, mais aderência"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "Toda a impressão",
+    "note": "normalmente sem ventilador"
+   }
+  ],
+  "recommended": "Use 1 a 3 camadas para PLA e 3 para PETG. Se a peça solta da mesa, aumente.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 10,
+   "unit": "camadas",
+   "grad": "cool",
+   "left": "ventilador cedo",
+   "right": "ventilador tarde",
+   "markers": [
+    {
+     "v": 1,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 3,
+     "t": "PLA cauteloso"
+    },
+    {
+     "v": 5,
+     "t": "PETG"
+    }
+   ]
+  }
+ },
+ "initial_layer_fan_speed": {
+  "category": "Resfriamento",
+  "what": "Uma velocidade fixa do ventilador só para a primeira camada, valendo mais que qualquer outra regra. Use -1 para desligar este recurso.",
+  "how": "É útil para proteger peças impressas do cabeçote (como dutos de ABS/ASA) do calor da mesa: um pouco de ar esfria o duto sem esfriar demais a camada. A partir da camada 2, volta o resfriamento normal. Só funciona se 'sem resfriamento nas primeiras camadas' for 0.",
+  "more_title": "Aumentando",
+  "more": "Mais ar na primeira camada: protege o cabeçote, mas arrisca a aderência.",
+  "less_title": "Diminuindo",
+  "less": "Menos ar: melhor aderência, porém o cabeçote esquenta mais.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "-1",
+    "note": "o padrão"
+   },
+   {
+    "label": "Proteger o duto",
+    "value": "10 a 30%",
+    "note": "pouco ar, sem atrapalhar a aderência"
+   },
+   {
+    "label": "Ventilador desligado",
+    "value": "0%",
+    "note": "máxima aderência"
+   }
+  ],
+  "recommended": "Deixe em -1. Use 10 a 30% só se o cabeçote tem peças plásticas que sofrem com o calor da mesa.",
+  "warn": "Não funciona se o campo 'Sem resfriamento nas primeiras camadas' for maior que 0.",
+  "illus": {
+   "type": "fan",
+   "value": 20,
+   "note": "ar suave na primeira camada"
+  }
+ },
+ "full_fan_speed_layer": {
+  "category": "Resfriamento",
+  "what": "A camada em que o ventilador chega à velocidade máxima. Até lá, ele sobe aos poucos, de forma gradual.",
+  "how": "O ventilador começa a subir logo depois das camadas sem ventilador e vai aumentando linearmente até a camada indicada. Se o valor for menor que o das camadas sem ventilador, o ventilador vai direto ao máximo na camada seguinte. Zero: sem rampa.",
+  "more_title": "Aumentando",
+  "more": "Rampa mais lenta: aderência e primeiras camadas mais protegidas.",
+  "less_title": "Diminuindo",
+  "less": "O ventilador chega ao máximo mais cedo.",
+  "values": [
+   {
+    "label": "Sem rampa",
+    "value": "0",
+    "note": "o padrão"
+   },
+   {
+    "label": "PLA",
+    "value": "3 a 5",
+    "note": "subida suave"
+   },
+   {
+    "label": "PETG",
+    "value": "6 a 10",
+    "note": "ventilador mais discreto no começo"
+   }
+  ],
+  "recommended": "Deixe em 0. Use 3 a 6 se quer uma transição suave sem choque térmico no começo.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 20,
+   "unit": "camada",
+   "grad": "cool",
+   "left": "sem rampa",
+   "right": "rampa longa",
+   "markers": [
+    {
+     "v": 0,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 5,
+     "t": "PLA"
+    },
+    {
+     "v": 10,
+     "t": "PETG"
+    }
+   ]
+  }
+ },
+ "fan_min_speed": {
+  "category": "Resfriamento",
+  "what": "A velocidade mínima do ventilador que resfria a peça (o ventilador do bico). É o piso, abaixo do qual ele não vai enquanto estiver ligado.",
+  "how": "Em camadas demoradas, o ventilador trabalha perto deste mínimo. Quando a camada é rápida (peça pequena), o fatiador sobe a velocidade entre o mínimo e o máximo. Mais resfriamento deixa as pontes e os detalhes melhores.",
+  "more_title": "Aumentando",
+  "more": "Mais resfriamento constante: detalhes mais nítidos, porém menos aderência entre camadas.",
+  "less_title": "Diminuindo",
+  "less": "Menos ar: camadas mais coladas e fortes, mas com risco de deformar detalhes.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "80 a 100%",
+    "note": "adora ventilador"
+   },
+   {
+    "label": "PETG",
+    "value": "30 a 50%",
+    "note": "ar demais enfraquece as camadas"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "0 a 20%",
+    "note": "ar demais causa empenamento"
+   },
+   {
+    "label": "Padrão do perfil",
+    "value": "20%",
+    "note": "ponto de partida"
+   }
+  ],
+  "recommended": "PLA: 100%. PETG: 30 a 50%. ABS/ASA: 0 a 20%. Ajuste conforme a qualidade dos detalhes e da colagem das camadas.",
+  "illus": {
+   "type": "fan",
+   "value": 20,
+   "note": "mínimo do ventilador"
+  }
+ },
+ "fan_cooling_layer_time": {
+  "category": "Resfriamento",
+  "what": "O tempo de camada abaixo do qual o ventilador é ligado. Camadas rápidas (peças pequenas) esfriam menos e precisam mais de ar.",
+  "how": "O fatiador estima quanto tempo cada camada leva. Se for menor que este valor, ele liga o ventilador e interpola a velocidade entre o mínimo e o máximo. Camadas ainda mais curtas usam mais ventilador.",
+  "more_title": "Aumentando",
+  "more": "O ventilador liga em mais camadas, mesmo nas mais longas.",
+  "less_title": "Diminuindo",
+  "less": "O ventilador liga só em camadas muito rápidas.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "60 s",
+    "note": "valor do perfil"
+   },
+   {
+    "label": "Resfriamento forte",
+    "value": "60 a 100 s",
+    "note": "PLA e peças com detalhes"
+   },
+   {
+    "label": "Menos resfriamento",
+    "value": "10 a 30 s",
+    "note": "PETG e ABS"
+   }
+  ],
+  "recommended": "Mantenha o padrão do perfil do filamento (em geral 60 s para PLA). Reduza em materiais que não gostam de ar.",
+  "caption": "Limite de tempo da camada para ligar o ventilador.",
+  "illus": {
+   "type": "cooling",
+   "limit": 60
+  }
+ },
+ "fan_max_speed": {
+  "category": "Resfriamento",
+  "what": "A velocidade máxima do ventilador que resfria a peça, usada quando o resfriamento automático precisa de mais ar (camadas muito rápidas).",
+  "how": "Com o resfriamento automático, o ventilador varia entre o mínimo e este máximo conforme o tempo de cada camada: quanto mais rápida a camada, mais perto do máximo.",
+  "more_title": "Aumentando",
+  "more": "Resfria melhor peças pequenas e detalhes, mas tem menos adesão entre camadas.",
+  "less_title": "Diminuindo",
+  "less": "Menos ar, camadas mais fortes, porém risco de deformação em peças pequenas.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "100%",
+    "note": "o padrão do perfil"
+   },
+   {
+    "label": "PETG",
+    "value": "50 a 70%",
+    "note": "evita camadas fracas"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "0 a 30%",
+    "note": "evita empenar"
+   }
+  ],
+  "recommended": "PLA: 100%. PETG: 50 a 70%. ABS/ASA: 0 a 30%. Se camadas racharem, diminua.",
+  "illus": {
+   "type": "fan",
+   "value": 100,
+   "note": "máximo do ventilador"
+  }
+ },
+ "slow_down_layer_time": {
+  "category": "Resfriamento",
+  "what": "O tempo mínimo que cada camada deve levar. Se a camada for mais rápida, a impressora desacelera para dar tempo de esfriar.",
+  "how": "Em peças pequenas ou com pontas finas, cada camada acaba em poucos segundos e o plástico não esfria antes da próxima, o que derrete e deforma o topo. Este tempo faz o fatiador reduzir a velocidade nessas camadas.",
+  "more_title": "Aumentando",
+  "more": "Mais camadas desaceleradas: melhores detalhes e topos, mas impressão mais demorada.",
+  "less_title": "Diminuindo",
+  "less": "Menos desaceleração, mais rápido, porém ponta de torres e detalhes podem derreter.",
+  "values": [
+   {
+    "label": "Padrão do perfil",
+    "value": "5 s",
+    "note": "equilíbrio"
+   },
+   {
+    "label": "PLA com detalhes",
+    "value": "8 a 15 s",
+    "note": "mais resfriamento"
+   },
+   {
+    "label": "Desligar na prática",
+    "value": "0 a 2 s",
+    "note": "sem desaceleração"
+   }
+  ],
+  "recommended": "5 a 8 s costuma servir; suba para 10 a 15 s com PLA em peças pequenas ou pontiagudas.",
+  "caption": "Camadas mais rápidas que o limite são desaceleradas.",
+  "illus": {
+   "type": "cooling",
+   "limit": 5
+  }
+ },
+ "reduce_fan_stop_start_freq": {
+  "category": "Resfriamento",
+  "what": "Mantém o ventilador sempre girando, pelo menos na velocidade mínima, em vez de ligar e desligar o tempo todo.",
+  "how": "Em vez de desligar o ventilador por completo nas camadas que não precisam, ele fica na velocidade mínima. Isso reduz o liga e desliga, que desgasta o ventilador e causa variação de resfriamento.",
+  "more_title": "Ligado",
+  "more": "Ventilador contínuo, mais uniformidade e menos desgaste; o resfriamento nunca zera.",
+  "less_title": "Desligado",
+  "less": "O ventilador pode parar totalmente em camadas lentas.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "Ligado",
+    "note": "resfriamento sempre presente"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "Desligado",
+    "note": "melhor sem ar para não empenar"
+   }
+  ],
+  "recommended": "Deixe desligado (padrão). Ligue em PLA se o liga e desliga do ventilador for um incômodo.",
+  "warn": "Com materiais sensíveis a corrente de ar (ABS, ASA), mantenha desligado.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "fan",
+     "value": 0,
+     "note": "pode parar"
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "fan",
+     "value": 20,
+     "note": "nunca para"
+    }
+   }
+  }
+ },
+ "slow_down_for_layer_cooling": {
+  "category": "Resfriamento",
+  "what": "Permite que o fatiador reduza a velocidade de impressão em camadas muito rápidas, para o plástico ter tempo de esfriar.",
+  "how": "Quando o tempo de camada fica abaixo do limite de tempo, a velocidade cai até chegar ao tempo mínimo desejado, respeitando a velocidade mínima. Assim as camadas em pontas e detalhes não derretem umas nas outras.",
+  "more_title": "Ligado",
+  "more": "Detalhes pequenos mais limpos e menos deformação, mas impressões levam mais tempo.",
+  "less_title": "Desligado",
+  "less": "Imprime sempre na velocidade configurada, rápido, mas topos e pontas podem derreter.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "Ligado",
+    "note": "recomendado"
+   },
+   {
+    "label": "Peças grandes e simples",
+    "value": "Indiferente",
+    "note": "as camadas já são lentas"
+   },
+   {
+    "label": "Materiais que não toleram ar",
+    "value": "Ligado",
+    "note": "ABS/ASA com desaceleração"
+   }
+  ],
+  "recommended": "Deixe ligado. Desligue só se não se importa com deformação em peças minúsculas e quer a maior velocidade possível.",
+  "illus": {
+   "type": "cooling",
+   "limit": 8
+  }
+ },
+ "dont_slow_down_outer_wall": {
+  "category": "Resfriamento",
+  "what": "Impede que a parede externa seja desacelerada para cumprir o tempo mínimo de camada. As outras partes ainda podem ser desaceleradas.",
+  "how": "Ajuda em três casos: evitar mudança de brilho com filamentos brilhantes, evitar mudança de velocidade na parede que cria marcas como faixas horizontais, e evitar velocidades que causam ondulações finas (VFAs) na parede.",
+  "more_title": "Ligado",
+  "more": "Parede externa com aparência uniforme, mesmo em camadas curtas; a refrigeração depende mais das outras partes.",
+  "less_title": "Desligado",
+  "less": "A parede externa também é desacelerada junto com o resto para esfriar melhor.",
+  "values": [
+   {
+    "label": "Filamentos brilhantes (silk)",
+    "value": "Ligado",
+    "note": "evita mudar o brilho"
+   },
+   {
+    "label": "Acabamento uniforme",
+    "value": "Ligado",
+    "note": "evita faixas visíveis"
+   },
+   {
+    "label": "Padrão",
+    "value": "Desligado",
+    "note": "priorize o resfriamento"
+   }
+  ],
+  "recommended": "Mantenha desligado. Ligue se perceber faixas de brilho ou textura diferente na parede externa em peças pequenas.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "lines_top",
+     "kind": "outer",
+     "w": 0.45
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "icon",
+     "kind": "speed",
+     "caption": "Parede externa sempre na mesma velocidade"
+    }
+   }
+  }
+ },
+ "slow_down_min_speed": {
+  "category": "Velocidade",
+  "what": "A velocidade mínima a que a impressora pode chegar quando desacelera para esfriar uma camada. Funciona como um piso.",
+  "how": "A desaceleração por resfriamento nunca vai abaixo deste valor. Sem esse piso, a impressora poderia andar tão devagar que o plástico acumula calor no bico e queima ou escorre.",
+  "more_title": "Aumentando",
+  "more": "A impressora desacelera menos, mas pode não conseguir o tempo de camada desejado.",
+  "less_title": "Diminuindo",
+  "less": "Permite desacelerações maiores e mais resfriamento, porém com risco de plástico queimado no bico.",
+  "values": [
+   {
+    "label": "Padrão",
+    "value": "10 mm/s",
+    "note": "valor do perfil"
+   },
+   {
+    "label": "PLA",
+    "value": "10 a 20 mm/s",
+    "note": "faixa típica"
+   },
+   {
+    "label": "TPU",
+    "value": "10 mm/s",
+    "note": "já imprime devagar"
+   }
+  ],
+  "recommended": "Mantenha 10 mm/s. Aumente para 15 a 20 se vir marcas de queima em pontas finas muito lentas.",
+  "illus": {
+   "type": "scale",
+   "min": 0,
+   "max": 60,
+   "unit": "mm/s",
+   "grad": "speed",
+   "left": "muito lento",
+   "right": "normal",
+   "markers": [
+    {
+     "v": 10,
+     "t": "padrão",
+     "rec": true
+    },
+    {
+     "v": 20,
+     "t": "mais seguro"
+    },
+    {
+     "v": 40,
+     "t": "desacelera pouco"
+    }
+   ]
+  }
+ },
+ "enable_overhang_bridge_fan": {
+  "category": "Resfriamento",
+  "what": "Permite ajustar a velocidade do ventilador de modo específico para balanços e pontes, em vez de usar o resfriamento normal.",
+  "how": "Balanços e pontes, partes sem apoio embaixo, esfriam e endurecem rápido com mais ar, o que evita que caiam ou enrolem. Com a opção ligada, essas partes usam as velocidades de ventilador próprias definidas abaixo.",
+  "more_title": "Ligado",
+  "more": "Balanços e pontes ficam melhores e com menos empenamento nessas áreas.",
+  "less_title": "Desligado",
+  "less": "O ventilador segue a regra normal em toda a peça.",
+  "values": [
+   {
+    "label": "PLA, PETG",
+    "value": "Ligado",
+    "note": "melhora pontes e balanços"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "Desligado",
+    "note": "ar forte pode empenar"
+   }
+  ],
+  "recommended": "Deixe ligado (padrão), principalmente com PLA e PETG.",
+  "illus": {
+   "type": "compare",
+   "a": {
+    "title": "Desligado",
+    "illus": {
+     "type": "overhang",
+     "angle": 60
+    }
+   },
+   "b": {
+    "title": "Ligado",
+    "illus": {
+     "type": "fan",
+     "value": 100,
+     "note": "ar forte nos balanços"
+    }
+   }
+  }
+ },
+ "overhang_fan_threshold": {
+  "category": "Resfriamento",
+  "what": "O quanto da largura de uma linha precisa estar sem apoio para o fatiador considerá-la um balanço e acionar o ventilador de balanço.",
+  "how": "É dado em porcentagem: quanto da largura da linha não tem apoio na camada de baixo. Com 0%, o ventilador de balanço entra em todas as paredes externas, mesmo as com apoio total. Valores maiores só ligam o ventilador em balanços mais evidentes.",
+  "more_title": "Aumentando",
+  "more": "O ventilador forte só liga em balanços bem acentuados.",
+  "less_title": "Diminuindo",
+  "less": "O ventilador forte liga em balanços leves; com 0%, em todas as paredes externas.",
+  "values": [
+   {
+    "label": "Todas as paredes externas",
+    "value": "0%",
+    "note": "ventilador sempre forte"
+   },
+   {
+    "label": "Balanço leve",
+    "value": "25%",
+    "note": "uso comum"
+   },
+   {
+    "label": "Balanço moderado",
+    "value": "50%",
+    "note": "só em inclinações maiores"
+   },
+   {
+    "label": "Só pontes",
+    "value": "Ponte",
+    "note": "o padrão do perfil"
+   }
+  ],
+  "recommended": "Mantenha o padrão do perfil. Se balanços leves enrolarem, baixe para 25% ou 10%.",
+  "illus": {
+   "type": "overhang",
+   "angle": 45
+  }
+ },
+ "overhang_fan_speed": {
+  "category": "Resfriamento",
+  "what": "A velocidade do ventilador usada em pontes e balanços que passam do limite de ativação definido acima.",
+  "how": "Mais ar resfria depressa o plástico no ar e melhora a qualidade dessas partes. O valor não pode ser menor que o mínimo do ventilador e sobe até o máximo se o tempo mínimo de camada não for atingido.",
+  "more_title": "Aumentando",
+  "more": "Pontes e balanços mais firmes e limpos; em excesso resfria demais e pode enfraquecer a aderência.",
+  "less_title": "Diminuindo",
+  "less": "Menos ar, melhor aderência, mas pontes e balanços podem cair ou enrolar.",
+  "values": [
+   {
+    "label": "PLA",
+    "value": "100%",
+    "note": "o padrão do perfil"
+   },
+   {
+    "label": "PETG",
+    "value": "70 a 100%",
+    "note": "bom para pontes"
+   },
+   {
+    "label": "ABS / ASA",
+    "value": "30 a 60%",
+    "note": "evita empenar"
+   }
+  ],
+  "recommended": "100% para PLA e PETG. Em ABS/ASA use valores moderados (30 a 60%) ou desligue.",
+  "illus": {
+   "type": "fan",
+   "value": 100,
+   "note": "ar forte em balanços e pontes"
+  }
+ },
+ "internal_bridge_fan_speed": {
+  "category": "Resfriamento",
+  "what": "A velocidade do ventilador usada nas pontes internas (pontes sobre o preenchimento). Use -1 para seguir a velocidade do ventilador de balanços.",
+  "how": "Pontes internas cobrem áreas grandes por bastante tempo. Resfriar demais pode causar empenamento. Reduzir o ventilador nelas, comparado ao normal, ajuda a evitar que a peça deforme.",
+  "more_title": "Aumentando",
+  "more": "A ponte interna esfria mais rápido, ficando firme, mas com risco de empenar.",
+  "less_title": "Diminuindo",
+  "less": "Menos risco de empenar, mas a ponte pode afundar um pouco.",
+  "values": [
+   {
+    "label": "Usar o de balanços",
+    "value": "-1",
+    "note": "o padrão"
+   },
+   {
+    "label": "PLA",
+    "value": "50 a 100%",
+    "note": "pontes firmes"
+   },
+   {
+    "label": "PETG ou peças grandes",
+    "value": "30 a 60%",
+    "note": "evita empenamento"
+   }
+  ],
+  "recommended": "Deixe -1. Se a peça empenar na altura das pontes internas, teste de 30 a 60%.",
+  "illus": {
+   "type": "bridge",
+   "span": 20
+  }
+ },
+ "support_material_interface_fan_speed": {
+  "category": "Resfriamento",
+  "what": "A velocidade do ventilador ao imprimir a interface do suporte, a camada de contato entre o suporte e a peça. Use -1 para desativar.",
+  "how": "Resfriar mais a interface reduz a ligação entre suporte e peça, o que facilita retirar o suporte depois. É ignorado nas primeiras camadas sem ventilador.",
+  "more_title": "Aumentando",
+  "more": "Suporte mais fácil de separar, mas mais risco de o suporte soltar durante a impressão.",
+  "less_title": "Diminuindo",
+  "less": "O suporte cola mais à peça, mais difícil de remover.",
+  "values": [
+   {
+    "label": "Desativado",
+    "value": "-1",
+    "note": "o padrão"
+   },
+   {
+    "label": "Ajudar a soltar o suporte",
+    "value": "100%",
+    "note": "resfria a interface ao máximo"
+   },
+   {
+    "label": "Suporte mais firme",
+    "value": "0 a 30%",
+    "note": "gruda mais"
+   }
+  ],
+  "recommended": "Deixe -1. Se o suporte gruda demais na peça, teste 100% para facilitar a remoção.",
+  "warn": "Esta configuração é sobrescrita pelo 'sem resfriamento nas primeiras camadas'.",
+  "illus": {
+   "type": "support",
+   "style": "normal",
+   "gap": 0.2
+  }
+ }
+}
