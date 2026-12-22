@@ -13494,6 +13494,25 @@ void Plater::priv::on_process_completed(SlicingProcessCompletedEvent &evt)
             this->update_sla_scene();
     }
 
+    // Pelagic: what a person wants to know the moment slicing ends - time, filament and cost - in one line.
+    if (evt.success() && this->printer_technology == ptFFF) {
+        if (const Print* fff = this->background_process.fff_print()) {
+            const PrintStatistics& st = fff->print_statistics();
+            if (!st.estimated_normal_print_time.empty() && st.total_used_filament > 0.) {
+                wxString line = wxString::FromUTF8("Resumo do fatiamento\n") + wxString::FromUTF8("Tempo: ") + wxString::FromUTF8(st.estimated_normal_print_time) +
+                                wxString::Format(wxString::FromUTF8("  ·  Filamento: %.1f g (%.1f m)"), st.total_weight, st.total_used_filament / 1000.);
+                if (st.total_cost > 0.)
+                    line += wxString::Format(wxString::FromUTF8("  ·  Custo: %.2f"), st.total_cost);
+                if (st.total_toolchanges > 0)
+                    line += wxString::Format(wxString::FromUTF8("  ·  %d troca(s) de filamento"), st.total_toolchanges);
+                if (wxGetApp().app_config->get("language").rfind("pt", 0) == 0) line.Replace(".", ","); // 1,5 g, not 1.5 g
+                notification_manager->close_notification_of_type(NotificationType::CustomNotification);
+                notification_manager->push_notification(NotificationType::CustomNotification, NotificationManager::NotificationLevel::PrintInfoNotificationLevel,
+                                                        line.ToUTF8().data());
+            }
+        }
+    }
+
     //BBS: add slice&&print status update logic
     if (evt.cancelled()) {
         /*if (wxGetApp().get_mode() == comSimple)

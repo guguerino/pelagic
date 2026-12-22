@@ -111,6 +111,8 @@ function HandleStudio( pVal )
 	
 	if (strCmd == "pelagic_printer") {
     ShowPrinterCard(pVal["data"]);
+  } else if (strCmd == "pelagic_cloud_printers") {
+    ShowCloudPrinters(pVal["data"]);
   } else if (strCmd == "get_recent_projects") {
     ShowRecentFileList(pVal["response"]);
   } else if (strCmd == "orca_userlogin") {
@@ -727,3 +729,27 @@ function PollPrinterCard()
 }
 setInterval(PollPrinterCard, 4000);
 setTimeout(PollPrinterCard, 800);
+
+
+// Pelagic: one chip per printer reached through a brand account (any brand), under the connected-printer card
+function ShowCloudPrinters(list)
+{
+	var box = document.getElementById("CloudPrinters");
+	if (!box) return;
+	if (!list || !list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+	var html = "";
+	for (var i = 0; i < list.length; i++) {
+		var d = list[i];
+		var busy = d.status == "printing" || d.status == "pause";
+		var off = d.status == "offline";
+		var sub = off ? "Offline" : (PC_STATES[d.status] || (d.status == "ready" ? "Pronta" : (d.status || "Na conta")));
+		if (busy && d.progress >= 0) sub += " \u00b7 " + d.progress + "%" + (d.left > 0 ? " \u00b7 faltam " + Math.floor(d.left/60) + "h" + ("0"+(d.left%60)).slice(-2) : "");
+		var name = String(d.name || "Impressora").replace(/[<>&"]/g, "");
+		var brand = String(d.brand || "").replace(/[<>&"]/g, "");
+		html += '<div class="CpChip" onClick="OnClickOpenDevice()"><span class="PcDot ' + (off ? "err" : (busy ? "busy" : "ok")) + '"></span>' +
+		        '<div class="CpText"><b>' + name + '</b><span>' + brand + ' \u00b7 ' + sub + '</span>' +
+		        (busy && d.progress >= 0 ? '<div class="PcBar"><div class="PcFill" style="width:' + d.progress + '%"></div></div>' : '') + '</div></div>';
+	}
+	box.innerHTML = html;
+	box.style.display = "flex";
+}

@@ -306,6 +306,9 @@ typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS2)(
 
 #endif
 #include <nlohmann/json.hpp>
+#include "slic3r/Utils/FlashforgeAccount.hpp"
+#include "slic3r/Utils/AnycubicCloud.hpp"
+#include "slic3r/Utils/CrealityCloud.hpp"
 #ifdef _WIN32
 #include <boost/dll/runtime_symbol_info.hpp>
 #include <direct.h>
@@ -5770,6 +5773,29 @@ std::string GUI_App::handle_web_request(std::string cmd)
                     } else
                         js = "HandleStudio({command:'pelagic_printer',data:{on:false}});";
                     run_script(wxString::FromUTF8(js));
+
+                    // the printers reached through a brand account (Flashforge, Creality, Anycubic): one chip each on the Home page
+                    nlohmann::json arr = nlohmann::json::array();
+                    const std::string connected = (ag && ag->is_connected()) ? ag->status().name : std::string();
+                    for (auto& d : FlashforgeAccount::get().devices()) {
+                        const std::string nm = d.name.empty() ? d.model : d.name;
+                        if (!connected.empty() && nm == connected) continue; // already shown as the big card
+                        arr.push_back({{"brand", "Flashforge"}, {"name", nm}, {"status", d.status}, {"file", ""}, {"progress", -1}, {"left", 0}});
+                    }
+                    for (auto& d : CrealityCloud::get().devices())
+                        arr.push_back({{"brand", "Creality"}, {"name", d.alias.empty() ? d.name : d.alias},
+                                       {"status", !d.online ? "offline" : (d.printing() ? "printing" : (d.paused() ? "pause" : "ready"))},
+                                       {"file", d.file}, {"progress", d.progress}, {"left", d.left_seconds / 60}});
+                    for (auto& d : AnycubicCloud::get().devices())
+                        arr.push_back({{"brand", "Anycubic"}, {"name", d.name.empty() ? d.model : d.name},
+                                       {"status", !d.online ? "offline" : (d.busy ? "printing" : "ready")},
+                                       {"file", d.file}, {"progress", d.progress}, {"left", 0}});
+                    if (std::getenv("PELAGIC_DEMO")) {
+                        arr.push_back({{"brand", "Creality"}, {"name", "K1 Max da oficina"}, {"status", "printing"}, {"file", "engrenagem_planetaria.gcode"}, {"progress", 62}, {"left", 47}});
+                        arr.push_back({{"brand", "Anycubic"}, {"name", "Kobra 3 Combo"}, {"status", "ready"}, {"file", ""}, {"progress", -1}, {"left", 0}});
+                    }
+                    run_script(wxString::FromUTF8("HandleStudio({command:'pelagic_cloud_printers',data:" +
+                                                  arr.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "});"));
                 });
             }
             else if (command_str.compare("get_recent_projects") == 0) {

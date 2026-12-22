@@ -57,6 +57,7 @@ private:
     wxPanel* build_brand_page(wxWindow* parent);
     void     open_brand(const std::string& vendor);
     void     rebuild_brands();
+    void     rebuild_history();
     void     rebuild_machines();
     bool     use_model(const pelagic_ui::ModelInfo& m);
     void     show_model_details(const pelagic_ui::ModelInfo& m);
@@ -73,6 +74,9 @@ private:
     wxStaticText *m_ff_sub{}, *m_ff_hint{};
     pelagic_ui::Button *m_ff_login{};
     wxStaticText      *m_acct_ff_lbl{}, *m_acct_bbl_lbl{}, *m_acct_cr_lbl{}, *m_acct_ac_lbl{};
+    wxPanel*   m_hist_card{};
+    wxBoxSizer* m_hist_rows{};
+    unsigned   m_hist_ver{0};
     pelagic_ui::Button *m_acct_ff_btn{}, *m_acct_bbl_btn{}, *m_acct_cr_btn{}, *m_acct_ac_btn{};
     wxScrolledWindow* m_list_scroll{};
     pelagic_ui::Flow*      m_machine_grid{};

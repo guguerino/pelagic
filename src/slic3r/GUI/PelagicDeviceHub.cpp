@@ -18,6 +18,7 @@
 #include "PelagicRemote.hpp"
 #include "PelagicNotify.hpp"
 #include <wx/checkbox.h>
+#include <wx/datetime.h>
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -327,6 +328,18 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
         });
     }
 
+    // print history: every print the app watched end (any brand), newest first
+    col->Add(section_label(p, PT("HISTÓRICO DE IMPRESSÕES")), 0, wxBOTTOM, 10);
+    {
+        m_hist_card = ui::make_card(p);
+        auto* cv    = new wxBoxSizer(wxVERTICAL);
+        m_hist_rows = new wxBoxSizer(wxVERTICAL);
+        cv->Add(m_hist_rows, 0, wxEXPAND | wxALL, 6);
+        m_hist_card->SetSizer(cv);
+        col->Add(m_hist_card, 0, wxEXPAND | wxBOTTOM, 20);
+        rebuild_history();
+    }
+
     // brands
     col->Add(section_label(p, PT("MARCAS COMPATÍVEIS")), 0, wxBOTTOM, 4);
     col->Add(text(p, PT("Escolha a marca para ver os modelos de cada uma, do mais recente ao mais antigo."), kMist), 0, wxBOTTOM, 10);
@@ -350,6 +363,46 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
     add->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { add_printer(); });
     rebuild_brands();
     return page;
+}
+
+void PelagicDeviceHub::rebuild_history()
+{
+    if (!m_hist_rows) return;
+    m_hist_ver = PelagicNotify::history_version();
+    m_hist_rows->Clear(true);
+    const auto items = PelagicNotify::history();
+    if (items.empty()) {
+        auto* t = text(m_hist_card, PT("Ainda nada por aqui. As impressões que o Pelagic vir terminar, falhar ou parar, em qualquer marca, aparecem nesta lista."), kMist, 0, false, 700);
+        m_hist_rows->Add(t, 0, wxALL, 10);
+    } else {
+        size_t shown = 0;
+        for (const auto& it : items) {
+            if (++shown > 8) break;
+            wxString when = wxDateTime((time_t) it.when).Format(wxString::FromUTF8("%d/%m %H:%M"));
+            wxColour col  = it.result == "ok" ? wxColour(0x6B, 0xE5, 0x9B) : it.result == "failed" ? wxColour(0xFF, 0x6B, 0x6B)
+                          : it.result == "idle" ? wxColour(0x84, 0xB4, 0xBA) : wxColour(0xF5, 0xB9, 0x4A);
+            wxString what = it.result == "ok" ? PT("Concluída") : it.result == "failed" ? PT("Falhou") : it.result == "stopped" ? PT("Interrompida")
+                          : it.result == "offline" ? PT("Ficou offline") : PT("Terminou");
+            auto* r  = new wxBoxSizer(wxHORIZONTAL);
+            auto* dt = text(m_hist_card, when, kMist);
+            dt->SetMinSize(wxSize(FromDIP(90), -1));
+            auto* tv = new wxBoxSizer(wxVERTICAL);
+            tv->Add(text(m_hist_card, it.file.empty() ? PT("(arquivo não informado)") : wxString::FromUTF8(it.file), kFoam, 0, true), 0);
+            tv->Add(text(m_hist_card, wxString::FromUTF8(it.printer) + PT("  ·  ") + wxString::FromUTF8(it.brand), kMist), 0);
+            auto* st = text(m_hist_card, what, col, 0, true);
+            r->Add(dt, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 8);
+            r->Add(tv, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, 10);
+            r->Add(st, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 12);
+            m_hist_rows->Add(r, 0, wxEXPAND | wxTOP | wxBOTTOM, 6);
+        }
+        if (!std::getenv("PELAGIC_DEMO")) {
+            auto* clr = new ui::Button(m_hist_card, PT("Limpar histórico"), ui::Button::Ghost);
+            clr->Bind(wxEVT_BUTTON, [](wxCommandEvent&) { PelagicNotify::clear_history(); });
+            m_hist_rows->Add(clr, 0, wxALL, 6);
+        }
+    }
+    m_hist_card->Layout();
+    if (m_list_scroll) { m_list_scroll->Layout(); m_list_scroll->FitInside(); }
 }
 
 void PelagicDeviceHub::rebuild_brands()
@@ -888,6 +941,7 @@ void PelagicDeviceHub::rebuild_machines()
 
 void PelagicDeviceHub::refresh()
 {
+    if (m_hist_rows && m_hist_ver != PelagicNotify::history_version()) rebuild_history();
     auto&      acc = FlashforgeAccount::get();
     const bool in  = acc.logged_in();
 

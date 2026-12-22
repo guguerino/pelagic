@@ -1700,11 +1700,11 @@ msgstr ""
 
 #. TRN: An menu option to convert the SVG into an unmodifiable model part.
 msgid "Bake"
-msgstr "Assar"
+msgstr "Aplicar na malha"
 
 #. TRN: Tooltip for the menu item.
 msgid "Bake into model as uneditable part"
-msgstr "Assar no modelo como peça não editável"
+msgstr "Aplicar no modelo como peça não editável"
 
 msgid "Save as"
 msgstr "Salvar como"
@@ -32796,7 +32796,7 @@ msgstr "Nota:"
 
 msgctxt "Texture Displacement"
 msgid "Bake"
-msgstr "Assar"
+msgstr "Aplicar"
 
 # AI Translated
 msgid "Type an exact value into a slider"
@@ -32919,7 +32919,7 @@ msgid "Opens OrcaCloud in the Home page to browse for plugins."
 msgstr "Abre o OrcaCloud na página inicial para procurar plugins."
 
 msgid "Import your own image as a height map. It is converted to the format the slicer bakes from and saved to your personal texture folder, kept separate from the textures shipped with OrcaSlicer."
-msgstr "Importe sua própria imagem como mapa de altura. Ela é convertida para o formato a partir do qual o fatiador assa e salva na sua pasta pessoal de texturas, mantida separada das texturas fornecidas com o OrcaSlicer."
+msgstr "Importe sua própria imagem como mapa de altura. Ela é convertida para o formato a partir do qual o fatiador aplica a textura e salva na sua pasta pessoal de texturas, mantida separada das texturas fornecidas com o OrcaSlicer."
 
 # AI Translated
 msgid "PNG, JPG or BMP - converted to a height map on import. Hover one of yours to remove it."
@@ -33034,16 +33034,16 @@ msgid "Remeshing did not change the model. It may be non-manifold (open edges or
 msgstr "O remalhamento não alterou o modelo. Ele pode ser não-manifold (arestas abertas ou arestas compartilhadas por mais de dois triângulos), ou o comprimento de aresta alvo pode já ter sido atingido."
 
 msgid "Nothing is painted, there is nothing to bake."
-msgstr "Nada está pintado, não há nada para assar."
+msgstr "Nada está pintado, não há nada para aplicar."
 
 msgid "Bake texture displacement"
-msgstr "Assar deslocamento de textura"
+msgstr "Aplicar deslocamento de textura"
 
 msgid "Nothing is painted, so there are no bake stages to capture."
-msgstr "Nada está pintado, então não há etapas de assamento para capturar."
+msgstr "Nada está pintado, então não há etapas de aplicação para capturar."
 
 msgid "Bake stages (debug)"
-msgstr "Etapas do assamento (depuração)"
+msgstr "Etapas da aplicação (depuração)"
 
 msgid "Capturing..."
 msgstr "Capturando..."
@@ -33052,13 +33052,13 @@ msgid "Capture stages"
 msgstr "Capturar etapas"
 
 msgid "Run the same bake the Bake button runs, keeping the mesh after every stage, and step through them here. Nothing is committed to the model - this is for finding which stage a bad result came from."
-msgstr "Executa o mesmo assamento que o botão Assar executa, mantendo a malha após cada etapa, e permite percorrê-las aqui. Nada é aplicado ao modelo - serve para descobrir de qual etapa veio um resultado ruim."
+msgstr "Executa a mesma aplicação que o botão Aplicar executa, mantendo a malha após cada etapa, e permite percorrê-las aqui. Nada é aplicado ao modelo - serve para descobrir de qual etapa veio um resultado ruim."
 
 msgid "Check topology"
 msgstr "Verificar topologia"
 
 msgid "Count open and non-manifold edges after each stage, which is how a stage that tore the mesh is spotted. It scans every edge, so it adds noticeably to the capture on a fine bake."
-msgstr "Conta as arestas abertas e não-manifold após cada etapa, que é como se identifica uma etapa que rasgou a malha. Analisa todas as arestas, então aumenta consideravelmente a captura em um assamento fino."
+msgstr "Conta as arestas abertas e não-manifold após cada etapa, que é como se identifica uma etapa que rasgou a malha. Analisa todas as arestas, então aumenta consideravelmente a captura em um aplicação fina."
 
 msgid "< Previous"
 msgstr "< Anterior"
@@ -33109,10 +33109,10 @@ msgid "Pro"
 msgstr "Pro"
 
 msgid "Standard - pick a texture, paint where it goes, press Bake. Everything the mesh needs is done for you in that one step."
-msgstr "Padrão - escolha uma textura, pinte onde ela vai e pressione Assar. Tudo o que a malha precisa é feito por você nessa única etapa."
+msgstr "Padrão - escolha uma textura, pinte onde ela vai e pressione Aplicar. Tudo o que a malha precisa é feito por você nessa única etapa."
 
 msgid "Pro - the mesh preparation is yours to run: Remesh, Subdivide and Bake as separate steps, with every setting on show. For when Standard's result is not what you wanted and you know why."
-msgstr "Pro - a preparação da malha fica por sua conta: Remalhar, Subdividir e Assar como etapas separadas, com todas as configurações à mostra. Para quando o resultado do Padrão não é o que você queria e você sabe por quê."
+msgstr "Pro - a preparação da malha fica por sua conta: Remalhar, Subdividir e Aplicar como etapas separadas, com todas as configurações à mostra. Para quando o resultado do Padrão não é o que você queria e você sabe por quê."
 
 # AI Translated
 msgid "Dock panel"
@@ -33159,7 +33159,7 @@ msgid "Connected area - flood-fill the region reachable without crossing an edge
 msgstr "Área conectada - preenche a região alcançável sem cruzar uma aresta mais acentuada que o limiar de ângulo"
 
 msgid "Wait for the bake to finish."
-msgstr "Aguarde o assamento terminar."
+msgstr "Aguarde a aplicação terminar."
 
 # AI Translated
 msgid "Add a layer first."
@@ -33209,7 +33209,7 @@ msgid "Only for a layer mapped with Unwrap (LSCM) - set the active layer's Mappi
 msgstr "Somente para uma camada mapeada com Desdobrar (LSCM) - defina o Mapeamento da camada ativa como Desdobrar para usar esta visualização."
 
 msgid "Normal - the real geometry, exactly what Bake will produce. Slower to update"
-msgstr "Normal - a geometria real, exatamente o que Assar vai produzir. Atualiza mais devagar"
+msgstr "Normal - a geometria real, exatamente o que Aplicar vai produzir. Atualiza mais devagar"
 
 # AI Translated
 msgid "Fast - the relief is only shaded on, not built, and only for the layer you are editing. Updates instantly while you paint"
@@ -33365,7 +33365,7 @@ msgstr "Cores mistas"
 
 # AI Translated
 msgid "The most mixed filaments a bake may add. They are picked from the texture's colors, and only the ones the bake actually uses are created."
-msgstr "O número máximo de filamentos mistos que um assamento pode adicionar. Eles são escolhidos a partir das cores da textura, e somente os que o assamento realmente usa são criados."
+msgstr "O número máximo de filamentos mistos que uma aplicação pode adicionar. Eles são escolhidos a partir das cores da textura, e somente os que a aplicação realmente usa são criados."
 
 msgid "Few"
 msgstr "Poucas"
@@ -33773,10 +33773,10 @@ msgid "Smooth baked mesh now"
 msgstr "Suavizar malha assada agora"
 
 msgid "Applies the smoothing above to the model itself, right now, within the painted area. For relief that is already baked in - anything not yet baked is smoothed by Bake."
-msgstr "Aplica a suavização acima ao próprio modelo, agora mesmo, dentro da área pintada. Para relevo que já foi assado - o que ainda não foi assado é suavizado por Assar."
+msgstr "Aplica a suavização acima ao próprio modelo, agora mesmo, dentro da área pintada. Para relevo que já foi aplicado - o que ainda não foi aplicado é suavizado por Aplicar."
 
 msgid "Experimental: classic bake pipeline"
-msgstr "Experimental: pipeline de assamento clássico"
+msgstr "Experimental: pipeline de aplicação clássico"
 
 msgid "Bake by moving the vertices the mesh already has, after preparing it (remesh, adaptive subdivision, and a cut along sharp steps in the texture). Keeps the topology, which is what colors need. The default pipeline instead refines, cleans up sliver triangles, displaces and simplifies in one run; nothing needs preparing first, but it does not produce colors yet."
 msgstr "Assa movendo os vértices que a malha já tem, depois de prepará-la (remalhamento, subdivisão adaptativa e um corte ao longo dos degraus bruscos da textura). Mantém a topologia, que é o que as cores precisam. O pipeline padrão, em vez disso, refina, limpa triângulos estreitos, desloca e simplifica de uma só vez; nada precisa ser preparado antes, mas ainda não produz cores."
@@ -33808,7 +33808,7 @@ msgid "%d k (auto)"
 msgstr "%d k (automático)"
 
 msgid "How many thousand triangles this bake may spend on the area you painted. Relief already baked into the rest of the model is kept on top of it, so a second bake somewhere else gets the same budget as the first. Raise it if the warning below Resolution says the detail will not fit; 0 keeps every triangle the refinement produced, however many that is."
-msgstr "Quantos milhares de triângulos este assamento pode gastar na área que você pintou. O relevo já assado no restante do modelo é mantido além disso, então um segundo assamento em outro lugar recebe o mesmo orçamento que o primeiro. Aumente se o aviso abaixo de Resolução disser que o detalhe não cabe; 0 preserva todos os triângulos produzidos pelo refinamento, independentemente de quantos sejam."
+msgstr "Quantos milhares de triângulos esta aplicação pode gastar na área que você pintou. O relevo já aplicado no restante do modelo é mantido além disso, então uma segunda aplicação em outro lugar recebe o mesmo orçamento que o primeiro. Aumente se o aviso abaixo de Resolução disser que o detalhe não cabe; 0 preserva todos os triângulos produzidos pelo refinamento, independentemente de quantos sejam."
 
 # AI Translated
 msgid "On: the resolution follows the size of the model and the budget is left at its default. Untick to set both yourself - worth doing for a texture much finer or much coarser than the part it sits on."
@@ -33825,11 +33825,11 @@ msgid "Chosen from the size of the model: %1$.2f mm triangles, budget %2% k. Unt
 msgstr "Escolhido pelo tamanho do modelo: triângulos de %1$.2f mm, orçamento de %2% k. Desmarque Auto para defini-los você mesmo."
 
 msgid "How fine the mesh is made under the paint, in millimetres. It has to be smaller than the detail you want out of the texture - a 0.5 mm groove needs triangles well under 0.5 mm. Smaller costs triangles fast: halving it needs four times as many, and once they no longer fit the budget the bake simplifies back down and the detail goes with it."
-msgstr "Quão fina a malha fica sob a pintura, em milímetros. Precisa ser menor que o detalhe que você quer tirar da textura - um sulco de 0,5 mm precisa de triângulos bem abaixo de 0,5 mm. Menor custa triângulos rapidamente: reduzir pela metade exige quatro vezes mais e quando eles não cabem mais no orçamento o assamento simplifica de volta e o detalhe vai junto."
+msgstr "Quão fina a malha fica sob a pintura, em milímetros. Precisa ser menor que o detalhe que você quer tirar da textura - um sulco de 0,5 mm precisa de triângulos bem abaixo de 0,5 mm. Menor custa triângulos rapidamente: reduzir pela metade exige quatro vezes mais e quando eles não cabem mais no orçamento a aplicação simplifica de volta e o detalhe vai junto."
 
 #, boost-format
 msgid "Needs about %1% triangles, budget %2% - the bake will simplify back down and lose detail."
-msgstr "Precisa de cerca de %1% triângulos, orçamento de %2% - o assamento vai simplificar de volta e perder detalhes."
+msgstr "Precisa de cerca de %1% triângulos, orçamento de %2% - a aplicação vai simplificar de volta e perder detalhes."
 
 msgid "How many thousand triangles the refinement may add to the model. The triangle that fits worst is always split first, so even a run that spends the lot has spent it where it shows most. Raise it if the relief still looks coarse."
 msgstr "Quantos milhares de triângulos o refinamento pode adicionar ao modelo. O triângulo que se ajusta pior é sempre dividido primeiro, então mesmo uma execução que gaste tudo terá gasto onde mais aparece. Aumente se o relevo ainda parecer grosseiro."
@@ -33855,7 +33855,7 @@ msgstr "Transforma os mapas de altura pintados em geometria real. A malha é rem
 
 # AI Translated
 msgid "Stops the bake. Whatever it had already finished stays on the model, and can be undone."
-msgstr "Interrompe o assamento. O que já tiver sido concluído permanece no modelo e pode ser desfeito."
+msgstr "Interrompe a aplicação. O que já tiver sido concluído permanece no modelo e pode ser desfeito."
 
 # AI Translated
 msgid "Closes the tool without baking. Your paint, layers and settings stay with the model."
@@ -33870,23 +33870,23 @@ msgstr "%1% k"
 #, boost-format
 msgid "Model: %1% triangle - the bake refines to the resolution above, up to its budget"
 msgid_plural "Model: %1% triangles - the bake refines to the resolution above, up to its budget"
-msgstr[0] "Modelo: %1% triângulo - o assamento refina até a resolução acima, dentro do seu orçamento"
-msgstr[1] "Modelo: %1% triângulos - o assamento refina até a resolução acima, dentro do seu orçamento"
+msgstr[0] "Modelo: %1% triângulo - a aplicação refina até a resolução acima, dentro do seu orçamento"
+msgstr[1] "Modelo: %1% triângulos - a aplicação refina até a resolução acima, dentro do seu orçamento"
 
 # AI Translated
 #. TRN %1% is a triangle count, either exact or rounded to thousands such as "120 k".
 #, boost-format
 msgid "Bake moves existing vertices - the model stays at %1% triangle"
 msgid_plural "Bake moves existing vertices - the model stays at %1% triangles"
-msgstr[0] "Assar move os vértices existentes - o modelo continua com %1% triângulo"
-msgstr[1] "Assar move os vértices existentes - o modelo continua com %1% triângulos"
+msgstr[0] "Aplicar move os vértices existentes - o modelo continua com %1% triângulo"
+msgstr[1] "Aplicar move os vértices existentes - o modelo continua com %1% triângulos"
 
 # AI Translated
 #, boost-format
 msgid "Bake result up to ~%1% k triangle"
 msgid_plural "Bake result up to ~%1% k triangles"
-msgstr[0] "Resultado do assamento até ~%1% k triângulo"
-msgstr[1] "Resultado do assamento até ~%1% k triângulos"
+msgstr[0] "Resultado da aplicação até ~%1% k triângulo"
+msgstr[1] "Resultado da aplicação até ~%1% k triângulos"
 
 # AI Translated
 #, boost-format
@@ -33947,7 +33947,7 @@ msgid "Baking texture displacement"
 msgstr "Assando deslocamento de textura"
 
 msgid "The bake produced no displacement, so nothing was changed and the paint was kept. Check that the painted layer has a texture and a non-zero depth."
-msgstr "O assamento não produziu deslocamento, então nada foi alterado e a pintura foi mantida. Verifique se a camada pintada tem uma textura e uma profundidade diferente de zero."
+msgstr "A aplicação não produziu deslocamento, então nada foi alterado e a pintura foi mantida. Verifique se a camada pintada tem uma textura e uma profundidade diferente de zero."
 
 # AI Translated
 #, boost-format
@@ -33955,7 +33955,7 @@ msgid "The triangle budget limited the detail: this resolution needs %1% triangl
 msgstr "O orçamento de triângulos limitou o detalhe: esta resolução precisa de %1% triângulos, o orçamento manteve %2%. Aumente Orçamento ou use uma Resolução mais grosseira para obter o detalhe completo."
 
 msgid "Capturing bake stages"
-msgstr "Capturando etapas do assamento"
+msgstr "Capturando etapas da aplicação"
 
 # AI Translated
 msgid "Preparing mesh for texture displacement"
