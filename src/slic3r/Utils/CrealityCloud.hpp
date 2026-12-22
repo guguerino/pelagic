@@ -55,6 +55,9 @@ public:
 
     // region: "global" or "china". The account is the e-mail (or phone, China).
     std::string login(const std::string& account, const std::string& password, const std::string& region);
+    // Session obtained on Creality's own sign-in page (Google, Apple, Facebook, X or e-mail): the page hands over the
+    // same token + user id that login() would have got. The token is never logged.
+    std::string login_with_token(const std::string& token, const std::string& uid, const std::string& region);
     std::string restore();
     void        logout();
     std::string refresh_devices();

@@ -145,6 +145,23 @@ std::string CrealityCloud::login(const std::string& account, const std::string& 
     return e;
 }
 
+std::string CrealityCloud::login_with_token(const std::string& token, const std::string& uid, const std::string& region)
+{
+    if (token.empty() || uid.empty())
+        return "A Creality Cloud não devolveu a sessão (o serviço pode ter mudado).";
+    {
+        std::lock_guard<std::mutex> l(m_mutex);
+        m_token = token; m_uid = uid; m_account = "Conta Creality"; m_region = region.empty() ? "global" : region;
+    }
+    m_expired   = false;
+    m_logged_in = true;
+    save_session();
+    start_poller();
+    const std::string e = refresh_devices();
+    notify();
+    return e;
+}
+
 void CrealityCloud::save_session() const
 {
     json j;

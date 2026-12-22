@@ -50,9 +50,9 @@ for b in Creality Anycubic; do
 done
 
 # telas de entrar nas contas (cada uma fecha sozinha ~11 s depois de aparecer)
-frag=("Entrar na conta Creality" "Entrar na conta Flashforge" "Anycubic · página de login" "Flashforge · página de login")
-outn=(login_creality login_intro_flashforge login_web_anycubic login_web_flashforge)
-for i in 0 1 2 3; do
+frag=("Entrar na conta Creality" "Entrar na conta Flashforge" "Anycubic · página de login" "Flashforge · página de login" "Creality · página de login")
+outn=(login_creality login_intro_flashforge login_web_anycubic login_web_flashforge login_web_creality)
+for i in 0 1 2 3 4; do
   ID=""
   for try in $(seq 1 60); do
     ID=$(swift /tmp/pelagic_wid.swift "${frag[$i]}" 2>/dev/null | head -1)

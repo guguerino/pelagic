@@ -9,6 +9,7 @@
 #include "PelagicMachineFrame.hpp"
 #include "PelagicDeviceHub.hpp"
 #include "PelagicAccount.hpp"
+#include "PelagicNotify.hpp"
 #include "BBLTopbar.hpp"
 #include "Shortcuts.hpp"
 #include "DeviceCore/DevConfigUtil.h"
@@ -1250,6 +1251,7 @@ void GUI_App::post_init()
     // Pelagic: like Flash Studio, ask for the Flashforge account at startup (restores a saved session silently)
     if (mainframe)
         PelagicAccount::startup(mainframe);
+    PelagicNotify::start(); // print finished / failed / offline notices for every brand
 
     BOOST_LOG_TRIVIAL(info) << "finished post_init";
 //BBS: remove the single instance currently
@@ -3855,6 +3857,18 @@ bool GUI_App::on_init_inner()
             });
             wxCallLater(start + gap - 3000, [this] { plater()->reslice(); });
         }
+        if (std::getenv("PELAGIC_TEXTURE_TEST")) // opens the texture gizmo on the loaded model, for a visual check
+            wxCallLater(start + 11000, [this] {
+                mainframe->select_tab(wxString(TAB_ID_PREPARE));
+                plater()->select_all();
+                wxTheApp->CallAfter([this] {
+                    const bool ok = plater()->canvas3D()->get_gizmos_manager().open_gizmo(GLGizmosManager::TextureDisplacement);
+                    auto& cv  = *plater()->canvas3D();
+                    auto& sel = cv.get_selection();
+                    BOOST_LOG_TRIVIAL(info) << "PELAGIC_TEXTURE_TEST open_gizmo=" << ok << " empty=" << sel.is_empty() << " single_full_instance=" << sel.is_single_full_instance()
+                                            << " canvas_type=" << (int) cv.get_canvas_type() << " tech=" << (int) preset_bundle->printers.get_edited_preset().printer_technology();
+                });
+            });
         wxCallLater(start - 6000, [this] { mainframe->select_tab(wxString(TAB_ID_HOME)); }); // build the Home page early
         static const char* ids[] = {TAB_ID_PREPARE, TAB_ID_PREVIEW, TAB_ID_MONITOR, TAB_ID_MONITOR, TAB_ID_MONITOR, TAB_ID_HOME};
         for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
@@ -3875,6 +3889,7 @@ bool GUI_App::on_init_inner()
             wxCallLater(rbase + 36000, [] { PelagicAccount::tour("intro-ff"); });
             wxCallLater(rbase + 48000, [] { PelagicAccount::tour("web-ac"); });
             wxCallLater(rbase + 60000, [] { PelagicAccount::tour("web-ff"); });
+            wxCallLater(rbase + 72000, [] { PelagicAccount::tour("web-cx"); });
         }
         if (std::getenv("PELAGIC_DEMO")) { // printer panel in its own window, one page per step
             const int base = start + 6 * gap;

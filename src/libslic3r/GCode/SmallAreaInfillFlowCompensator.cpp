@@ -27,9 +27,25 @@
 #include <boost/log/trivial.hpp>
 #include <sstream>
 #include <string>
+#include <cctype>
+#include <stdexcept>
 #include "libslic3r/Config.hpp"
+#include "libslic3r/LocalesUtils.hpp" // locale-independent number parsing (decimal point is always ".")
 
 namespace Slic3r {
+namespace {
+// Like std::stod (throws on text that is not a number) but always reads "." as the decimal point, whatever the system locale.
+double stod_decimal_point(std::string str)
+{
+    size_t b = 0;
+    while (b < str.size() && std::isspace((unsigned char) str[b])) ++b;
+    if (b < str.size() && str[b] == '+' && b + 1 < str.size() && str[b + 1] != '-') ++b;
+    size_t pos = 0;
+    const double v = Slic3r::string_to_double_decimal_point(std::string_view(str).substr(b), &pos);
+    if (pos == 0) throw std::invalid_argument("not a number");
+    return v;
+}
+} // namespace
 
 bool nearly_equal(double a, double b)
 {
@@ -51,10 +67,10 @@ SmallAreaInfillFlowCompensator::SmallAreaInfillFlowCompensator(const Slic3r::GCo
                     if (value_str.empty()) {
                         continue;
                     }
-                    eLength = std::stod(value_str);
+                    eLength = stod_decimal_point(value_str);
                     if (std::getline(iss, value_str, ',')) {
                         eLengths.push_back(eLength);
-                        flowComps.push_back(std::stod(value_str));
+                        flowComps.push_back(stod_decimal_point(value_str));
                     }
                 } catch (...) {
                     // TRN %1% is the line of the model that could not be parsed.

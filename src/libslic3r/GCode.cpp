@@ -9215,6 +9215,20 @@ bool GCode::_needSAFC(const ExtrusionPath &path)
     });
 }
 
+namespace {
+// Like std::stod (throws on text that is not a number) but always reads "." as the decimal point, whatever the system locale.
+double stod_decimal_point(std::string str)
+{
+    size_t b = 0;
+    while (b < str.size() && std::isspace((unsigned char) str[b])) ++b;
+    if (b < str.size() && str[b] == '+' && b + 1 < str.size() && str[b + 1] != '-') ++b;
+    size_t pos = 0;
+    const double v = Slic3r::string_to_double_decimal_point(std::string_view(str).substr(b), &pos);
+    if (pos == 0) throw std::invalid_argument("not a number");
+    return v;
+}
+} // namespace
+
 double GCode::calc_max_volumetric_speed(const double layer_height, const double line_width, const std::string co_str)
 {
     std::vector<double> cs;
@@ -9223,7 +9237,7 @@ double GCode::calc_max_volumetric_speed(const double layer_height, const double 
 
     while (std::getline(ss, token, ' ')) {
         try {
-            cs.push_back(std::stod(token));
+            cs.push_back(stod_decimal_point(token));
         } catch (...) {
             std::cerr << "Transformation failed: " << token << std::endl;
         }

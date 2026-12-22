@@ -379,6 +379,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/MainFrame.cpp
     GUI/PelagicMachineFrame.cpp
     GUI/PelagicAccount.cpp
+    GUI/PelagicNotify.cpp
+    GUI/PelagicNotify.hpp
     GUI/PelagicRemote.cpp
     GUI/PelagicRemote.hpp
     GUI/PelagicCamera.cpp

@@ -23,6 +23,7 @@
 #include <wx/weakref.h>
 
 #include <atomic>
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <thread>
@@ -231,14 +232,14 @@ wxWindow* make_steps_banner(wxWindow* parent, const std::vector<wxString>& lines
         // first line = what to do (bold); the rest is secondary and quieter
         t->SetForegroundColour(first ? kFoam : wxColour(0xC8, 0xF0, 0xEA));
         if (first) t->SetFont(pelagic_ui::font_of(t, 1, true));
-        t->Wrap(parent->FromDIP(640));
+        t->Wrap(std::min(parent->FromDIP(640), std::max(260, parent->GetSize().x - 50))); // never wider than the window
         s->Add(t, 0, wxLEFT | wxRIGHT | wxTOP, 10);
         first = false;
     }
     if (!warn.empty()) {
         auto* w = new wxStaticText(p, wxID_ANY, warn);
         w->SetForegroundColour(wxColour(0xF5, 0xB9, 0x4A));
-        w->Wrap(parent->FromDIP(640));
+        w->Wrap(std::min(parent->FromDIP(640), std::max(260, parent->GetSize().x - 50)));
         s->Add(w, 0, wxLEFT | wxRIGHT | wxTOP, 10);
     }
     // Where the page really comes from, so nobody has to wonder whether it is the brand's own site.
@@ -551,6 +552,130 @@ bool show_intro(wxWindow* parent, const wxString& brand, const wxString& lead, c
 } // namespace
 
 namespace {
+// Creality: Creality's own sign-in page (id.creality.com) in a private web view. It offers Google, Apple, Facebook and
+// X as well as e-mail; once the user has signed in the page keeps the session in cookies (__CXY_TOKEN_/__CXY_UID_,
+// and "id-application"), which are read here. Nothing is logged.
+class CrealityWebDialog : public wxDialog
+{
+public:
+    CrealityWebDialog(wxWindow* parent, bool china)
+        : wxDialog(parent, wxID_ANY, PT("Creality · página de login"), wxDefaultPosition, wxSize(560, 780), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+          m_timer(this), m_china(china)
+    {
+        SetBackgroundColour(kAbyss);
+        auto* v = new wxBoxSizer(wxVERTICAL);
+        const std::string host = china ? "id.creality.cn" : "id.creality.com";
+        v->Add(make_steps_banner(this,
+                                 {PT("Entre na sua conta Creality, na página abaixo."),
+                                  PT("Use o e-mail e a senha, ou um dos ícones: Google, Facebook, Apple ou X."),
+                                  PT("Esta janela fecha sozinha quando você entrar. Se a página demorar, clique em Recarregar.")},
+                                 wxEmptyString, host, PT("Central de contas oficial da Creality")),
+                 0, wxEXPAND);
+        const wxString url = wxString::FromUTF8("https://" + host + "/");
+#ifdef __WXOSX__
+        wxWebViewConfiguration cfg = wxWebView::NewConfiguration();
+        cfg.EnablePersistentStorage(false); // private: never reuses an older session
+        m_browser = wxWebView::New(cfg);
+        if (m_browser) {
+            m_browser->Create(this, wxID_ANY, url, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
+            m_browser->AddScriptMessageHandler("wx");
+        }
+#else
+        m_browser = WebView::CreateWebView(this, url);
+#endif
+        if (!m_browser) {
+            v->Add(new wxStaticText(this, wxID_ANY, PT("Não foi possível criar o navegador embutido.")), 1, wxALL, 20);
+        } else {
+            m_cover = new wxPanel(this);
+            m_cover->SetBackgroundColour(kAbyss);
+            auto* cs = new wxBoxSizer(wxVERTICAL);
+            m_cover_text = new wxStaticText(m_cover, wxID_ANY, PT("Abrindo a página da Creality…"), wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE_HORIZONTAL);
+            m_cover_text->SetForegroundColour(kMist);
+            m_cover_text->SetFont(pelagic_ui::font_of(m_cover_text, 2, false));
+            cs->AddStretchSpacer();
+            cs->Add(m_cover_text, 0, wxALIGN_CENTER_HORIZONTAL);
+            cs->AddStretchSpacer();
+            m_cover->SetSizer(cs);
+            v->Add(m_cover, 1, wxEXPAND);
+            v->Add(m_browser, 1, wxEXPAND);
+            m_browser->Hide();
+            m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &CrealityWebDialog::on_message, this);
+            Bind(wxEVT_TIMER, [this](wxTimerEvent&) { poll(); });
+            m_timer.Start(1500);
+        }
+        add_footer(this, v, m_status, PT("Carregando a página… isso pode levar alguns segundos."), [this] { m_polls = 0; if (m_browser) m_browser->Reload(); });
+        if (m_browser)
+            m_browser->Bind(wxEVT_WEBVIEW_ERROR, [this](wxWebViewEvent& e) {
+                load_state(m_status, 2, wxEmptyString);
+                if (m_cover_text) { m_cover_text->SetLabel(PT("Não foi possível abrir a página da Creality.")); m_cover->Layout(); }
+                e.Skip();
+            });
+        SetSizer(v);
+        CentreOnParent();
+        tour_autoclose(this);
+    }
+    ~CrealityWebDialog() override { m_timer.Stop(); }
+
+private:
+    void show_page()
+    {
+        if (!m_cover || !m_browser) return;
+        m_cover->Hide();
+        m_browser->Show();
+        Layout();
+        m_cover = nullptr;
+        m_cover_text = nullptr;
+    }
+    void poll()
+    {
+        if (++m_polls == 14 && !m_ready) { load_state(m_status, 2, wxEmptyString); show_page(); }
+        if (m_browser && !m_done)
+            m_browser->RunScriptAsync(wxString::FromUTF8(
+                "try{if(document.querySelectorAll('input').length>0)window.wx.postMessage(JSON.stringify({command:'page_ready'}));}catch(e){}"
+                "try{function ck(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}"
+                "var t=ck('__CXY_TOKEN_'),u=ck('__CXY_UID_');"
+                "if(!(t&&u)){try{var a=JSON.parse(ck('id-application'));t=a.token||t;u=a.userId||u;}catch(e){}}"
+                "if(t&&u&&t.length>16&&window.wx&&window.wx.postMessage)"
+                "window.wx.postMessage(JSON.stringify({command:'cx_token',token:t,uid:String(u)}));}catch(e){}"));
+    }
+    void on_message(wxWebViewEvent& evt)
+    {
+        nlohmann::json j = nlohmann::json::parse(evt.GetString().ToStdString(wxConvUTF8), nullptr, false);
+        if (j.is_discarded() || !j.is_object()) return;
+        const std::string cmd = j.value("command", std::string());
+        if (cmd == "page_ready") {
+            if (!m_ready) { m_ready = true; load_state(m_status, 1, PT("Aguardando você entrar…")); show_page(); }
+            return;
+        }
+        if (cmd != "cx_token" || m_done) return;
+        const std::string token = j.value("token", std::string()), uid = j.value("uid", std::string());
+        if (token.empty() || uid.empty()) return;
+        m_done = true; // the token itself is never logged
+        m_timer.Stop();
+        const std::string region = m_china ? "china" : "global";
+        std::thread([token, uid, region] {
+            const std::string err = CrealityCloud::get().login_with_token(token, uid, region);
+            wxGetApp().CallAfter([err] {
+                if (!err.empty() && !CrealityCloud::get().logged_in())
+                    wxMessageBox(wxString::FromUTF8(err), PT("Conta Creality"), wxOK | wxICON_WARNING);
+            });
+        }).detach();
+        EndModal(wxID_OK);
+    }
+
+    wxWebView*    m_browser{};
+    wxPanel*      m_cover{};
+    wxStaticText* m_cover_text{};
+    wxTimer       m_timer;
+    bool          m_china{false};
+    bool          m_done{false};
+    bool          m_ready{false};
+    int           m_polls{0};
+    wxStaticText* m_status{};
+};
+} // namespace
+
+namespace {
 class CrealitySheet : public Sheet
 {
 public:
@@ -561,6 +686,12 @@ public:
                  PT("~A senha vai só para a Creality. O Pelagic não a guarda: guarda apenas uma permissão de acesso, protegida neste computador.")},
                 PT("Entrar"))
     {
+        m_social = new pelagic_ui::Button(this, PT("Entrar com Google, Apple ou Facebook"), pelagic_ui::Button::Secondary);
+        m_social->SetMinSize(wxSize(-1, FromDIP(40)));
+        m_body->Add(m_social, 0, wxEXPAND | wxBOTTOM, 10);
+        auto* orl = new wxStaticText(this, wxID_ANY, PT("ou use e-mail e senha"));
+        orl->SetForegroundColour(kMist);
+        m_body->Add(orl, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 12);
         m_user = add_field(PT("E-mail da conta Creality"), PT("seu-email@exemplo.com"), false);
         m_pass = add_field(PT("Senha"), PT("Digite sua senha"), true);
         m_pass_frame = m_pass->GetParent()->GetParent();
@@ -587,11 +718,15 @@ public:
         hc->SetForegroundColour(kMist);
         hc->Wrap(FromDIP(440));
         m_body->Add(hc, 0, wxLEFT | wxBOTTOM, 24);
-        auto* hp = new wxStaticText(this, wxID_ANY, PT("Esqueceu a senha, ou entra na Creality com Google ou Apple? Crie ou recupere a senha no aplicativo Creality Cloud e volte aqui."));
+        auto* hp = new wxStaticText(this, wxID_ANY, PT("Esqueceu a senha? Recupere no aplicativo Creality Cloud e volte aqui."));
         hp->SetForegroundColour(kFoam);
         hp->Wrap(FromDIP(480));
         m_body->Add(hp, 0, wxBOTTOM, 4);
         finish();
+        m_social->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            CrealityWebDialog web(this, m_china->GetValue());
+            if (web.ShowModal() == wxID_OK) EndModal(wxID_OK);
+        });
         m_go->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { submit(); });
         m_pass->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { submit(); });
         m_user->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { m_pass->SetFocus(); });
@@ -636,6 +771,7 @@ private:
     wxWindow *  m_pass_frame{}, *m_plain_frame{};
     wxCheckBox* m_show{};
     wxCheckBox* m_china{};
+    pelagic_ui::Button* m_social{};
     bool        m_busy{false};
 };
 } // namespace
@@ -802,6 +938,7 @@ void PelagicAccount::tour(const std::string& what)
                     PT("~A página pode aparecer em inglês. É normal: é a página oficial da Flashforge.")}, PT("Abrir o login"));
     } else if (what == "web-ac") { AnycubicLoginDialog dlg(nullptr); dlg.ShowModal(); }
     else if (what == "web-ff") { WebLoginDialog dlg(nullptr); dlg.ShowModal(); }
+    else if (what == "web-cx") { CrealityWebDialog dlg(nullptr, false); dlg.ShowModal(); }
 }
 
 bool PelagicAccount::show_login(wxWindow* parent)

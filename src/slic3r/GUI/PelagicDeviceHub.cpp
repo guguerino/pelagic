@@ -16,6 +16,8 @@
 #include "slic3r/Utils/CrealityCloud.hpp"
 #include "slic3r/Utils/AnycubicCloud.hpp"
 #include "PelagicRemote.hpp"
+#include "PelagicNotify.hpp"
+#include <wx/checkbox.h>
 #include "slic3r/Utils/FlashforgePrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -267,6 +269,12 @@ wxPanel* PelagicDeviceHub::build_list_page(wxWindow* parent)
         row(wxString::FromUTF8("Bambu Lab"), PT("Sem conta"), &m_acct_bbl_lbl, &m_acct_bbl_btn);
         row(wxString::FromUTF8("Creality"), PT("Sem conta"), &m_acct_cr_lbl, &m_acct_cr_btn);
         row(wxString::FromUTF8("Anycubic"), PT("Sem conta"), &m_acct_ac_lbl, &m_acct_ac_btn);
+        // one switch for every brand: a desktop notice when a print ends, fails, or the printer drops offline
+        auto* notify = new wxCheckBox(card, wxID_ANY, PT("Avisar na tela quando uma impressão terminar, falhar ou a impressora ficar offline"));
+        notify->SetForegroundColour(kMist);
+        notify->SetValue(PelagicNotify::enabled());
+        notify->Bind(wxEVT_CHECKBOX, [notify](wxCommandEvent&) { PelagicNotify::set_enabled(notify->GetValue()); });
+        cv->Add(notify, 0, wxLEFT | wxRIGHT | wxBOTTOM, 14);
         card->SetSizer(cv);
         col->Add(card, 0, wxEXPAND | wxBOTTOM, 20);
         m_acct_ff_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -929,10 +937,7 @@ void PelagicDeviceHub::refresh()
     }
     if (!m_cr_restored) {   // reopen the saved cloud sessions once, in the background
         m_cr_restored = true;
-        if (CrealityCloud::get().has_saved_session())
-            std::thread([] { CrealityCloud::get().restore(); }).detach();
-        if (AnycubicCloud::get().has_saved_session())
-            std::thread([] { AnycubicCloud::get().restore(); }).detach();
+        PelagicNotify::restore_sessions_once();
     }
 
     // flashforge page

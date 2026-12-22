@@ -1423,6 +1423,13 @@ wxMenu* MenuFactory::append_menu_item_modify(wxMenu* menu, bool multi_selection,
             append_menu_item_simplify(sub_menu);
             // Mesh Smooth / Subdivision
             append_menu_item_smooth_mesh(sub_menu);
+            // Pelagic: texture (knurl, leather, wood grain, ...) painted onto the surface, baked into the mesh
+            append_menu_item(sub_menu, wxID_ANY, wxString::FromUTF8("Texturizar superfície…"), wxString::FromUTF8("Pinta uma textura (serrilhado, couro, madeira, …) na superfície da peça"),
+                [](wxCommandEvent&) {
+                    GLGizmosManager& mng = plater()->get_view3D_canvas3D()->get_gizmos_manager();
+                    if (mng.get_current_type() != GLGizmosManager::TextureDisplacement)
+                        mng.open_gizmo(GLGizmosManager::TextureDisplacement);
+                }, "", menu, []() { return plater()->can_simplify(); }, m_parent);
             sub_menu->AppendSeparator();
         }
         // Object Repair
