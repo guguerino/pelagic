@@ -107,7 +107,7 @@ void Button::on_paint(wxPaintEvent&)
     if (!en) { // legible but clearly unavailable; the button keeps its identity (selected chip stays tinted)
         const wxColour bgc = p ? p->GetBackgroundColour() : kCard;
         if (m_kind == Primary) { fill = mix(bgc, kCyan, 0.16); edge = mix(bgc, kCyan, 0.30); text = mix(bgc, kFoam, 0.55); }
-        else                   { fill = mix(bgc, kDeep, 0.35); edge = mix(bgc, kCardEdge, 0.45); text = mix(bgc, kMist, 0.50); }
+        else                   { fill = mix(bgc, kDeep, 0.55); edge = mix(bgc, kCardEdge, 0.65); text = mix(bgc, kMist, 0.68); }
     }
     gc->SetPen(wxPen(edge, 1));
     gc->SetBrush(wxBrush(fill));

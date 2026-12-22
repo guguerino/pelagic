@@ -63,7 +63,9 @@ PelagicRemoteView::PelagicRemoteView(wxWindow* parent, const wxString& brand, st
     m_bar = bar;
     m_left = new wxStaticText(jc, wxID_ANY, wxEmptyString);
     m_left->SetForegroundColour(kMist);
+    m_idle_art = new ui::Illustration(jc, ui::Illustration::PrinterKind, 110);
     jv->Add(cap, 0, wxALL, 14);
+    jv->Add(m_idle_art, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 6);
     jv->Add(m_file, 0, wxLEFT | wxRIGHT, 14);
     jv->Add(m_pct, 0, wxLEFT | wxRIGHT | wxTOP, 14);
     jv->Add(bar, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 14);
@@ -72,7 +74,7 @@ PelagicRemoteView::PelagicRemoteView(wxWindow* parent, const wxString& brand, st
     auto* pause  = new ui::Button(jc, PT("Pausar"));
     auto* resume = new ui::Button(jc, PT("Continuar"));
     auto* cancel = new ui::Button(jc, PT("Cancelar"), ui::Button::Danger);
-    auto* light  = new ui::Button(jc, PT("Luz"), ui::Button::Ghost);
+    auto* light  = new ui::Button(jc, PT("Luz da impressora"), ui::Button::Ghost);
     m_pause = pause; m_resume = resume; m_cancel = cancel; m_light = light;
     for (auto* b : {(wxWindow*) pause, (wxWindow*) resume, (wxWindow*) cancel})
         ar->Add(b, 0, wxRIGHT, 8);
@@ -167,6 +169,7 @@ void PelagicRemoteView::update()
     };
     m_temps->SetLabel(i.has_temps ? temp(PT("Bico"), i.nozzle, i.nozzle_target) + wxString("          ") + temp(PT("Mesa"), i.bed, i.bed_target)
                                   : PT("A nuvem desta marca não informa as temperaturas"));
+    m_idle_art->Show(!job); // an idle printer gets a picture instead of an empty card
     m_pct->Show(job);
     static_cast<ui::Bar*>(m_bar)->Show(job);
     m_left->Show(job && i.left_seconds > 0);
@@ -181,7 +184,7 @@ void PelagicRemoteView::update()
     auto* l = static_cast<ui::Button*>(m_light);
     l->Show(i.has_light);
     l->Enable(!offline);
-    l->SetLabel(i.light ? PT("Desligar luz") : PT("Ligar luz"));
+    l->SetLabel(i.light ? PT("Apagar a luz da impressora") : PT("Acender a luz da impressora"));
     if (m_note->GetLabel().empty())
         m_note->SetLabel(PT("A câmera ao vivo desta marca só está no app oficial ou pela rede local."));
     m_warn->SetLabel(i.brand == "Anycubic" ? PT("⚠ Recurso experimental: o estado pode atrasar ou falhar.") : wxString());

@@ -764,7 +764,7 @@ RemoteInfo demo_remote_info(const std::string& id)
     r.found = true; r.online = true; r.live = true;
     if (id == "demo:creality") {
         r.web_url = "https://www.crealitycloud.com"; r.brand = "Creality"; r.title = "K1 Max da oficina"; r.model = "Creality K1 Max";
-        r.printing = true; r.file = "suporte_camera_v3.gcode"; r.progress = 62; r.left_seconds = 5400;
+        r.printing = true; r.file = "engrenagem_planetaria.gcode"; r.progress = 62; r.left_seconds = 2820;
         r.nozzle = 219.6; r.nozzle_target = 220; r.bed = 59.8; r.bed_target = 60; r.light = true; r.state_text = "Imprimindo";
     } else {
         r.web_url = "https://cloud-universe.anycubic.com"; r.brand = "Anycubic"; r.title = "Kobra 3 Combo"; r.model = "Anycubic Kobra 3 Combo";

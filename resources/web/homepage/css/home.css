@@ -1210,7 +1210,7 @@ body.cloud-mode #LeftBoard
 #RecentFileArea{flex:0 0 auto;min-height:300px}
 
 .CloudPrinters{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 4px}
-.CpChip{display:flex;align-items:center;gap:12px;flex:0 1 280px;min-width:220px;padding:12px 16px;border-radius:12px;cursor:pointer;background:#0A222E;border:1px solid #143C4B}
+.CpChip{display:flex;align-items:center;gap:12px;flex:0 1 280px;min-width:220px;min-height:64px;box-sizing:border-box;padding:12px 16px;border-radius:12px;cursor:pointer;background:#0A222E;border:1px solid #143C4B}
 .CpChip:hover{border-color:#5BE6D6;background:#0D2A38}
 .CpText{min-width:0;flex:1}
 .CpText b{display:block;color:#F2FFFD;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
