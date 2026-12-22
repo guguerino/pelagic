@@ -1216,3 +1216,6 @@ body.cloud-mode #LeftBoard
 .CpText b{display:block;color:#F2FFFD;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .CpText span{display:block;color:#9FD9D3;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .CpText .PcBar{margin-top:6px}
+.CpEmpty{flex:1 1 100%;border-style:dashed}
+.CpEmpty .PcDot{background:#84B4BA}
+.CpEmpty .CpText span{white-space:normal}

@@ -710,6 +710,7 @@ function ShowPrinterCard(d)
 {
 	var c = document.getElementById("PrinterCard");
 	if (!c) return;
+	window.PcOn = !!(d && d.on);
 	if (!d || !d.on) { c.style.display = "none"; return; }
 	c.style.display = "flex";
 	document.getElementById("PcName").textContent = d.name || "Impressora";
@@ -736,7 +737,14 @@ function ShowCloudPrinters(list)
 {
 	var box = document.getElementById("CloudPrinters");
 	if (!box) return;
-	if (!list || !list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+	if (!list || !list.length) {
+		if (window.PcOn) { box.style.display = "none"; box.innerHTML = ""; return; }
+		// first use: nothing connected yet, so say how to start
+		box.innerHTML = '<div class="CpChip CpEmpty" onClick="OnClickOpenDevice()"><span class="PcDot"></span><div class="CpText"><b>Nenhuma impressora conectada ainda</b>' +
+		                '<span>Clique aqui, entre na conta da sua marca (Flashforge, Bambu Lab, Creality ou Anycubic) e acompanhe de qualquer lugar.</span></div></div>';
+		box.style.display = "flex";
+		return;
+	}
 	var html = "";
 	for (var i = 0; i < list.length; i++) {
 		var d = list[i];

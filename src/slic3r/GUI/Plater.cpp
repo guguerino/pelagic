@@ -13501,10 +13501,13 @@ void Plater::priv::on_process_completed(SlicingProcessCompletedEvent &evt)
             if (!st.estimated_normal_print_time.empty() && st.total_used_filament > 0.) {
                 wxString line = wxString::FromUTF8("Resumo do fatiamento\n") + wxString::FromUTF8("Tempo: ") + wxString::FromUTF8(st.estimated_normal_print_time) +
                                 wxString::Format(wxString::FromUTF8("  ·  Filamento: %.1f g (%.1f m)"), st.total_weight, st.total_used_filament / 1000.);
+                wxString extra;
                 if (st.total_cost > 0.)
-                    line += wxString::Format(wxString::FromUTF8("  ·  Custo: %.2f"), st.total_cost);
+                    extra += wxString::Format(wxString::FromUTF8("Custo estimado: %.2f"), st.total_cost);
                 if (st.total_toolchanges > 0)
-                    line += wxString::Format(wxString::FromUTF8("  ·  %d troca(s) de filamento"), st.total_toolchanges);
+                    extra += (extra.empty() ? wxString() : wxString::FromUTF8("  ·  ")) + wxString::Format(wxString::FromUTF8("%d troca(s) de filamento"), st.total_toolchanges);
+                if (!extra.empty())
+                    line += "\n" + extra;
                 if (wxGetApp().app_config->get("language").rfind("pt", 0) == 0) line.Replace(".", ","); // 1,5 g, not 1.5 g
                 notification_manager->close_notification_of_type(NotificationType::CustomNotification);
                 notification_manager->push_notification(NotificationType::CustomNotification, NotificationManager::NotificationLevel::PrintInfoNotificationLevel,
